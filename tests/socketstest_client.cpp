@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 11:32:40 by mintan            #+#    #+#             */
-/*   Updated: 2025/10/09 16:49:46 by mintan           ###   ########.fr       */
+/*   Updated: 2025/10/28 17:58:28 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,8 @@ int main(void)
     std::cout << "Connect result: " << connectResult << std::endl;
 
     //send message
-    sendResult = send(clientSockFD, msg.c_str(), msg.length(), 0);
+    // sendResult = send(clientSockFD, msg.c_str(), msg.length(), 0);
+    write(clientSockFD, "tis", 3);
 
     //close
     close(clientSockFD);   
