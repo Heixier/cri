@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:33:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/01 15:47:41 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/01 16:10:51 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,6 @@ bool    isValidPort(const std::string port)
         portNo = std::atoi(port.c_str());
         return (portNo >= PORT_MIN && portNo <= PORT_MAX);
     }
-    // return (true);  //check that port is within the port limits
     return (false);
 }
 
@@ -66,9 +65,6 @@ void    validateInputs(int argc, char *argv[])
         std::cerr << ERR_INVALPORT << std::endl;
         exit (EXIT_FAILURE);
     }
-    
-
-    std::cout << "Password: " << argv[2] << std::endl;
 }
 
 
@@ -77,8 +73,8 @@ int main(int argc, char *argv[])
 {
     validateInputs(argc, argv);
     
+    Server  ircserv(std::atoi(argv[1]), argv[2]);
 
-    Server  ircserv;
 
     return (0);
 }
