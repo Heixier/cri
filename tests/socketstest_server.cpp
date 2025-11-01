@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 11:32:40 by mintan            #+#    #+#             */
-/*   Updated: 2025/10/09 15:58:34 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/01 14:13:46 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,7 +60,7 @@ int main(void)
 
     //receive
     recvResult = recv(clientSocketFD, buff, sizeof(buff), 0);
-    std::cout << "Received message:" << buff << std::endl;
+    std::cout << "Received message:\n" << buff << std::endl;
 
     //close
     close(serverSockFD);   
