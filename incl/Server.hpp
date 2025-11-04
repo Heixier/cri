@@ -5,32 +5,49 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/01 14:26:11 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/01 16:10:46 by mintan           ###   ########.fr       */
+/*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
+/*   Updated: 2025/11/04 15:11:15 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+
 
 #ifndef SERVER_H
 # define SERVER_H
 
 #include <iostream>
 #include <string>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <netinet/in.h>
+#include <cstddef>
+#include "Definitions.hpp"
 
 class Server
 {
-    public:
-        Server(int port, std::string password);
-        ~Server();
+	public:
+		Server(int port, std::string password);
+		~Server();
 
-        
-    
-    private:
-        /* Unused constructors and destructors */
-        Server();
-    
-    
-    
-        int         _port;
-        std::string _password;
+
+
+	private:
+		/* Unused OCF */	//reconsider if we want to implement later
+		Server();
+		Server(Server const &src);
+		Server		operator=(Server const &src);
+
+		/* Input arguments */
+		int			_port;
+		std::string	_password;
+
+		/* Socket-setup functions */
+		void		_setupSocket();   //add in all the socket
+
+
+
+		/* Socket-related members */
+		int			_sockfd;
 };
-#endif 
+#endif

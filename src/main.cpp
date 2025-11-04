@@ -1,14 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   main.cpp                                           :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/01 14:33:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/01 16:10:51 by mintan           ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
 
 #include "../incl/Definitions.hpp"
 #include "../incl/Server.hpp"
@@ -35,16 +24,16 @@ bool	isInt(const std::string &input)
 	return (withinIntLimits(input));
 }
 
-bool    isValidPort(const std::string port)
+bool	isValidPort(const std::string port)
 {
-    int portNo;
-    
-    if (isInt(port))
-    {
-        portNo = std::atoi(port.c_str());
-        return (portNo >= PORT_MIN && portNo <= PORT_MAX);
-    }
-    return (false);
+	int portNo;
+
+	if (isInt(port))
+	{
+		portNo = std::atoi(port.c_str());
+		return (portNo >= PORT_MIN && portNo <= PORT_MAX);
+	}
+	return (false);
 }
 
 
@@ -52,29 +41,31 @@ bool    isValidPort(const std::string port)
 
 
 
-void    validateInputs(int argc, char *argv[])
+void	validateInputs(int argc, char *argv[])
 {
 
-    if (argc != 3)
-    {
-        std::cerr << ERR_NOARG << std::endl;
-        exit (EXIT_FAILURE);
-    }
-    if (!isValidPort(argv[1]))
-    {
-        std::cerr << ERR_INVALPORT << std::endl;
-        exit (EXIT_FAILURE);
-    }
+	if (argc != 3)
+	{
+		std::cerr << ERR_NOARG << std::endl;
+		exit (EXIT_FAILURE);
+	}
+	if (!isValidPort(argv[1]))
+	{
+		std::cerr << ERR_INVALPORT << std::endl;
+		exit (EXIT_FAILURE);
+	}
 }
 
 
 
 int main(int argc, char *argv[])
 {
-    validateInputs(argc, argv);
-    
-    Server  ircserv(std::atoi(argv[1]), argv[2]);
+	validateInputs(argc, argv);
+
+	Server  ircserv(std::atoi(argv[1]), argv[2]);
+
+	// std::cout << "Default error number: " << errno << " | message: " << std::strerror(errno) << std::endl;
 
 
-    return (0);
+	return (0);
 }
