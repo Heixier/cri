@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mj <mj@student.42.fr>                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/04 16:16:13 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/04 16:35:44 by mj               ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,11 @@ void	Server::_setupSocket()
 		throw(std::runtime_error(ERR_SOCKOPTFAILED + \
 		std::string(std::strerror(errno))));
 
-
+	//bindSocket()
 
 }
 
+int	Server::_bindSocket()
+{
+
+}
