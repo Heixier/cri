@@ -6,7 +6,7 @@
 #    By: mintan <mintan@student.42.fr>              +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/20 03:15:27 by mintan            #+#    #+#              #
-#    Updated: 2025/11/01 15:16:00 by mintan           ###   ########.fr        #
+#    Updated: 2025/11/04 10:32:29 by mintan           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -21,16 +21,15 @@ NAME = ircserv
 
 # Directories
 SRC_DIR = src
-OBJ_DIR = src
+OBJ_DIR = obj
 
 
 # Project Files
 SRC_NAMES = main Server
 
-
 # Source, Object and Dependency (headers) files
 SRCS = $(addprefix $(SRC_DIR)/, $(addsuffix .cpp, $(SRC_NAMES)))
-OBJ = $(SRCS:.cpp=.o)
+OBJ = $(SRCS:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
 DEP = $(OBJ:.o=.d)
 
 # Target to make using Make all
@@ -40,12 +39,15 @@ all: $(NAME) #print_art
 # dependencies
 $(NAME): $(OBJ)
 	$(CXX) $(OBJ) -o $@
-
 -include $(DEP)
 
 # Generate all the .o files from the .c files for the programme
-%.o: %.cpp
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(OBJ_DIR) 
 	$(CXX) $(CXX_FLAGS) $(STD_FLAG) $(DEP_FLAGS) -c -g $< -o $@
+
+# Create OBJ_DIR if it does not already exist
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR) 
 
 # Clear the build files
 clean:
