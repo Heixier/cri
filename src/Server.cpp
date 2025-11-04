@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/04 16:13:45 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/04 16:16:13 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,12 +27,10 @@ Server::~Server()
 	return;
 }
 
-
 /* Socket-setup functions */
 void	Server::_setupSocket()
 {
 	int	yesOption;
-
 
 	this->_sockfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (this->_sockfd == -1)

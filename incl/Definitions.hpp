@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 15:19:05 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/04 16:09:58 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/04 16:16:35 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,11 +21,5 @@
 #define ERR_SOCKCREATEFAILED "[ERROR] Socket creation failed: "
 #define ERR_SOCKOPTFAILED "[ERROR] Set socket options failed: "
 
-
-
-
-
 #define PORT_MIN 1
 #define PORT_MAX 65535
-
-
