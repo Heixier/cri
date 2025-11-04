@@ -6,7 +6,7 @@
 /*   By: mj <mj@student.42.fr>                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/04 16:35:44 by mj               ###   ########.fr       */
+/*   Updated: 2025/11/05 01:52:10 by mj               ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,18 +37,41 @@ void	Server::_setupSocket()
 		throw(std::runtime_error(ERR_SOCKCREATEFAILED + \
 		std::string(std::strerror(errno))));
 
-	// Allows a port to be reused quickly if even if it
+	// Allows a port to be reused quickly if even if it is in TIME_WAIT
 	yesOption = 1;
 	if (setsockopt(this->_sockfd, SOL_SOCKET, SO_REUSEADDR, &yesOption,\
 	sizeof(yesOption)) == -1)
+	{
+		close(this->_sockfd);
 		throw(std::runtime_error(ERR_SOCKOPTFAILED + \
 		std::string(std::strerror(errno))));
+	}
+
+	if (this->_bindSocket() == -1)
+	{
+		close(this->_sockfd);
+		throw(std::runtime_error(ERR_SOCKBINDFAILED + \
+		std::string(std::strerror(errno))));
+	}
+	std::cout << "socket bound" << std::endl;
+
 
 	//bindSocket()
 
 }
 
+/* Description: binds the created listening socket to an address. The struct
+   is declared locally because if bind() succeeds, the kernel would have copied
+   the address information internally
+*/
 int	Server::_bindSocket()
 {
+	struct sockaddr_in	servAddr;
 
+	memset(&servAddr, 0, sizeof(servAddr));
+	servAddr.sin_family = AF_INET;
+	servAddr.sin_port = htons(this->_port);
+	servAddr.sin_addr.s_addr = INADDR_ANY;
+	return (bind(this->_sockfd, (const struct sockaddr*)&servAddr,\
+	sizeof(servAddr)));
 }

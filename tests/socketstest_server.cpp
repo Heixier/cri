@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   socketstest_server.cpp                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mj <mj@student.42.fr>                      +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:09:45 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/04 15:09:46 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/05 01:40:38 by mj               ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,12 +18,6 @@
 #include <iostream>
 #include <string>
 #include <cstddef>
-
-
-
-
-
-
 
 int main(void)
 {
