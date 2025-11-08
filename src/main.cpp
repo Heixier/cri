@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:50 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/05 02:02:51 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/08 13:53:08 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,9 +74,15 @@ int main(int argc, char *argv[])
 {
 	validateInputs(argc, argv);
 
-	Server  ircserv(std::atoi(argv[1]), argv[2]);
+	try
+	{
+		Server	ircserv(std::atoi(argv[1]), argv[2]);
+	}
+	catch(const std::exception& e)
+	{
+		std::cerr << e.what() << std::endl;
+	}
 
-	// std::cout << "Default error number: " << errno << " | message: " << std::strerror(errno) << std::endl;
 
 
 	return (0);
