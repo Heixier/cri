@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/08 13:49:05 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/08 14:14:06 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,32 +28,42 @@ Server::~Server()
 }
 
 /* Socket-setup functions */
+void	Server::_socketSetupErrHandling(bool closeFD, std::string msg)
+{
+	if (closeFD)
+		close(this->_sockfd);
+	throw(std::runtime_error(msg));
+}
+
+
+
+
 void	Server::_setupSocket()
 {
 	int	yesOption;
 
 	this->_sockfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (this->_sockfd == -1)
-		throw(std::runtime_error(ERR_SOCKCREATEFAILED + \
-		std::string(std::strerror(errno))));
+		this->_socketSetupErrHandling(false, ERR_SOCKCREATEFAILED + \
+		std::string(std::strerror(errno)));
 
 	// Allows a port to be reused quickly if even if it is in TIME_WAIT
 	yesOption = 1;
 	if (setsockopt(this->_sockfd, SOL_SOCKET, SO_REUSEADDR, &yesOption,\
 	sizeof(yesOption)) == -1)
-	{
-		close(this->_sockfd);
-		throw(std::runtime_error(ERR_SOCKOPTFAILED + \
-		std::string(std::strerror(errno))));
-	}
+		this->_socketSetupErrHandling(true, ERR_SOCKOPTFAILED + \
+		std::string(std::strerror(errno)));
 
 	if (this->_bindSocket() == -1)
-	{
-		close(this->_sockfd);
-		throw(std::runtime_error(ERR_SOCKBINDFAILED + \
-		std::string(std::strerror(errno))));
-	}
-	std::cout << "socket bound" << std::endl;
+		this->_socketSetupErrHandling(true, ERR_SOCKBINDFAILED + \
+		std::string(std::strerror(errno)));
+
+	if (listen(this->_sockfd, SOMAXCONN) == -1)
+		this->_socketSetupErrHandling(true, ERR_SOCKLISTENFAILED + \
+		std::string(std::strerror(errno)));
+
+
+	std::cout << "listen success" << std::endl;
 
 
 

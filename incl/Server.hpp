@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/08 13:47:09 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/08 14:08:17 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,8 +43,9 @@ class Server
 		std::string	_password;
 
 		/* Socket-setup functions */
-		void		_setupSocket();   //add in all the socket
-		int			_bindSocket();
+		void	_socketSetupErrHandling(bool closeFD, std::string msg);
+		void	_setupSocket();   //add in all the socket
+		int		_bindSocket();
 
 
 

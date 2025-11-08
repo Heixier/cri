@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Definitions.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:00 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/05 02:02:05 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/08 14:02:21 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,8 @@
 #define ERR_SOCKCREATEFAILED "[ERROR] Socket creation failed: "
 #define ERR_SOCKOPTFAILED "[ERROR] Set socket options failed: "
 #define ERR_SOCKBINDFAILED "[ERROR] Socket binding to address failed: "
+#define ERR_SOCKLISTENFAILED "[ERROR] Mark socket for listening failed: "
+
 
 
 #define PORT_MIN 1
