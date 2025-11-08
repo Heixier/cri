@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   socketstest_server.cpp                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:09:45 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/05 02:02:34 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/08 18:03:45 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 #include <iostream>
 #include <string>
 #include <cstddef>
+#include <fcntl.h>
 
 int main(void)
 {
@@ -30,6 +31,9 @@ int main(void)
 	char	buff[1024] = {0};
 
 	serverSockFD = socket(AF_INET, SOCK_STREAM, 0);
+
+	fcntl(serverSockFD, F_SETFL, O_NONBLOCK);	//without this, the socket FD will be blocking, will wait until something is received
+
 	std::cout << "Created Socket FD: " << serverSockFD << std::endl;
 
 	//just try first, come back later
