@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/08 14:14:06 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/08 18:09:24 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,6 +61,12 @@ void	Server::_setupSocket()
 	if (listen(this->_sockfd, SOMAXCONN) == -1)
 		this->_socketSetupErrHandling(true, ERR_SOCKLISTENFAILED + \
 		std::string(std::strerror(errno)));
+
+	// if (fcntl(this->_sockfd, F_SETFL, O_NONBLOCK) == -1)
+	// 	this->_socketSetupErrHandling(true, ERR_SOCKSETNONBLOCKFAILED + \
+	// 	std::string(std::strerror(errno)));
+
+
 
 
 	std::cout << "listen success" << std::endl;

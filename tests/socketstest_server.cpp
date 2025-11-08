@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:09:45 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/08 18:03:45 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/08 18:11:54 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,6 @@ int main(void)
 
 	serverSockFD = socket(AF_INET, SOCK_STREAM, 0);
 
-	fcntl(serverSockFD, F_SETFL, O_NONBLOCK);	//without this, the socket FD will be blocking, will wait until something is received
 
 	std::cout << "Created Socket FD: " << serverSockFD << std::endl;
 
@@ -53,9 +52,15 @@ int main(void)
 	listenResult = listen(serverSockFD, 42);
 	std::cout << "Listen result: " << listenResult << std::endl;
 
+	// fcntl(serverSockFD, F_SETFL, O_NONBLOCK);	//without this, the socket FD will be blocking, will wait until something is received
+
+
 	//extract the first client request from the backlog
 	clientSocketFD = accept(serverSockFD, NULL, NULL);
 	std::cout << "Client socket FD: " << clientSocketFD << std::endl;
+
+	fcntl(serverSockFD, F_SETFL, O_NONBLOCK);	//without this, the socket FD will be blocking, will wait until something is received
+	
 
 	//receive
 	recvResult = recv(clientSocketFD, buff, sizeof(buff), 0);
