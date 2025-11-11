@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/08 18:09:24 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/11 10:09:35 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,9 +62,19 @@ void	Server::_setupSocket()
 		this->_socketSetupErrHandling(true, ERR_SOCKLISTENFAILED + \
 		std::string(std::strerror(errno)));
 
-	// if (fcntl(this->_sockfd, F_SETFL, O_NONBLOCK) == -1)
-	// 	this->_socketSetupErrHandling(true, ERR_SOCKSETNONBLOCKFAILED + \
-	// 	std::string(std::strerror(errno)));
+	//set socket as non-blocking
+	if (fcntl(this->_sockfd, F_SETFL, O_NONBLOCK) == -1)
+		this->_socketSetupErrHandling(true, ERR_SOCKSETNONBLOCKFAILED + \
+		std::string(std::strerror(errno)));
+
+	//
+	std::cout << "Socket FD: " << this->_sockfd << std::endl;
+
+	this->_addServerSocketToPFDs();
+
+	std::cout << "Socket FD in pollfd vector: " << this->_pollfdsVec[0].fd << std::endl;
+
+
 
 
 
@@ -89,4 +99,15 @@ int	Server::_bindSocket()
 	servAddr.sin_addr.s_addr = INADDR_ANY;
 	return (bind(this->_sockfd, (const struct sockaddr*)&servAddr,\
 	sizeof(servAddr)));
+}
+
+/* Description: adds a pollfd object to a vector of poll fds
+*/
+void	Server::_addServerSocketToPFDs()
+{
+	struct	pollfd	serverPFD;
+
+	serverPFD.fd = this->_sockfd;
+	serverPFD.events = POLLIN;
+	this->_pollfdsVec.push_back(serverPFD);
 }

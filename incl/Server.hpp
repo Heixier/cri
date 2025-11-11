@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/08 18:04:54 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/11 10:03:00 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,9 @@
 #include <netinet/in.h>
 #include <cstddef>
 #include <fcntl.h>
+#include <vector>
+
+#include <poll.h>
 
 #include "Definitions.hpp"
 
@@ -31,6 +34,9 @@ class Server
 	public:
 		Server(int port, std::string password);
 		~Server();
+
+	/* Type Definitions - Alias */
+	typedef	std::vector<struct pollfd>	vecPFD;
 
 
 
@@ -46,6 +52,7 @@ class Server
 
 		/* Socket-setup functions */
 		void	_socketSetupErrHandling(bool closeFD, std::string msg);
+		void	_addServerSocketToPFDs();
 		void	_setupSocket();   //add in all the socket
 		int		_bindSocket();
 
@@ -53,5 +60,8 @@ class Server
 
 		/* Socket-related members */
 		int			_sockfd;
+		vecPFD		_pollfdsVec;
+
+
 };
 #endif
