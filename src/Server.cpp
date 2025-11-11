@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/11 10:09:35 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/11 10:49:20 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,19 +67,37 @@ void	Server::_setupSocket()
 		this->_socketSetupErrHandling(true, ERR_SOCKSETNONBLOCKFAILED + \
 		std::string(std::strerror(errno)));
 
-	//
-	std::cout << "Socket FD: " << this->_sockfd << std::endl;
+	//Test adding of pollfd structs to pollfdvec
 
 	this->_addServerSocketToPFDs();
 
-	std::cout << "Socket FD in pollfd vector: " << this->_pollfdsVec[0].fd << std::endl;
+	std::cout << "Check POLLIN: " << POLLIN << std::endl;
+	std::cout << "Check POLLERR: " << POLLERR << std::endl;
+	std::cout << "Check POLLHUP: " << POLLHUP << std::endl;
+	std::cout << "Check POLLNVAL: " << POLLNVAL << std::endl;
+
+
+	std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
+
+
+	//Start polling
+
+	// this->_pollStart = poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1);
+	// std::cout << this->_pollStart << std::endl;
+
+	if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), 3000) == -1)
+		this->_socketSetupErrHandling(true, ERR_POLLFAILED + \
+		std::string(std::strerror(errno)));
+
+	// if (this->_pollfdsVec[0].revents )
+
+	std::cout << "Socket FD in pollfd vector return: " << this->_pollfdsVec[0].revents << std::endl;
 
 
 
 
 
-
-	std::cout << "listen success" << std::endl;
+	// std::cout << "listen success" << std::endl;
 
 
 

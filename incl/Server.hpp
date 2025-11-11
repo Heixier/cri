@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/11 10:03:00 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/11 10:31:28 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,6 +61,7 @@ class Server
 		/* Socket-related members */
 		int			_sockfd;
 		vecPFD		_pollfdsVec;
+		int			_pollStart;
 
 
 };
