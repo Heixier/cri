@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/11 13:15:54 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/11 16:45:33 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ void	Server::_setupSocket()
 		this->_socketSetupErrHandling(true, ERR_SOCKLISTENFAILED + \
 		std::string(std::strerror(errno)));
 
-	//set socket as non-blocking
+	//set socket as non-blocking -> To check after tryig out accept()
 	if (fcntl(this->_sockfd, F_SETFL, O_NONBLOCK) == -1)
 		this->_socketSetupErrHandling(true, ERR_SOCKSETNONBLOCKFAILED + \
 		std::string(std::strerror(errno)));
@@ -79,7 +79,7 @@ void	Server::_setupSocket()
 	std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
 
 	//Start polling
-	if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), 3000) == -1)
+	if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
 		this->_socketSetupErrHandling(true, ERR_POLLFAILED + \
 		std::string(std::strerror(errno)));
 }
