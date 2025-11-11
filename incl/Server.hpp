@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/11 10:31:28 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/11 13:07:46 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,8 @@
 #include <cstddef>
 #include <fcntl.h>
 #include <vector>
+#include <iterator>
+
 
 #include <poll.h>
 
@@ -36,7 +38,9 @@ class Server
 		~Server();
 
 	/* Type Definitions - Alias */
-	typedef	std::vector<struct pollfd>	vecPFD;
+	typedef	std::vector<struct pollfd>				vecPFD;
+	typedef	std::vector<struct pollfd>::iterator	itVecPFD;
+
 
 
 
@@ -53,8 +57,9 @@ class Server
 		/* Socket-setup functions */
 		void	_socketSetupErrHandling(bool closeFD, std::string msg);
 		void	_addServerSocketToPFDs();
-		void	_setupSocket();   //add in all the socket
 		int		_bindSocket();
+		void	_setupSocket();		//add in all the socket
+		void	_handlePollEvents();
 
 
 
