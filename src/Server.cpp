@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/11 16:45:33 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/13 14:55:53 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ Server::Server(int port, std::string password):
 	_port(port), _password(password)
 {
 	this->_setupSocket();
+	this->_handlePollEvents();
 	return;
 }
 
@@ -71,7 +72,11 @@ void	Server::_setupSocket()
 
 	this->_addServerSocketToPFDs();
 
+
+
 	//delete later
+	std::cout << "Data to check" << std::endl;
+	std::cout << "Server socket FD:" << this->_sockfd << std::endl;
 	std::cout << "Check POLLIN: " << POLLIN << std::endl;
 	std::cout << "Check POLLERR: " << POLLERR << std::endl;
 	std::cout << "Check POLLHUP: " << POLLHUP << std::endl;
@@ -118,11 +123,16 @@ void	Server::_handlePollEvents()
 {
 	for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)
 	{
+		std::cout << "Sock FD: " << it->fd << std::endl;
+
 		switch (it->revents)
 		{
 			case POLLIN:
-				/* code */
-				///do smth here
+				if (it->fd == this->_sockfd)
+				{
+					//do smth here
+					std::cout << "POLLIN on the server listening port" << std::endl;
+				}
 				break;
 
 			case POLLHUP:
