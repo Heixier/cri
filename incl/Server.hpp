@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/16 18:40:34 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/16 23:13:14 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,6 +45,8 @@ class Server
 	typedef	std::vector<struct pollfd>				vecPFD;
 	typedef	std::vector<struct pollfd>::iterator	itVecPFD;
 	typedef	std::map<int, Client*>					mapCli;
+	typedef	std::map<int, Client*>::iterator		itMapCli;
+
 
 
 
@@ -65,7 +67,12 @@ class Server
 		void	_acceptClient();
 
 		/* Client-related functions */
-		
+
+
+		/* Clean up functions */
+		void	_closeSocks();
+		void	_deleteCli();
+
 
 		/* Input arguments */
 		int			_port;
