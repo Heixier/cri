@@ -3,14 +3,12 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/11 13:07:46 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/16 18:40:34 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
-
 
 #ifndef SERVER_H
 # define SERVER_H
@@ -24,12 +22,18 @@
 #include <cstddef>
 #include <fcntl.h>
 #include <vector>
+#include <map>
+
 #include <iterator>
 
 
 #include <poll.h>
 
 #include "Definitions.hpp"
+#include "Client.hpp"
+
+/* Forward declaration to avoid circular include */
+class Client;
 
 class Server
 {
@@ -40,6 +44,7 @@ class Server
 	/* Type Definitions - Alias */
 	typedef	std::vector<struct pollfd>				vecPFD;
 	typedef	std::vector<struct pollfd>::iterator	itVecPFD;
+	typedef	std::map<int, Client*>					mapCli;
 
 
 
@@ -50,23 +55,27 @@ class Server
 		Server(Server const &src);
 		Server		operator=(Server const &src);
 
+
+		/* Socket-setup functions */
+		void	_socketSetupErrHandling(std::string msg);
+		void	_addSocketToPFDs(int FD, short events);
+		int		_bindSocket();
+		void	_setupSocket();		//add in all the socket
+		void	_handlePollEvents();
+		void	_acceptClient();
+
+		/* Client-related functions */
+		
+
 		/* Input arguments */
 		int			_port;
 		std::string	_password;
 
-		/* Socket-setup functions */
-		void	_socketSetupErrHandling(bool closeFD, std::string msg);
-		void	_addServerSocketToPFDs();
-		int		_bindSocket();
-		void	_setupSocket();		//add in all the socket
-		void	_handlePollEvents();
 
-
-
-		/* Socket-related members */
+		/* Server members */
 		int			_sockfd;
 		vecPFD		_pollfdsVec;
-		int			_pollStart;
+		mapCli		_clients;
 
 
 };

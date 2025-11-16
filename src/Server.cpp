@@ -3,18 +3,20 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/13 14:55:53 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/16 19:06:58 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../incl/Server.hpp"
+#include "../incl/Client.hpp"
+
 
 /* Constructors and Destructor */
 Server::Server(int port, std::string password):
-	_port(port), _password(password)
+	_port(port), _password(password), _sockfd(-1)
 {
 	this->_setupSocket();
 	this->_handlePollEvents();
@@ -29,9 +31,9 @@ Server::~Server()
 }
 
 /* Socket-setup functions */
-void	Server::_socketSetupErrHandling(bool closeFD, std::string msg)
+void	Server::_socketSetupErrHandling(std::string msg)
 {
-	if (closeFD)
+	if (this->_sockfd != -1)
 		close(this->_sockfd);
 	throw(std::runtime_error(msg));
 }
@@ -46,33 +48,31 @@ void	Server::_setupSocket()
 
 	this->_sockfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (this->_sockfd == -1)
-		this->_socketSetupErrHandling(false, ERR_SOCKCREATEFAILED + \
+		this->_socketSetupErrHandling(ERR_SOCKCREATEFAILED + \
 		std::string(std::strerror(errno)));
 
 	// Allows a port to be reused quickly if even if it is in TIME_WAIT
 	yesOption = 1;
 	if (setsockopt(this->_sockfd, SOL_SOCKET, SO_REUSEADDR, &yesOption,\
 	sizeof(yesOption)) == -1)
-		this->_socketSetupErrHandling(true, ERR_SOCKOPTFAILED + \
+		this->_socketSetupErrHandling(ERR_SOCKOPTFAILED + 
 		std::string(std::strerror(errno)));
 
 	if (this->_bindSocket() == -1)
-		this->_socketSetupErrHandling(true, ERR_SOCKBINDFAILED + \
+		this->_socketSetupErrHandling(ERR_SOCKBINDFAILED + \
 		std::string(std::strerror(errno)));
 
 	if (listen(this->_sockfd, SOMAXCONN) == -1)
-		this->_socketSetupErrHandling(true, ERR_SOCKLISTENFAILED + \
+		this->_socketSetupErrHandling(ERR_SOCKLISTENFAILED + \
 		std::string(std::strerror(errno)));
 
 	//set socket as non-blocking -> To check after tryig out accept()
 	if (fcntl(this->_sockfd, F_SETFL, O_NONBLOCK) == -1)
-		this->_socketSetupErrHandling(true, ERR_SOCKSETNONBLOCKFAILED + \
+		this->_socketSetupErrHandling(ERR_SOCKSETNONBLOCKFAILED + \
 		std::string(std::strerror(errno)));
 
 
-	this->_addServerSocketToPFDs();
-
-
+	this->_addSocketToPFDs(this->_sockfd, POLLIN);
 
 	//delete later
 	std::cout << "Data to check" << std::endl;
@@ -85,7 +85,7 @@ void	Server::_setupSocket()
 
 	//Start polling
 	if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
-		this->_socketSetupErrHandling(true, ERR_POLLFAILED + \
+		this->_socketSetupErrHandling(ERR_POLLFAILED + \
 		std::string(std::strerror(errno)));
 }
 
@@ -105,14 +105,16 @@ int	Server::_bindSocket()
 	sizeof(servAddr)));
 }
 
-/* Description: adds a pollfd object to a vector of poll fds
+/* Description: adds a pollfd object to a vector of poll fds. Used at the
+   start to add the server listening socket FD. Subsequently used to add the 
+   client FD when accepting a new connection
 */
-void	Server::_addServerSocketToPFDs()
+void	Server::_addSocketToPFDs(int FD, short events)
 {
 	struct	pollfd	serverPFD;
 
-	serverPFD.fd = this->_sockfd;
-	serverPFD.events = POLLIN;
+	serverPFD.fd = FD;
+	serverPFD.events = events;
 	this->_pollfdsVec.push_back(serverPFD);
 }
 
@@ -132,9 +134,9 @@ void	Server::_handlePollEvents()
 				{
 					//do smth here
 					std::cout << "POLLIN on the server listening port" << std::endl;
+					this->_acceptClient();
 				}
 				break;
-
 			case POLLHUP:
 				/* code */
 				///do smth here
@@ -144,5 +146,31 @@ void	Server::_handlePollEvents()
 				break;
 		}
 	}
+}
 
+/* Description: Accepts a new client and creates a new Client object to add
+   into the _clients map
+*/
+
+void	Server::_acceptClient()
+{
+	struct sockaddr_in	cliAddr;
+    
+    socklen_t			cliLen;
+	int					cliFD;
+    Client              *cli;
+
+    cli = new Client();
+    std::cout << "Addr of new client: " << cli << std::endl;
+    std::cout << "Addr of cliAddr struct in cli object: " << cli->getCliAddr() << std::endl;
+	
+	cliLen = sizeof(cliAddr);
+	cliFD = accept(this->_sockfd, (struct sockaddr*)&cliAddr, &cliLen);
+	
+	std::cout << "Client FD: " << cliFD << std::endl;
+	std::cout << "Client Port: " << cliAddr.sin_port << std::endl;
+	std::cout << "Client Address: " << cliAddr.sin_addr.s_addr << std::endl;
+
+	
+	
 }
