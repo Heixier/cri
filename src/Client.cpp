@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/16 17:23:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/16 19:01:37 by mintan           ###   ########.fr       */
+/*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
+/*   Updated: 2025/11/16 19:29:40 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,25 +15,32 @@
 /* Constructors and Destructor */
 Client::Client(): _sockfd(-1)
 {
-    std::cout << "Creating client" << std::endl;
-    return;
+	std::cout << "Creating client" << std::endl;
+	this->_cliAddrSz = sizeof(this->_cliAddr);
+	return;
 }
 
 Client::~Client()
 {
-    if (this->_sockfd != -1)
-        close (this->_sockfd);
-    return;
+	std::cout << "Destroying client" << std::endl;
+	if (this->_sockfd != -1)
+		close (this->_sockfd);
+	return;
 }
 
 /* Setters */
-void    Client::setSockfd(int fd)
+void	Client::setSockfd(int fd)
 {
-    this->_sockfd = fd;
+	this->_sockfd = fd;
 }
 
 /* Getters */
-struct sockaddr_in*  Client::getCliAddr()
+struct sockaddr_in*	Client::getCliAddr()
 {
-    return (&(this->_cliAddr));
+	return (&(this->_cliAddr));
+}
+
+socklen_t*	Client::getCliAddrSz()
+{
+	return (&(this->_cliAddrSz));
 }

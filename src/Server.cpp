@@ -5,10 +5,11 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/01 14:43:26 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/16 19:06:58 by mintan           ###   ########.fr       */
+/*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
+/*   Updated: 2025/11/16 19:31:34 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
 
 #include "../incl/Server.hpp"
 #include "../incl/Client.hpp"
@@ -55,7 +56,7 @@ void	Server::_setupSocket()
 	yesOption = 1;
 	if (setsockopt(this->_sockfd, SOL_SOCKET, SO_REUSEADDR, &yesOption,\
 	sizeof(yesOption)) == -1)
-		this->_socketSetupErrHandling(ERR_SOCKOPTFAILED + 
+		this->_socketSetupErrHandling(ERR_SOCKOPTFAILED +
 		std::string(std::strerror(errno)));
 
 	if (this->_bindSocket() == -1)
@@ -106,7 +107,7 @@ int	Server::_bindSocket()
 }
 
 /* Description: adds a pollfd object to a vector of poll fds. Used at the
-   start to add the server listening socket FD. Subsequently used to add the 
+   start to add the server listening socket FD. Subsequently used to add the
    client FD when accepting a new connection
 */
 void	Server::_addSocketToPFDs(int FD, short events)
@@ -154,23 +155,23 @@ void	Server::_handlePollEvents()
 
 void	Server::_acceptClient()
 {
-	struct sockaddr_in	cliAddr;
-    
-    socklen_t			cliLen;
-	int					cliFD;
-    Client              *cli;
+	// struct sockaddr_in	cliAddr;
 
-    cli = new Client();
-    std::cout << "Addr of new client: " << cli << std::endl;
-    std::cout << "Addr of cliAddr struct in cli object: " << cli->getCliAddr() << std::endl;
-	
-	cliLen = sizeof(cliAddr);
-	cliFD = accept(this->_sockfd, (struct sockaddr*)&cliAddr, &cliLen);
-	
+	// socklen_t			cliLen;
+	int			cliFD;
+	Client		*cli;
+
+	cli = new Client();
+	std::cout << "Addr of new client: " << cli << std::endl;
+	std::cout << "Addr of cliAddr struct in cli object: " << cli->getCliAddr() << std::endl;
+
+	cliFD = accept(this->_sockfd, (struct sockaddr*)cli->getCliAddr(),\
+	cli->getCliAddrSz());
+
 	std::cout << "Client FD: " << cliFD << std::endl;
-	std::cout << "Client Port: " << cliAddr.sin_port << std::endl;
-	std::cout << "Client Address: " << cliAddr.sin_addr.s_addr << std::endl;
+	std::cout << "Client Port: " << cli->getCliAddr()->sin_port << std::endl;
+	std::cout << "Client Address: " << cli->getCliAddr()->sin_addr.s_addr << std::endl;
 
-	
-	
+
+
 }

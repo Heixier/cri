@@ -5,8 +5,8 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/16 16:21:27 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/16 19:01:08 by mintan           ###   ########.fr       */
+/*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
+/*   Updated: 2025/11/16 19:28:36 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,31 +17,34 @@
 
 class Client
 {
-    public:
-        Client(); 
-        ~Client();
+	public:
+		Client();
+		~Client();
 
-        /* Setters */
-        void    setSockfd(int fd);
+		/* Setters */
+		void				setSockfd(int fd);
 
-        /* Getters */
-        struct sockaddr_in* getCliAddr();
-
-
-
-
-
-    private:
-        int                 _sockfd;
-        struct sockaddr_in	_cliAddr;
-        //probably have some sort of timer to check for timeout
-        
-
-    
+		/* Getters */
+		struct sockaddr_in*	getCliAddr();
+		socklen_t*			getCliAddrSz();
 
 
 
-    
+
+
+
+	private:
+		int					_sockfd;
+		struct sockaddr_in	_cliAddr;
+		socklen_t			_cliAddrSz;
+		//probably have some sort of timer to check for timeout
+
+
+
+
+
+
+
 };
 
 
