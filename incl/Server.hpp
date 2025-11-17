@@ -6,31 +6,16 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/16 23:13:14 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/17 13:42:17 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef SERVER_H
 # define SERVER_H
 
-#include <iostream>
-#include <string>
-#include <unistd.h>
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <netinet/in.h>
-#include <cstddef>
-#include <fcntl.h>
-#include <vector>
-#include <map>
-
-#include <iterator>
-
-
-#include <poll.h>
-
 #include "Definitions.hpp"
 #include "Client.hpp"
+
 
 /* Forward declaration to avoid circular include */
 class Client;
@@ -46,10 +31,6 @@ class Server
 	typedef	std::vector<struct pollfd>::iterator	itVecPFD;
 	typedef	std::map<int, Client*>					mapCli;
 	typedef	std::map<int, Client*>::iterator		itMapCli;
-
-
-
-
 
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later

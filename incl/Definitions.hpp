@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Definitions.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:00 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/11 16:44:24 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/17 13:42:43 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,20 @@
 #include <limits.h>
 #include <errno.h>
 #include <cstring>
+#include <iostream>
+#include <string>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <netinet/in.h>
+#include <cstddef>
+#include <fcntl.h>
+#include <vector>
+#include <map>
+#include <iterator>
+#include <poll.h>
+
+extern int	gSigStat;
 
 
 #define ERR_NOARG "[ERROR] This programme must be run with 2 input arguments"

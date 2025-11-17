@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/17 02:54:21 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/17 13:44:57 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,10 +14,13 @@
 #include "../incl/Server.hpp"
 #include "../incl/Client.hpp"
 
+int	gSigStat = 0;
+
 /* Constructors and Destructor */
 Server::Server(int port, std::string password):
 	_port(port), _password(password), _sockfd(-1)
 {
+	std::cout << "Global signal: " << gSigStat << std::endl;
 	this->_setupSocket();
 	this->_handlePollEvents();
 	return;

@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:50 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/16 16:27:59 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/17 13:45:19 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,6 +74,7 @@ int main(int argc, char *argv[])
 {
 	validateInputs(argc, argv);
 
+	std::cout << "Global signal from main: " << gSigStat << std::endl;
 	try
 	{
 		Server	ircserv(std::atoi(argv[1]), argv[2]);

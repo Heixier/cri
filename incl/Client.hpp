@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/16 19:28:36 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/17 13:33:24 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 # define CLIENT_H
 
 #include "Server.hpp"
+#include "Definitions.hpp"
+
 
 class Client
 {
