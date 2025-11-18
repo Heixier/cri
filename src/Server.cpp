@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 14:46:39 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 15:11:02 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,10 +131,12 @@ void	Server::_handlePollEvents()
 
 		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end();)
 		{
-			std::cout << "in pollfd loop " << std::endl;
+			std::cout << "in pollfd loop. Checking FD:  " << it->fd << std::endl;
 			switch (it->revents)
 			{
 				case POLLIN:
+					std::cout << "POLLIN Case" << std::endl;
+
 					if (it->fd == this->_sockfd)	//for server listening socket
 					{
 						//do smth here
@@ -153,24 +155,34 @@ void	Server::_handlePollEvents()
 						{
 							//client connection closed. Some sort of handling
 							//delete client, remove from map,remove fd from tracking
+							std::cout << "in close conn " << std::endl;
 							it = this->_closeClientConn(it);
 
 						}
 						else if (readRes == -1 && \
 						(errno != EAGAIN && errno != EWOULDBLOCK))
 						{
+							std::cout << "in recv eagain and ewoudlblock " << std::endl;
+
 							++it;//real error encountered. Errno not eagain or ewouldblock
+						}
+						else
+						{
+							++it;
 						}
 					}
 					break;
 				case POLLHUP:
 					/* code */
 					///do smth here
+					std::cout << "Case POLLHUP" << std::endl;
+
 					++it;
 					break;
 
 				default:
 					++it;
+					std::cout << "Default case" << std::endl;
 					break;
 			}
 		}
