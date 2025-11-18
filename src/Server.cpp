@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 12:00:14 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 14:46:39 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,8 +129,9 @@ void	Server::_handlePollEvents()
 			this->_socketSetupErrHandling(ERR_POLLFAILED + \
 			std::string(std::strerror(errno)));
 
-		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)
+		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end();)
 		{
+			std::cout << "in pollfd loop " << std::endl;
 			switch (it->revents)
 			{
 				case POLLIN:
@@ -139,6 +140,7 @@ void	Server::_handlePollEvents()
 						//do smth here
 						// std::cout << "POLLIN on the server listening port" << std::endl;
 						this->_acceptClient();
+						++it;
 						// std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
 						// for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
 						// 	std::cout << "Keys in map: " << it->first << std::endl;
@@ -151,20 +153,24 @@ void	Server::_handlePollEvents()
 						{
 							//client connection closed. Some sort of handling
 							//delete client, remove from map,remove fd from tracking
+							it = this->_closeClientConn(it);
+
 						}
 						else if (readRes == -1 && \
 						(errno != EAGAIN && errno != EWOULDBLOCK))
 						{
-							//real error encountered. Errno not eagain or ewouldblock
+							++it;//real error encountered. Errno not eagain or ewouldblock
 						}
 					}
 					break;
 				case POLLHUP:
 					/* code */
 					///do smth here
+					++it;
 					break;
 
 				default:
+					++it;
 					break;
 			}
 		}
@@ -213,6 +219,24 @@ void	Server::_acceptClient()
 			break;
 		}
 	}
+}
+
+
+Server::itVecPFD	Server::_closeClientConn(itVecPFD &cli)
+{
+	//may need to print something, send something?
+	itMapCli	itMapRem;
+
+	itMapRem = this->_clients.find(cli->fd);
+	delete (itMapRem->second);
+	this->_clients.erase(itMapRem);
+	this->_pollfdsVec.erase(cli);
+
+
+	// std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
+	// std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
+	return (this->_pollfdsVec.erase(cli));
+
 }
 
 

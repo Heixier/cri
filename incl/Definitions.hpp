@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:00 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 11:50:34 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 14:29:33 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@
 #include <cstddef>
 #include <fcntl.h>
 #include <vector>
+#include <list>
 #include <map>
 #include <iterator>
 #include <poll.h>
