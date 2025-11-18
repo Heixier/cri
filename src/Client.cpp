@@ -6,14 +6,14 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 11:50:53 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 17:02:35 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../incl/Client.hpp"
 
 /* Constructors and Destructor */
-Client::Client(): _sockfd(-1)
+Client::Client(): _sockfd(-1), _buffer("")
 {
 	std::cout << "Creating client" << std::endl;
 	this->_cliAddrSz = sizeof(this->_cliAddr);
@@ -51,6 +51,7 @@ int	Client::recvMsg()
 	{
 		msg = std::string(buf).substr(0, bRead);
 		this->_buffer.append(msg);
+
 		std::cout << "this->_buffer: " << this->_buffer << std::endl;
 
 	}

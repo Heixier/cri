@@ -1,0 +1,200 @@
+>> :lead.libera.chat 322 mintan #xbian 4 :
+>> :lead.libera.chat 322 mintan #xbmc 4 :
+>> :lead.libera.chat 322 mintan #xbps 121 :daily pkg update-check https://repo-default.voidlinux.org/void-updates/void-updates.txt
+>> :lead.libera.chat 322 mintan #xcb 4 :
+>> :lead.libera.chat 322 mintan #xchat 7 :
+>> :lead.libera.chat 322 mintan #xcl 4 :https://github.com/shadowcat-mst/nxcl https://github.com/shadowcat-mst/xcl
+>> :lead.libera.chat 322 mintan #xcp-ng 28 :This is not an official xcp-ng support channel. The official IRC channel is on the OFTC network (https://www.oftc.net/). Alternatively, try Discord (https://discord.gg/aNCR3yPaPn) or the forums (https://xcp-ng.org/forum/).
+>> :lead.libera.chat 322 mintan #xcsoar 3 :XCSoar 7.43-rc0 - the open-source glide computer
+>> :lead.libera.chat 322 mintan #xda-devs 7 :
+>> :lead.libera.chat 322 mintan #xdebug 5 :Xdebug | Xdebug 3 is out! | Upgrade guide → https://xdebug.org/docs/upgrade_guide
+>> :lead.libera.chat 322 mintan #xebian 11 :Welcome to Xebian, a Debian based distro using Xfce | Site: https://xebian.org/ | Code/Issues: https://github.com/xebian/ | Latest build: 2025-08-11 | Pending ISOs: https://xebian.org/download/pending/
+>> :lead.libera.chat 322 mintan #xem 30 :thexem.info [Status:status.thexem.info][Reg:Closed] -- stick around if you ask a question... --  can also get help at https://discord.sonarr.tv/ #xem - AB+autobrr is not supported
+>> :lead.libera.chat 322 mintan #Xen 16 :
+>> :lead.libera.chat 322 mintan #xen-orchestra 3 :
+>> :lead.libera.chat 322 mintan #xeserv 92 :Discussion around the articles at https://xeiaso.net | Other channels you may find interesting: #lobsters #haskell ##rust | Itch Store: https://withinstudios.itch.io/ | Patreon: https://patreon.com/cadey | Twitch: https://twitch.tv/princessxen | Now with bonus lemon-scented pages
+>> :lead.libera.chat 322 mintan #xfce 132 :Xfce | Xfce 4.20 is here! Grab it today from https://www.xfce.org/download or wait for your distribution! | Looking for user support? Ask your question and then BE PATIENT AND IDLE FOR A WHILE
+>> :lead.libera.chat 322 mintan #xfce-commits 8 :Xfce commits and merges | Support in #xfce | Development in #xfce-dev | https://gitlab.xfce.org
+>> :lead.libera.chat 322 mintan #xfce-dev 42 :.:.  Developers have switched to Matrix! Please join us on #xfce-dev:matrix.org .:. Code, Bugreports and Merge Requests: https://gitlab.xfce.org .:. Mailing list: https://mail.xfce.org/mailman/listinfo/xfce4-dev .:.
+>> :lead.libera.chat 322 mintan #xfs 5 :10 goto oftc
+>> :lead.libera.chat 322 mintan #xigmanas 23 :Welcome to XigmaNAS (https://www.xigmanas.com) | Latest Release: 14.3.0.5.10531 | Download: https://sourceforge.net/projects/xigmanas/files/XigmaNAS-14.3.0.5/14.3.0.5.10531 | Please consider a PayPal donation to the XigmaNAS Project!
+>> :lead.libera.chat 322 mintan #xiph 47 :Xiph.Org administrative channel | https://gitlab.xiph.org/
+>> :lead.libera.chat 322 mintan #xiphos 7 :
+>> :lead.libera.chat 322 mintan #xkcd 3 :
+>> :lead.libera.chat 322 mintan #xkr47taw 3 :
+>> :lead.libera.chat 322 mintan #XLibre 38 :https://github.com/X11Libre/xserver | https://felipec.wordpress.com/2025/07/08/xorg-neglect/ | https://github.com/X11Libre/xserver/wiki/Are-We-XLibre-Yet%3F | Anybody who's treating others nicely, who's interested in bringing X forward, is welcomed. | <raster> there's a lot fo politics being spouted around rather than what i'd hope to see which is "let's focus on what will keep x alive"
+>> :lead.libera.chat 322 mintan #xml 19 :XML - Extensible Markup Language - and related, XSLT, XSLFO, XLink, XQuery,XPath, XSD/Schema, Schematron, XTest...| use https://pastebin.com for pastes over 3 lines or https://public.etherpad-mozilla.org/ for editing/commenting by others | Don't ask to ask: ask, and then wait a few hours... there is also a Slack server hosted by xml.com
+>> :lead.libera.chat 322 mintan #xmltv 5 :Welcome to XMLTV | Wiki: http://wiki.xmltv.org | GitHub: https://github.com/XMLTV | Mailing Lists: https://sourceforge.net/p/xmltv/mailman
+>> :lead.libera.chat 322 mintan #xmms2 7 :
+>> :lead.libera.chat 322 mintan #xmonad 80 :xmonad: the tiling window manager with a formally proven core | https://xmonad.org | cheatsheet: https://xmonad.org/images/cheat/xmbindings.png | https://xmonad.org/TUTORIAL.html | logs: https://ircbrowse.tomsmeding.com/browse/lcxmonad
+>> :lead.libera.chat 322 mintan #xmoto 3 ::: welcome to #xmoto | homepage: https://xmoto.tuxfamily.org/ | discord: https://discord.gg/W33yTUd
+>> :lead.libera.chat 322 mintan #xmpp 42 :The place for XMPP/Jabber discussions on IRC | https://xmpp.org/ | See also XMPP discussion venues at https://xmpp.org/community/chat.html
+>> :lead.libera.chat 322 mintan #xnethack 11 :xNetHack - https://github.com/copperwater/xnethack - report issues on github - xNetHack 9.0 coming soon!
+>> :lead.libera.chat 322 mintan #xonotic 22 :Rules: https://xonotic.org/rules | Xonotic 0.8.2 released: https://forums.xonotic.org/showthread.php?tid=7325 | Development Tracker: https://gitlab.com/xonotic | https://beta.xonotic.org/autobuild-bsp/?d | https://beta.xonotic.org/autobuild/?C=N;O=D user xonotic pass g-23
+>> :lead.libera.chat 322 mintan #xoreos 11 :xoreos 0.0.6 || A reimplementation of BioWare's Aurora engine (and derivatives) || https://xoreos.org/ || https://github.com/xoreos/ || https://wiki.xoreos.org/
+>> :lead.libera.chat 322 mintan #xorg 57 :
+>> :lead.libera.chat 322 mintan #xorg-devel 8 :Moved to OFTC: please join #xorg-devel on irc.oftc.net
+>> :lead.libera.chat 322 mintan #xpenology 4 :
+>> :lead.libera.chat 322 mintan #xpra 34 :xpra 6.3.6 | please try updating to the newest version before reporting bugs
+>> :lead.libera.chat 322 mintan #xpwq 3 :***** 💩💩💩
+>> :lead.libera.chat 322 mintan #xqf 3 :
+>> :lead.libera.chat 322 mintan #xrdesktop 4 :
+>> :lead.libera.chat 322 mintan #xroutine 25 :Come talk about all things technology! Programming | Linux | Open source projects | Arduino | Security | IoT | SBC like the raspberry pi | ARM devices | RISC-V | LLaMa | Your pet projects are at home at xroutine | This channel is being bridged with the matrix room : #xroutine-matrix:matrix.org
+>> :lead.libera.chat 322 mintan #xshellz 80 :[ www.xShellz.com ] - Shell provider / Free & Paid plans can file a support ticket at: https://www.xshellz.com/contact / Main channel language: English
+>> :lead.libera.chat 322 mintan #xshellz-bots 3 :bots
+>> :lead.libera.chat 322 mintan #xshellz-ops 4 :xShellz's 2021 year in rewind and 2024 New Year's resolution: https://www.xshellz.com/paste/1499s8h6yr
+>> :lead.libera.chat 322 mintan #xterm 10 :
+>> :lead.libera.chat 322 mintan #xubuntu 55 :Xubuntu support | Matrix room: #xubuntu:ubuntu.com | Supported releases: https://xubuntu.org/releases | Pastes to https://bpa.st | No one around? Stay connected and wait for a response, or see the complete support methods list at https://xubuntu.org/help | Offtopic: #xubuntu-offtopic
+>> :lead.libera.chat 322 mintan #xubuntu-council 3 :Xubuntu council channel | Please do not idle here.
+>> :lead.libera.chat 322 mintan #xubuntu-devel 25 :Xubuntu Development | Matrix room: #xubuntu-devel:ubuntu.com | Support at #xubuntu | https://dev.xubuntu.org/ | Release Schedule: https://ubottu.com/y/qq | Daily testing with results: http://iso.qa.ubuntu.com/
+>> :lead.libera.chat 322 mintan #xviavi 3 :IRC bots
+>> :lead.libera.chat 322 mintan #xwax 5 :http://xwax.org/ -- http://wiki.xwax.org/ -- Digital Vinyl System (DVS) for Linux
+>> :lead.libera.chat 322 mintan #yabause 6 :Yabause, A Beautiful And Under-rated Saturn Emulator | 0.9.15 has been released! | This is COOL | Our new home!
+>> :lead.libera.chat 322 mintan #yabridge 3 :You'll likely have better luck on the yabridge Discord - https://github.com/robbert-vdh/yabridge
+>> :lead.libera.chat 322 mintan #yadg 3 :Welcome to yadg (Yet Another Developer Group)
+>> :lead.libera.chat 322 mintan #yakuake 7 :
+>> :lead.libera.chat 322 mintan #yaml 24 :YAML Ain't Markup Language™ – https://yaml.org – https://spec.yaml.io – https://matrix.to/#/#chat:yaml.io https://yaml.com/blog
+>> :lead.libera.chat 322 mintan #yaml-dev 7 :
+>> :lead.libera.chat 322 mintan #yamlscript 4 :
+>> :lead.libera.chat 322 mintan #yarn.social 14 :
+>> :lead.libera.chat 322 mintan #yast 27 :
+>> :lead.libera.chat 322 mintan #yavdr-development 3 :
+>> :lead.libera.chat 322 mintan #yc 4 :~yc's little princess rampage all over again.. // yc.hn
+>> :lead.libera.chat 322 mintan #yesod 4 :
+>> :lead.libera.chat 322 mintan #yfl 5 :
+>> :lead.libera.chat 322 mintan #ygg 4 :Yggdrasil Tools | World-Builder | Virtual Tabletop | Sound-board | ygg.tools
+>> :lead.libera.chat 322 mintan #yggdrasil 76 :Yggdrasil Network — https://yggdrasil-network.github.io/
+>> :lead.libera.chat 322 mintan #yggdrasil-community 10 :You came, you saw, you connected — Off-topic room for #yggdrasil — English language only
+>> :lead.libera.chat 322 mintan #yii 11 :Yii Framework http://yiiframework.com - Welcome, join in and be helpful to others! | Questions? Specify Yii 1.1, 2.0 or 3 and use a pastebin to show code | Yii news and Yii 3 progress: https://opencollective.com/yiisoft/updates
+>> :lead.libera.chat 322 mintan #yocto 235 :Welcome to the Yocto Project | Learn more: https://www.yoctoproject.org | Community: https://www.yoctoproject.org/community | IRC logs: http://irc.yoctoproject.org/irc/ | Having difficulty on the list, with someone on the list or on IRC, contact Yocto Project Community Manager Letothe2nd | CoC: https://www.yoctoproject.org/community/code-of-conduct
+>> :lead.libera.chat 322 mintan #yocto-channel-support 9 :To join #yocto you need to have SSL or TLS enabled when connecting to irc.libra.chat. Also you nick needs to be registered.
+>> :lead.libera.chat 322 mintan #yocto-summit-2021.11 8 :
+>> :lead.libera.chat 322 mintan #yoctobinaryreference 8 :
+>> :lead.libera.chat 322 mintan #yorick 5 :
+>> :lead.libera.chat 322 mintan #yosys 92 :Yosys Open SYnthesis Suite: https://github.com/YosysHQ/yosys/ | Channel logs: https://libera.catirclogs.org/yosys/ | Bridged to #yosys:matrix.org
+>> :lead.libera.chat 322 mintan #yosys-apicula 12 :Open source Gowin FPGA tools | linked to #apicula:matrix.org and publicly logged
+>> :lead.libera.chat 322 mintan #your-land 9 :Address: your-land.de Port 30000 | Version 1.1 | Next milestone: 1.2 Cities and invasions | Ingame relay: #your-land-chat
+>> :lead.libera.chat 322 mintan #your-land-chat 12 :Address: your-land.de Port 30000 | Channel bridged to twitch, ingame and discord
+>> :lead.libera.chat 322 mintan #your-land-dev 4 :
+>> :lead.libera.chat 322 mintan #youtube 3 :
+>> :lead.libera.chat 322 mintan #youtube-dl 111 :Command-line program to download videos from YouTube.com and other video sites | Downloads: https://yt-dl.org | FAQ: https://yt-dl.org/faq | Support: https://yt-dl.org/bug | Bug reporting tips: https://yt-dl.org/reporting | Uploader id errors? Try yt-dlp or run from git.
+>> :lead.libera.chat 322 mintan #yp-infra 21 :Collaboration around the Yocto Project public autobuilder and related infrastructure.
+>> :lead.libera.chat 322 mintan #yp-tsc 6 :
+>> :lead.libera.chat 322 mintan #ypn 8 :
+>> :lead.libera.chat 322 mintan #ysitd 4 :YSITD
+>> :lead.libera.chat 322 mintan #ystv 4 :York Student Television | https://ystv.co.uk
+>> :lead.libera.chat 322 mintan #yt-dlp 85 :Unofficial channel for yt-dlp | Packages: https://repology.org/project/yt-dlp/versions | Latest release: 2025.11.12
+>> :lead.libera.chat 322 mintan #yubikey 18 :crabbedhaloablut has volunteered to run this channel. Contact mquin before July 11th if there are any objections
+>> :lead.libera.chat 322 mintan #yum 10 :Find dnf team members in #dnf on Libera.chat
+>> :lead.libera.chat 322 mintan #yunohost 70 :Bridge with #yunohost:matrix.org is down, expect lower responsivity.
+>> :lead.libera.chat 322 mintan #yunohost-apps 10 :
+>> :lead.libera.chat 322 mintan #yunohost-dev 9 :
+>> :lead.libera.chat 322 mintan #z51dude 3 :z51dude - open source programmer for Zilog Z51 / ABOV MC96 MCUs
+>> :lead.libera.chat 322 mintan #z80 9 :
+>> :lead.libera.chat 322 mintan #zabbix 120 :7.4.5 7.2.14 7.0.21 6.0.42 EOL[6.4.21 6.2.9 5.4.12 5.2.7 5.0.47] | help translating documentation: https://t.ly/vzxs | bringBackSpecsZabbix++
+>> :lead.libera.chat 322 mintan #zanshin 3 :KDE Zanshin <https://zanshin.kde.org/> | offical, but mostly quiet, channel; devs are rarely here
+>> :lead.libera.chat 322 mintan #zanzibar 5 :
+>> :lead.libera.chat 322 mintan #zaproxy 9 :Official ZAP channel: https://www.zaproxy.org
+>> :lead.libera.chat 322 mintan #zdaemon 3 :Welcome to the ZDaemon support channel. (Last Resort) || For queries or general chat, you will need to connect to the main ZDaemon chat via the launcher. || ZDaemon 1.10.26 Released, download it now!: https://downloads.zdaemon.org/zdaemon-setup.exe
+>> :lead.libera.chat 322 mintan #zdev 4 :ZSNES - Celebrating 28 years for the most fun emulator ever made, bar none!
+>> :lead.libera.chat 322 mintan #zealdocs 3 :Zeal Documentation Browser | Latest Version: 0.7.2 | zealdocs.org | Report issues at https://github.com/zealdocs/zeal/issues
+>> :lead.libera.chat 322 mintan #zen 4 :
+>> :lead.libera.chat 322 mintan #zeppe-lin 3 :Zeppe-Lin GNU/Linux: github.com/zeppe-lin | IRCLogs: libera.irclog.whitequark.org/zeppe-lin
+>> :lead.libera.chat 322 mintan #zeromq 19 :Please Read the FAQ - http://www.zeromq.org/area:faq - and the Guide - http://zero.mq/zg
+>> :lead.libera.chat 322 mintan #zerotier 4 :
+>> :lead.libera.chat 322 mintan #zfs 205 :https://openzfs.org | If you are asking about a platform other than OpenZFS, please say so - the vast majority of people ask about OpenZFS now, so people are going to assume that unless you say otherwise.
+>> :lead.libera.chat 322 mintan #zfsbootmenu 74 :https://zfsboot.menu | https://imgflip.com/i/6xpnsf | literally the gold standard of whatever | http://0x0.st/Xafw.png | Anyone that prefers light mode, I think, is a terrorist.
+>> :lead.libera.chat 322 mintan #zfsonlinux 265 :https://openzfs.org
+>> :lead.libera.chat 322 mintan #zhdel 4 :已删百科管理员联系频道 | https://zhdel.miraheze.org | 收集中文维基百科上被删除的内容 | 机器人活动监视：https://zhdel.miraheze.org/m/4LL
+>> :lead.libera.chat 322 mintan #zig 511 :zig programming language | https://ziglang.org | be excellent to each other
+>> :lead.libera.chat 322 mintan #zim-wiki 19 :Zim Desktop Wiki is a graphical text editor used to maintain a collection of wiki pages. http://zim-wiki.org/ | About this chat room, and FAQ: https://zim.glump.net/irc-chat-room/ | This channel is not about Kiwix. | This is a slow channel. Asking a question and waiting less than 8 hours before disconnecting might not get you an answer.
+>> :lead.libera.chat 322 mintan #zimbra 15 :Zimbra 8.8.15 GA released
+>> :lead.libera.chat 322 mintan #zipit 18 :ZipitWireless Developers   https://mozzwald.com/ <------ (http://linux.zipitwireless.com) | OpenWrt for Zipit: https://github.com/openwrt-zipit
+>> :lead.libera.chat 322 mintan #znc 614 :ZNC 1.10.1: https://wiki.znc.in/ChangeLog/1.10.1 | https://znc.in/nightly | https://github.com/znc/znc | Development at #znc-dev | don't randomly PM people
+>> :lead.libera.chat 322 mintan #znc-dev 66 :The playground for ZNC developers | User support in #znc | Git: https://github.com/znc/znc/ | API: https://docs.znc.in | Coverage: https://codecov.io/gh/znc/znc
+>> :lead.libera.chat 322 mintan #znc.st 5 :Try #PremiumBNC
+>> :lead.libera.chat 322 mintan #znchost 7 :Official ZNCHost Channel | Find our plans and services on our website www.ZNCHost.com  | Need Sponsoring? Check our Open Source page for details: www.znchost.com/opensource
+>> :lead.libera.chat 322 mintan #zoneminder 24 :
+>> :lead.libera.chat 322 mintan #zoo 4 :https://zoo.dev - Zoo Corporation
+>> :lead.libera.chat 322 mintan #zool-corp 3 :
+>> :lead.libera.chat 322 mintan #zrolaps 3 :
+>> :lead.libera.chat 322 mintan #zrythm 21 :a highly automated and intuitive digital audio workstation - zrythm.org | Zrythm 1.0.0 is out | tickets -> https://gitlab.zrythm.org/zrythm/zrythm/-/issues | Experimental v2 builds available at https://forum.zrythm.org/t/zrythm-v2-builds-thread/439
+>> :lead.libera.chat 322 mintan #zsh 304 :5.9 released | https://zsh.sourceforge.io/ | https://zsh.sourceforge.io/FAQ | https://tinyurl.com/zsh-refcard-pdf | Can't talk? Register https://libera.chat/guides/registration | Just ask. | Nobody here or everybody clueless? Try the zsh-users mailinglist: https://www.zsh.org/mla/
+>> :lead.libera.chat 322 mintan #zsh-syntax-highlighting 6 :Syntax highlighting for interactive zsh | redrawhook (#749) merged 2020-08-09; please update to latest master | Latest release: 0.8.0 (2023-12-18) | Beta support for themes is available on the themes branch; comments encouraged | <Mikachu> it would be cool if you could
+>> :lead.libera.chat 322 mintan #zsh-users 5 :
+>> :lead.libera.chat 322 mintan #zsnes 24 :ZSNES - The Super Nintendo Emulator which is 59.6006% x86 assembly - Development Channel | No ROM requests | http://www.zsnes.com, http://zsnes-docs.sf.net, http://board.zsnes.com | Current Release: 1.51 | WIP at http://zsnes.ipherswipsite.com/ | SVN: "svn co https://svn.bountysource.com/zsnes/trunk zsnes"
+>> :lead.libera.chat 322 mintan #zVaultIO 5 :zVault.io - An Alternative to TrueNAS Core (FreeBSD-based ZFS storage solution) - https://zvault.io/ - https://github.com/zvaultio/Community
+>> :lead.libera.chat 322 mintan #ZWave 3 :
+>> :lead.libera.chat 322 mintan #zynaddsubfx 7 : The ZynAddSubFX open source musical synthesizer https://zynaddsubfx.sf.net | https://github.com/zynaddsubfx https://github.com/mruby-zest
+>> :lead.libera.chat 322 mintan #zypp 9 :Official zypper and libzypp support channel. Ping zbenjamin or mlandres for help ( answer can take some time ), to report issues go to https://github.com/openSUSE/zypper or https://github.com/openSUSE/libzypp
+>> :lead.libera.chat 322 mintan #|hax| 3 :#hax :: qnet Efnet DalNet freeirc undernet blinken anon rizon Irc4fun libera slash freenode darkworld swift esper tchat zenet TL Iptorrents :: irc.chatnet.chat
+>> :lead.libera.chat 323 mintan :End of /LIST
+<< JOIN #zrythm
+>> :mintan!~mintan@203.149.201.178 JOIN #zrythm
+>> :lead.libera.chat 332 mintan #zrythm :a highly automated and intuitive digital audio workstation - zrythm.org | Zrythm 1.0.0 is out | tickets -> https://gitlab.zrythm.org/zrythm/zrythm/-/issues | Experimental v2 builds available at https://forum.zrythm.org/t/zrythm-v2-builds-thread/439
+>> :lead.libera.chat 333 mintan #zrythm alextee!~alextee@zrythm/alex 1762174751
+>> :lead.libera.chat 353 mintan = #zrythm :mintan psydroid3 nedko Gooberpatrol66 @ChanServ psydroid trebmuh @alextee squeaktoy kst djinni` MonsoonSecrecy jacksonchen666 midgard phryk Noisytoot XeroOl milkii jaskarth _heythomi_ leio robbert-vdh
+>> :lead.libera.chat 366 mintan #zrythm :End of /NAMES list.
+<< MODE #zrythm
+>> :services. 328 mintan #zrythm :https://www.zrythm.org
+>> :lead.libera.chat 324 mintan #zrythm +nt
+--> chanquery mode
+<< WHO #zrythm
+>> :lead.libera.chat 329 mintan #zrythm 1621438387
+--> event 329
+>> :lead.libera.chat 352 mintan #zrythm ~mintan 203.149.201.178 lead.libera.chat mintan H :0 Ming Jun Tan
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~psydroid 185.99.206.53 lithium.libera.chat psydroid3 H :0 1,11psydroid
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~nedko gateway/tor-sasl/nedko palladium.libera.chat nedko H :0 Nedko Arnaudov (LZ1ERT)
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~Gooberpat user/gooberpatrol66 silver.libera.chat Gooberpatrol66 H :0 Gooberpatrol66
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ChanServ services.libera.chat services. ChanServ H@ :0 Channel Services
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~psydroid user/psydroid iridium.libera.chat psydroid H :0 1,11psydroid
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~Olivier 2a01:cb14:832a:1300:85bd:8957:522e:ab41 silver.libera.chat trebmuh H :0 Olivier Humbert
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~alextee zrythm/alex silver.libera.chat alextee H@ :0 realname
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~weechat user/meow/latex zirconium.libera.chat squeaktoy H :0 weechat
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~krjst 2a0a:4cc0:2000:789a:b827:c6ff:fed6:bb48 erbium.libera.chat kst H :0 krjst
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~djinni static.38.6.217.95.clients.your-server.de iridium.libera.chat djinni` H :0 djinni
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm f78c86e960 2a03:6000:1812:100::f99 zinc.libera.chat MonsoonSecrecy G :0 MonsoonSecrecy
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm 7280b92b56 user/jacksonchen666 molybdenum.libera.chat jacksonchen666 H :0 jackson (they/them, it/its)
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~midgard user/midgard erbium.libera.chat midgard H :0 midgard
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~totallyno user/phryk iridium.libera.chat phryk H :0 phryk phrykson
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~noisytoot user/meow/Noisytoot calcium.libera.chat Noisytoot G :0 Ron (they/them)
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm 5b27c2ff89 2a03:6000:1812:100::faf zirconium.libera.chat XeroOl G :0 XeroOl
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~libera 2001:19f0:7401:866a:15f3:a8f4:441d:ab86 calcium.libera.chat milkii H :0 8
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~quassel user/jaskarth calcium.libera.chat jaskarth H :0 jasmine
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~heythomi user/heythomi iridium.libera.chat _heythomi_ H :0 heythomi
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm leio gentoo/developer/leio zirconium.libera.chat leio H :0 Mart Raudsepp
+--> silent event who
+>> :lead.libera.chat 352 mintan #zrythm ~robbert robbertvanderhelm.nl uranium.libera.chat robbert-vdh H :0 Robbert van der Helm
+--> silent event who
+>> :lead.libera.chat 315 mintan #zrythm :End of /WHO list.
+--> chanquery who end
+<< MODE #zrythm b
+>> :lead.libera.chat 368 mintan #zrythm :End of Channel Ban List
+--> chanquery ban end
+<< PRIVMSG #zrythm :hi 
+<< PRIVMSG #zrythm :hello
+<< PRIVMSG #zrythm :"hlelo"
+<< PRIVMSG #zrythm :"hello 
+<< PING lead.libera.chat
+>> :lead.libera.chat PONG lead.libera.chat :lead.libera.chat
+--> lag pong

@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 11:02:11 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 16:50:27 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@ class Client
 	public:
 		Client();
 		~Client();
+		//copy constructor for adding a new client in server accept
 
 		/* Setters */
 		void				setSockfd(int fd);
@@ -49,6 +50,7 @@ class Client
 		//add a buffer and getters and setters for this buffer
 		//pobably add an append function also
 		//probably have some sort of timer to check for timeout
+
 
 
 		/* Members */

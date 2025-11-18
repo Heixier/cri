@@ -6,9 +6,12 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:00 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 14:29:33 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 17:22:05 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
+
+#ifndef DEFINITIONS_HPP
+#define DEFINITIONS_HPP
 
 #include <stdlib.h>
 #include <limits.h>
@@ -27,8 +30,10 @@
 #include <map>
 #include <iterator>
 #include <poll.h>
+#include <csignal>
 
 extern int	gSigStat;
+extern volatile sig_atomic_t g_term;
 
 
 #define ERR_NOARG "[ERROR] This programme must be run with 2 input arguments"
@@ -47,3 +52,4 @@ extern int	gSigStat;
 #define PORT_MAX 65535
 #define CLIENT_BUFFSZ 5
 
+#endif

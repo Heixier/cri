@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 15:11:02 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 17:20:49 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,7 +123,7 @@ void	Server::_handlePollEvents()
 
 
 	//Start polling -> set this in a big loop and use signals to break out of the loop
-	while (1)	//Change to signals later
+	while (!g_term)	//Change to signals later
 	{
 		if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
 			this->_socketSetupErrHandling(ERR_POLLFAILED + \
@@ -131,7 +131,7 @@ void	Server::_handlePollEvents()
 
 		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end();)
 		{
-			std::cout << "in pollfd loop. Checking FD:  " << it->fd << std::endl;
+			std::cout << "in pollfd loop. Checking FD: " << it->fd << std::endl;
 			switch (it->revents)
 			{
 				case POLLIN:
@@ -168,6 +168,8 @@ void	Server::_handlePollEvents()
 						}
 						else
 						{
+							std::cout << "in pollin from other clients " << std::endl;
+
 							++it;
 						}
 					}
@@ -187,6 +189,7 @@ void	Server::_handlePollEvents()
 			}
 		}
 	}
+	std::cout << "Signal stop\n";
 }
 
 /* Description: Loops through the listening queue until there are no new clients.
@@ -198,7 +201,7 @@ void	Server::_acceptClient()
 {
 	int			cliFD;
 
-	while (true)
+	while (true)	//signal
 	{
 		Client		*cli;
 
@@ -242,7 +245,9 @@ Server::itVecPFD	Server::_closeClientConn(itVecPFD &cli)
 	itMapRem = this->_clients.find(cli->fd);
 	delete (itMapRem->second);
 	this->_clients.erase(itMapRem);
+	close (cli->fd);
 	this->_pollfdsVec.erase(cli);
+
 
 
 	// std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;

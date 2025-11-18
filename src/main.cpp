@@ -6,10 +6,9 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:50 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 11:10:51 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 17:23:46 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
 
 #include "../incl/Definitions.hpp"
 #include "../incl/Server.hpp"
@@ -48,9 +47,8 @@ bool	isValidPort(const std::string port)
 	return (false);
 }
 
-
-
-
+volatile sig_atomic_t g_term = 0;
+void set_stop(int signal) { (void)signal, g_term = 1; }
 
 
 void	validateInputs(int argc, char *argv[])
@@ -72,7 +70,12 @@ void	validateInputs(int argc, char *argv[])
 
 int main(int argc, char *argv[])
 {
+
 	validateInputs(argc, argv);
+
+	std::signal(SIGPIPE, SIG_IGN);
+	std::signal(SIGINT, set_stop);
+	std::signal(SIGQUIT, set_stop);
 
 	std::cout << "Global signal from main: " << gSigStat << std::endl;
 	try
