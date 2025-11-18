@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/17 13:33:24 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 11:02:11 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ class Client
 
 		/* Setters */
 		void				setSockfd(int fd);
+		int					recvMsg();
 
 		/* Getters */
 		struct sockaddr_in*	getCliAddr();
@@ -35,14 +36,23 @@ class Client
 
 
 
+
+
+
+
+
+
 	private:
 		int					_sockfd;
 		struct sockaddr_in	_cliAddr;
 		socklen_t			_cliAddrSz;
+		//add a buffer and getters and setters for this buffer
+		//pobably add an append function also
 		//probably have some sort of timer to check for timeout
 
 
-
+		/* Members */
+		std::string			_buffer;
 
 
 

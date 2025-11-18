@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/17 13:44:57 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 11:10:23 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -118,6 +118,9 @@ void	Server::_addSocketToPFDs(int FD, short events)
 */
 void	Server::_handlePollEvents()
 {
+	itMapCli	itMapCli;
+
+
 	//Start polling -> set this in a big loop and use signals to break out of the loop
 	while (1)	//Change to signals later
 	{
@@ -133,15 +136,19 @@ void	Server::_handlePollEvents()
 					if (it->fd == this->_sockfd)	//for server listening socket
 					{
 						//do smth here
-						std::cout << "POLLIN on the server listening port" << std::endl;
+						// std::cout << "POLLIN on the server listening port" << std::endl;
 						this->_acceptClient();
-						std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
-						for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
-							std::cout << "Keys in map: " << it->first << std::endl;
+						// std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
+						// for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
+						// 	std::cout << "Keys in map: " << it->first << std::endl;
 					}
 					else							//case for client sockets
 					{
 						std::cout << "Something pollin on client side" << std::endl;
+						//use it->fd as the key to access the client object in the map
+						//use the recvMsg function of the client
+						itMapCli = this->_clients.find(it->fd);
+						itMapCli->second->recvMsg();
 					}
 					break;
 				case POLLHUP:
