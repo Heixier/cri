@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:00 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 11:13:09 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 11:50:34 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,5 +44,5 @@ extern int	gSigStat;
 
 #define PORT_MIN 1024
 #define PORT_MAX 65535
-#define CLIENT_BUFFSZ 1024
+#define CLIENT_BUFFSZ 5
 

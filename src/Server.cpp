@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 11:10:23 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 12:00:14 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -119,6 +119,7 @@ void	Server::_addSocketToPFDs(int FD, short events)
 void	Server::_handlePollEvents()
 {
 	itMapCli	itMapCli;
+	int			readRes;
 
 
 	//Start polling -> set this in a big loop and use signals to break out of the loop
@@ -144,11 +145,18 @@ void	Server::_handlePollEvents()
 					}
 					else							//case for client sockets
 					{
-						std::cout << "Something pollin on client side" << std::endl;
-						//use it->fd as the key to access the client object in the map
-						//use the recvMsg function of the client
 						itMapCli = this->_clients.find(it->fd);
-						itMapCli->second->recvMsg();
+						readRes = itMapCli->second->recvMsg();
+						if (readRes == 0)
+						{
+							//client connection closed. Some sort of handling
+							//delete client, remove from map,remove fd from tracking
+						}
+						else if (readRes == -1 && \
+						(errno != EAGAIN && errno != EWOULDBLOCK))
+						{
+							//real error encountered. Errno not eagain or ewouldblock
+						}
 					}
 					break;
 				case POLLHUP:

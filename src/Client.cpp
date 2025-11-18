@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 11:15:49 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 11:50:53 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ void	Client::setSockfd(int fd)
 	this->_sockfd = fd;
 }
 
-/* Description: xx write later */
+/* Description: Receives message, clean up the message, and append to buffer */
 int	Client::recvMsg()
 {
 	char		buf[CLIENT_BUFFSZ];
@@ -42,13 +42,19 @@ int	Client::recvMsg()
 	int			bRead;
 
 	bRead = recv(this->_sockfd, buf,sizeof(buf), MSG_DONTWAIT);
-	//clean up the buffer
+	if (bRead == 0)
+	{
+		std::cout << "can send empty also" << std::endl;
+	}
 
-	if (bRead >= 0)
-		this->_buffer.append(std::string(buf));
+	if (bRead > 0)
+	{
+		msg = std::string(buf).substr(0, bRead);
+		this->_buffer.append(msg);
+		std::cout << "this->_buffer: " << this->_buffer << std::endl;
 
-	std::cout << "Received string: " << this->_buffer << std::endl;
-	sleep(5000);
+	}
+	sleep(2);
 	return (bRead);
 }
 
