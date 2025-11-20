@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 14:42:31 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/20 09:43:44 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,8 +29,8 @@ class Server
 	/* Type Definitions - Alias */
 	typedef	std::vector<struct pollfd>				vecPFD;
 	typedef	std::vector<struct pollfd>::iterator	itVecPFD;
-	typedef	std::map<int, Client*>					mapCli;
-	typedef	std::map<int, Client*>::iterator		itMapCli;
+	typedef	std::map<int, Client>					mapCli;
+	typedef	std::map<int, Client>::iterator			itMapCli;
 
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later

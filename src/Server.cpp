@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 17:20:49 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/20 09:53:41 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,13 +14,10 @@
 #include "../incl/Server.hpp"
 #include "../incl/Client.hpp"
 
-int	gSigStat = 0;
-
 /* Constructors and Destructor */
 Server::Server(int port, std::string password):
 	_port(port), _password(password), _sockfd(-1)
 {
-	std::cout << "Global signal: " << gSigStat << std::endl;
 	this->_setupSocket();
 	this->_handlePollEvents();
 	return;
@@ -30,7 +27,7 @@ Server::~Server()
 {
 	std::cout << "Destroying server obj" << std::endl;
 	this->_closeSocks();
-	this->_deleteCli();
+	// this->_deleteCli();
 
 	return;
 }
@@ -119,7 +116,7 @@ void	Server::_addSocketToPFDs(int FD, short events)
 void	Server::_handlePollEvents()
 {
 	itMapCli	itMapCli;
-	int			readRes;
+	int			readRes = 0;
 
 
 	//Start polling -> set this in a big loop and use signals to break out of the loop
@@ -150,7 +147,7 @@ void	Server::_handlePollEvents()
 					else							//case for client sockets
 					{
 						itMapCli = this->_clients.find(it->fd);
-						readRes = itMapCli->second->recvMsg();
+						// readRes = itMapCli->second->recvMsg();
 						if (readRes == 0)
 						{
 							//client connection closed. Some sort of handling
@@ -199,38 +196,41 @@ void	Server::_handlePollEvents()
 
 void	Server::_acceptClient()
 {
-	int			cliFD;
+	dummyClient dummy;
 
-	while (true)	//signal
+	while (!g_term)
 	{
-		Client		*cli;
+		// Client		*cli; // THIS NEEDS TO BE TEMP
 
-		cli = new Client();
-		cliFD = -1;
-		cliFD = accept(this->_sockfd, (struct sockaddr*)cli->getCliAddr(),\
-		cli->getCliAddrSz());
-		if (cliFD >= 0)
+		// cli = new Client();
+		// cliFD = -1;
+
+		dummy.fd = accept(this -> _sockfd, (struct sockaddr *)&dummy.addr, &dummy.addrSz);
+		
+		// cliFD = accept(this->_sockfd, (struct sockaddr*)cli->getCliAddr(),
+		// cli->getCliAddrSz());
+		if (dummy.fd >= 0)
 		{
-			cli->setSockfd(cliFD);
-			if (fcntl(cliFD, F_SETFL, O_NONBLOCK) == -1)
+			// cli->setSockfd(cliFD);
+			if (fcntl(dummy.fd, F_SETFL, O_NONBLOCK) == -1)
 			{
 				//error handling if setting the client socket fd as non-blocking fails
 				//need to delete the created client object
 			}
-			this->_addSocketToPFDs(cliFD, POLLIN);
-			this->_clients.insert(mapCli::value_type(cliFD, cli));
+			this->_addSocketToPFDs(dummy.fd, POLLIN);
+			this->_clients.insert(mapCli::value_type(dummy.fd, Client(dummy)));
 			continue;
 		}
 		if (errno == EAGAIN || errno == EWOULDBLOCK)
 		{
 			//no more client connection request in the queue; go back to poll
-			delete (cli);
+			// delete (cli);
 			break;
 		}
 		else
 		{
 			//real error; need to do some error handling
-			delete (cli);
+			// delete (cli);
 			break;
 		}
 	}
@@ -243,7 +243,7 @@ Server::itVecPFD	Server::_closeClientConn(itVecPFD &cli)
 	itMapCli	itMapRem;
 
 	itMapRem = this->_clients.find(cli->fd);
-	delete (itMapRem->second);
+	// delete (itMapRem->second);
 	this->_clients.erase(itMapRem);
 	close (cli->fd);
 	this->_pollfdsVec.erase(cli);
@@ -271,8 +271,8 @@ void	Server::_closeSocks()
 		close(it->fd);
 }
 
-void	Server::_deleteCli()
-{
-	for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
-		delete (it->second);
-}
+// void	Server::_deleteCli()
+// {
+	// for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
+		// delete (it->second);
+// }

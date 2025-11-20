@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 17:02:35 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/20 09:50:47 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,14 @@ Client::Client(): _sockfd(-1), _buffer("")
 	std::cout << "Creating client" << std::endl;
 	this->_cliAddrSz = sizeof(this->_cliAddr);
 	return;
+}
+
+Client::Client(const dummyClient& dummy): _authenticated(false), _sockfd(dummy.fd), _cliAddr(dummy.addr), _cliAddrSz(dummy.addrSz)
+{
+	_password.clear();
+	_username.clear();
+	_nickname.clear();
+	_realname.clear();
 }
 
 Client::~Client()

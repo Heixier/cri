@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 16:50:27 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/20 09:54:00 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,12 +21,14 @@ class Client
 {
 	public:
 		Client();
+		Client(const dummyClient& dummy);
 		~Client();
 		//copy constructor for adding a new client in server accept
 
 		/* Setters */
 		void				setSockfd(int fd);
 		int					recvMsg();
+		void				attemptRegistration();
 
 		/* Getters */
 		struct sockaddr_in*	getCliAddr();
@@ -42,8 +44,8 @@ class Client
 
 
 
-
 	private:
+		bool				_authenticated;
 		int					_sockfd;
 		struct sockaddr_in	_cliAddr;
 		socklen_t			_cliAddrSz;
@@ -51,14 +53,15 @@ class Client
 		//pobably add an append function also
 		//probably have some sort of timer to check for timeout
 
-
-
 		/* Members */
+
 		std::string			_buffer;
 
-
-
-
+		std::string			_password;
+		std::string			_username;
+		std::string			_realname;
+		
+		std::string			_nickname;
 };
 
 
