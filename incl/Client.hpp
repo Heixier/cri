@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 16:50:27 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/21 13:09:54 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,8 @@ class Client
 		struct sockaddr_in*	getCliAddr();
 		socklen_t*			getCliAddrSz();
 
+		int					_sockfd;
+
 
 
 
@@ -44,7 +46,7 @@ class Client
 
 
 	private:
-		int					_sockfd;
+		// int					_sockfd;
 		struct sockaddr_in	_cliAddr;
 		socklen_t			_cliAddrSz;
 		//add a buffer and getters and setters for this buffer
