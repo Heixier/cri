@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 12:56:57 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/21 13:19:55 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,6 @@ class Server
 
 		/* Clean up functions */
 		void	_closeSocks();
-		// void	_deleteCli();
 
 
 		/* Input arguments */

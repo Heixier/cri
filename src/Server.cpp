@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 13:15:00 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/21 13:27:26 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -118,8 +118,8 @@ void	Server::_addSocketToPFDs(int FD, short events)
 */
 void	Server::_handlePollEvents()
 {
-	// itMapCli	itMapCli;
-	// int			readRes;
+	itMapCli		itCli;
+	int				readRes;
 
 
 	//Start polling -> set this in a big loop and use signals to break out of the loop
@@ -144,41 +144,41 @@ void	Server::_handlePollEvents()
 						this->_acceptClient();
 						++it;
 						std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
+						std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
+
 						for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
 						{
 							std::cout << "Keys in map: " << it->first << std::endl;
-							std::cout << "Check client obj: " << it->second._sockfd << std::endl;
-							std::cout << "outside accept: Client address: " << it->second.getCliAddr()->sin_addr.s_addr << std::endl;
-							std::cout << "outside accept: Client port: " << it->second.getCliAddr()->sin_port << std::endl;
 
 						}
-						sleep(5000);
+						sleep(10);
 					}
 					else							//case for client sockets
 					{
-						// itMapCli = this->_clients.find(it->fd);
-						// readRes = itMapCl->second.recvMsg();
-						// if (readRes == 0)
-						// {
-						// 	//client connection closed. Some sort of handling
-						// 	//delete client, remove from map,remove fd from tracking
-						// 	std::cout << "in close conn " << std::endl;
-						// 	it = this->_closeClientConn(it);
+						itCli = this->_clients.find(it->fd);
+						readRes = itCli->second.recvMsg();
+						if (readRes == 0)
+						{
+							//client connection closed. Some sort of handling
+							//delete client, remove from map,remove fd from tracking
+							std::cout << "in close conn " << std::endl;
+							it = this->_closeClientConn(it);
+							sleep (5000);
 
-						// }
-						// else if (readRes == -1 &&
-						// (errno != EAGAIN && errno != EWOULDBLOCK))
-						// {
-						// 	std::cout << "in recv eagain and ewoudlblock " << std::endl;
+						}
+						else if (readRes == -1 &&
+						(errno != EAGAIN && errno != EWOULDBLOCK))
+						{
+							std::cout << "in recv eagain and ewoudlblock " << std::endl;
 
-						// 	++it;//real error encountered. Errno not eagain or ewouldblock
-						// }
-						// else
-						// {
-						// 	std::cout << "in pollin from other clients " << std::endl;
+							++it;//real error encountered. Errno not eagain or ewouldblock
+						}
+						else
+						{
+							std::cout << "in pollin from other clients " << std::endl;
 
-						// 	++it;
-						// }
+							++it;
+						}
 					}
 					break;
 				case POLLHUP:
@@ -210,13 +210,7 @@ void	Server::_acceptClient()
 
 	while (true)	//signal
 	{
-		// Client		*cli;
 		Client			cli;
-
-		// cli = new Client();
-		// cliFD = -1;
-		// cliFD = accept(this->_sockfd, (struct sockaddr*)cli->getCliAddr(),
-		// cli->getCliAddrSz());
 
 		cliFD = accept(this->_sockfd, (struct sockaddr*)cli.getCliAddr(),\
 		cli.getCliAddrSz());
@@ -225,9 +219,6 @@ void	Server::_acceptClient()
 			cli.setSockfd(cliFD);
 			this->_addSocketToPFDs(cliFD, POLLIN);
 		 	this->_clients.insert(mapCli::value_type(cliFD, cli));
-			std::cout << "inside accept: Client address: " << cli.getCliAddr()->sin_addr.s_addr << std::endl;
-			std::cout << "inside accept: Client port: " << cli.getCliAddr()->sin_port << std::endl;
-
 			continue;
 		}
 		if (errno == EAGAIN || errno == EWOULDBLOCK)
@@ -240,54 +231,23 @@ void	Server::_acceptClient()
 			//real error; need to do some error handling
 			break;
 		}
-
-
-		// if (cliFD >= 0)
-		// {
-		// 	cli->setSockfd(cliFD);
-		// 	if (fcntl(cliFD, F_SETFL, O_NONBLOCK) == -1)
-		// 	{
-		// 		//error handling if setting the client socket fd as non-blocking fails
-		// 		//need to delete the created client object
-		// 	}
-		// 	this->_addSocketToPFDs(cliFD, POLLIN);
-		// 	this->_clients.insert(mapCli::value_type(cliFD, cli));
-		// 	continue;
-		// }
-		// if (errno == EAGAIN || errno == EWOULDBLOCK)
-		// {
-		// 	//no more client connection request in the queue; go back to poll
-		// 	delete (cli);
-		// 	break;
-		// }
-		// else
-		// {
-		// 	//real error; need to do some error handling
-		// 	delete (cli);
-		// 	break;
-		// }
 	}
 }
 
 
-// Server::itVecPFD	Server::_closeClientConn(itVecPFD &cli)
-// {
-// 	//may need to print something, send something?
-// 	itMapCli	itMapRem;
+Server::itVecPFD	Server::_closeClientConn(itVecPFD &cli)
+{
+	//may need to print something, send something?
+	itMapCli	itMapRem;
 
-// 	itMapRem = this->_clients.find(cli->fd);
-// 	delete (itMapRem->second);
-// 	this->_clients.erase(itMapRem);
-// 	close (cli->fd);
-// 	this->_pollfdsVec.erase(cli);
+	itMapRem = this->_clients.find(cli->fd);
+	this->_clients.erase(itMapRem);
+	close (cli->fd);
+	std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
+	std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
+	return (this->_pollfdsVec.erase(cli));
 
-
-
-// 	// std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
-// 	// std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
-// 	return (this->_pollfdsVec.erase(cli));
-
-// }
+}
 
 
 
@@ -303,9 +263,3 @@ void	Server::_closeSocks()
 	for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)
 		close(it->fd);
 }
-
-// void	Server::_deleteCli()
-// {
-// 	for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
-// 		delete (it->second);
-// }
