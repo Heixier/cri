@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 17:02:35 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/21 14:07:31 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ int	Client::recvMsg()
 		std::cout << "this->_buffer: " << this->_buffer << std::endl;
 
 	}
-	sleep(2);
+	sleep(5);
 	return (bRead);
 }
 

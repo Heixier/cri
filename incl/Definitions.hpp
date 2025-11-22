@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Definitions.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:00 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 17:22:05 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/21 14:02:25 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,6 @@
 #include <poll.h>
 #include <csignal>
 
-extern int	gSigStat;
 extern volatile sig_atomic_t g_term;
 
 
@@ -50,6 +49,6 @@ extern volatile sig_atomic_t g_term;
 
 #define PORT_MIN 1024
 #define PORT_MAX 65535
-#define CLIENT_BUFFSZ 5
+#define CLIENT_BUFFSZ 1000
 
 #endif

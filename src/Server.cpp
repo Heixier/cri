@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 13:27:26 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/22 09:27:56 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,7 +129,7 @@ void	Server::_handlePollEvents()
 			this->_socketSetupErrHandling(ERR_POLLFAILED + \
 			std::string(std::strerror(errno)));
 
-		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end();)
+		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)
 		{
 			std::cout << "in pollfd loop. Checking FD: " << it->fd << std::endl;
 			switch (it->revents)
@@ -139,22 +139,20 @@ void	Server::_handlePollEvents()
 
 					if (it->fd == this->_sockfd)	//for server listening socket
 					{
-						//do smth here
-						// std::cout << "POLLIN on the server listening port" << std::endl;
+						std::cout << "POLLIN on the server listening port" << std::endl;
 						this->_acceptClient();
-						++it;
+						// ++it;
 						std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
 						std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
 
 						for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
 						{
 							std::cout << "Keys in map: " << it->first << std::endl;
-
 						}
-						sleep(10);
 					}
 					else							//case for client sockets
 					{
+						std::cout << "Client POLLIN. Client FD: " << it->fd << std::endl;
 						itCli = this->_clients.find(it->fd);
 						readRes = itCli->second.recvMsg();
 						if (readRes == 0)
@@ -163,21 +161,19 @@ void	Server::_handlePollEvents()
 							//delete client, remove from map,remove fd from tracking
 							std::cout << "in close conn " << std::endl;
 							it = this->_closeClientConn(it);
-							sleep (5000);
-
 						}
 						else if (readRes == -1 &&
 						(errno != EAGAIN && errno != EWOULDBLOCK))
 						{
 							std::cout << "in recv eagain and ewoudlblock " << std::endl;
 
-							++it;//real error encountered. Errno not eagain or ewouldblock
+							// ++it;//real error encountered. Errno not eagain or ewouldblock
 						}
 						else
 						{
 							std::cout << "in pollin from other clients " << std::endl;
 
-							++it;
+							// ++it;
 						}
 					}
 					break;
@@ -186,14 +182,15 @@ void	Server::_handlePollEvents()
 					///do smth here
 					std::cout << "Case POLLHUP" << std::endl;
 
-					++it;
+					// ++it;
 					break;
 
 				default:
-					++it;
-					std::cout << "Default case" << std::endl;
+					// ++it;
+					// std::cout << "Default case" << std::endl;
 					break;
 			}
+			sleep(1);
 		}
 	}
 	std::cout << "Signal stop\n";

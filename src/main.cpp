@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:50 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 17:23:46 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/21 14:02:10 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,7 +77,6 @@ int main(int argc, char *argv[])
 	std::signal(SIGINT, set_stop);
 	std::signal(SIGQUIT, set_stop);
 
-	std::cout << "Global signal from main: " << gSigStat << std::endl;
 	try
 	{
 		Server	ircserv(std::atoi(argv[1]), argv[2]);
