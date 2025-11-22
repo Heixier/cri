@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/22 09:27:56 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/23 07:05:33 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,67 +129,84 @@ void	Server::_handlePollEvents()
 			this->_socketSetupErrHandling(ERR_POLLFAILED + \
 			std::string(std::strerror(errno)));
 
-		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)
+		//check if there's any pending connections on the listening socket first before looping
+		if (this->_pollfdsVec[0].revents & POLLIN)
 		{
-			std::cout << "in pollfd loop. Checking FD: " << it->fd << std::endl;
-			switch (it->revents)
+			this->_acceptClient();
+
+			std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
+			std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
+			for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
 			{
-				case POLLIN:
-					std::cout << "POLLIN Case" << std::endl;
-
-					if (it->fd == this->_sockfd)	//for server listening socket
-					{
-						std::cout << "POLLIN on the server listening port" << std::endl;
-						this->_acceptClient();
-						// ++it;
-						std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
-						std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
-
-						for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
-						{
-							std::cout << "Keys in map: " << it->first << std::endl;
-						}
-					}
-					else							//case for client sockets
-					{
-						std::cout << "Client POLLIN. Client FD: " << it->fd << std::endl;
-						itCli = this->_clients.find(it->fd);
-						readRes = itCli->second.recvMsg();
-						if (readRes == 0)
-						{
-							//client connection closed. Some sort of handling
-							//delete client, remove from map,remove fd from tracking
-							std::cout << "in close conn " << std::endl;
-							it = this->_closeClientConn(it);
-						}
-						else if (readRes == -1 &&
-						(errno != EAGAIN && errno != EWOULDBLOCK))
-						{
-							std::cout << "in recv eagain and ewoudlblock " << std::endl;
-
-							// ++it;//real error encountered. Errno not eagain or ewouldblock
-						}
-						else
-						{
-							std::cout << "in pollin from other clients " << std::endl;
-
-							// ++it;
-						}
-					}
-					break;
-				case POLLHUP:
-					/* code */
-					///do smth here
-					std::cout << "Case POLLHUP" << std::endl;
-
-					// ++it;
-					break;
-
-				default:
-					// ++it;
-					// std::cout << "Default case" << std::endl;
-					break;
+				std::cout << "Keys in map: " << it->first << std::endl;
 			}
+		}
+
+		//same idea to store all the connections to drop and drop them outside the the loop
+
+		// for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)
+		// {
+		// 	std::cout << "in pollfd loop. Checking FD: " << it->fd << std::endl;
+		// 	switch (it->revents)
+		// 	{
+		// 		case POLLIN:
+		// 			std::cout << "POLLIN Case" << std::endl;
+
+		// 			if (it->fd == this->_sockfd)	//for server listening socket
+		// 			{
+		// 				std::cout << "POLLIN on the server listening port" << std::endl;
+		// 				this->_acceptClient();
+		// 				// ++it;
+		// 				std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
+		// 				std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
+
+		// 				for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
+		// 				{
+		// 					std::cout << "Keys in map: " << it->first << std::endl;
+		// 				}
+		// 			}
+		// 			else							//case for client sockets
+		// 			{
+		// 				std::cout << "Client POLLIN. Client FD: " << it->fd << std::endl;
+		// 				itCli = this->_clients.find(it->fd);
+		// 				readRes = itCli->second.recvMsg();
+		// 				if (readRes == 0)
+		// 				{
+		// 					//client connection closed. Some sort of handling
+		// 					//delete client, remove from map,remove fd from tracking
+		// 					std::cout << "in close conn " << std::endl;
+		// 					it = this->_closeClientConn(it);
+		// 				}
+		// 				else if (readRes == -1 &&
+		// 				(errno != EAGAIN && errno != EWOULDBLOCK))
+		// 				{
+		// 					std::cout << "in recv eagain and ewoudlblock " << std::endl;
+
+		// 					// ++it;//real error encountered. Errno not eagain or ewouldblock
+		// 				}
+		// 				else
+		// 				{
+		// 					std::cout << "in pollin from other clients " << std::endl;
+
+		// 					// ++it;
+		// 				}
+		// 			}
+		// 			break;
+		// 		case POLLHUP:
+		// 			/* code */
+		// 			///do smth here
+		// 			std::cout << "Case POLLHUP" << std::endl;
+
+		// 			// ++it;
+		// 			break;
+
+		// 		default:
+		// 			// ++it;
+		// 			// std::cout << "Default case" << std::endl;
+		// 			break;
+		// 	}
+
+		//Add a for loop for the POLLFDs vec after the listening port -> start from index 1
 			sleep(1);
 		}
 	}

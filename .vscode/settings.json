@@ -49,6 +49,7 @@
 		"cstring": "cpp",
 		"sstream": "cpp",
 		"map": "cpp",
-		"list": "cpp"
+		"list": "cpp",
+		"csignal": "cpp"
 	}
 }
