@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 14:07:31 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/24 03:52:22 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,11 +20,16 @@ Client::Client(): _sockfd(-1), _buffer("")
 	return;
 }
 
+Client::Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz):
+	_sockfd(sockFD), _cliAddr(cliAddr), _cliAddrSz(cliAddrSz), _buffer("")
+{
+	std::cout << "Creating client withg FD: " << sockFD << std::endl;
+	return;
+}
+
 Client::~Client()
 {
-	std::cout << "Destroying client" << std::endl;
-	if (this->_sockfd != -1)
-		close (this->_sockfd);
+	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
 	return;
 }
 
@@ -55,7 +60,6 @@ int	Client::recvMsg()
 		std::cout << "this->_buffer: " << this->_buffer << std::endl;
 
 	}
-	sleep(5);
 	return (bRead);
 }
 

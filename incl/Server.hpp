@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 13:19:55 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/24 03:46:47 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@ class Server
 	typedef	std::vector<struct pollfd>::iterator	itVecPFD;
 	typedef	std::map<int, Client>					mapCli;
 	typedef	std::map<int, Client>::iterator			itMapCli;
+	typedef	std::vector<itVecPFD>					vecItVecPFD;
 
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later
@@ -45,8 +46,8 @@ class Server
 		int			_bindSocket();
 		void		_setupSocket();		//add in all the socket
 		void		_handlePollEvents();
-		void		_acceptClient();
-		itVecPFD	_closeClientConn(itVecPFD &cli);
+		void		_acceptClients();
+		void		_closeClientConn(itVecPFD &cli);
 
 
 		/* Client-related functions */

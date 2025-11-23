@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 13:09:54 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/23 23:31:02 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@ class Client
 {
 	public:
 		Client();
+		Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz);
 		~Client();
 		//copy constructor for adding a new client in server accept
 
@@ -32,21 +33,13 @@ class Client
 		struct sockaddr_in*	getCliAddr();
 		socklen_t*			getCliAddrSz();
 
-		int					_sockfd;
-
-
-
-
-
-
-
-
+		// int					_sockfd;
 
 
 
 
 	private:
-		// int					_sockfd;
+		int					_sockfd;
 		struct sockaddr_in	_cliAddr;
 		socklen_t			_cliAddrSz;
 		//add a buffer and getters and setters for this buffer
