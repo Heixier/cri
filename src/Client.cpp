@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/24 03:52:22 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 00:59:22 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,18 +47,16 @@ int	Client::recvMsg()
 	int			bRead;
 
 	bRead = recv(this->_sockfd, buf,sizeof(buf), MSG_DONTWAIT);
-	if (bRead == 0)
-	{
-		std::cout << "can send empty also" << std::endl;
-	}
-
 	if (bRead > 0)
 	{
 		msg = std::string(buf).substr(0, bRead);
 		this->_buffer.append(msg);
-
+		//process the commands here
 		std::cout << "this->_buffer: " << this->_buffer << std::endl;
 
+
+		// const char *msg = "Welcome to IRC!\r\n";
+		// send(this->_sockfd, msg, sizeof(msg), 0);
 	}
 	return (bRead);
 }

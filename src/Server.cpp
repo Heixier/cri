@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/24 03:50:42 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 01:08:43 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,8 +76,12 @@ void	Server::_setupSocket()
 		this->_socketSetupErrHandling(ERR_SOCKSETNONBLOCKFAILED + \
 		std::string(std::strerror(errno)));
 
-
 	this->_addSocketToPFDs(this->_sockfd, POLLIN);
+
+	std::cout << "POLLIN: " << POLLIN << std::endl;
+	std::cout << "POLLHUP: " << POLLHUP << std::endl;
+	std::cout << "POLLERR: " << POLLERR << std::endl;
+
 
 	//delete later
 	std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
@@ -136,28 +140,37 @@ void	Server::_handlePollEvents()
 		// Add a for loop for the POLLFDs vec after the listening port -> start from index 1
 		for (itVecPFD it = this->_pollfdsVec.begin() + 1; it != this->_pollfdsVec.end(); ++it)
 		{
+			if (it->revents & POLLHUP)
+			{
+				std::cout << "POLLHUP on fd: " << it->fd << std::endl;
+			}
 			if (it->revents & POLLIN)
 			{
 				std::cout << "Checking client with FD: " << it->fd << std::endl;
 				itCli = this->_clients.find(it->fd);
 				readRes = itCli->second.recvMsg();
-
-				std::cout << "Read result: " << readRes << std::endl;
-
 				if (readRes == 0)
 					cliRemove.push_back(it);
-				else if(readRes == -1)
+				else if (readRes == -1)
 				{
 					//to handle the cases where recv == -1
 				}
 			}
 			//to handle other cases in the polling such as POLLHUP
+			// if (it->revents & POLLHUP)
+			// {
+			// 	std::cout << "POLLHUP on FD: " << it->fd << std::endl;
+			// }
 		}
 
 		//remove all the clients whose connections are closed from the cliRem
 		for (size_t i = 0; i < cliRemove.size(); ++i)
 			this->_closeClientConn(cliRemove[i]);
 		cliRemove.clear();
+
+		//add logic to modify the pollfdsvec to add pollout
+		//probablu when listening, if there's something to send to the client
+		//add into the client output buffer and add into some container for pollingout so that server can send messages
 	}
 	std::cout << "Signal stop\n";
 }
