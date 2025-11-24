@@ -3,16 +3,34 @@
 /*                                                        :::      ::::::::   */
 /*   Channel.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:10 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/05 02:04:24 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 02:07:50 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-//Idea to have a channel object
-	//probably hold members like the channel name and who is in the channel
-	//also to hold the users who are in the channel and keep track of the type
-	//of user each person is
-	//probably have some member functions to send receive messages from each
-	//of the users in the channel
+#ifndef CHANNEL_HPP
+#define CHANNEL_HPP
+
+#include "Server.hpp"
+#include "Client.hpp"
+#include "Definitions.hpp"
+
+class Channel
+{
+	private:
+		std::string	_name;
+		std::string	_topic;
+		std::string	_key;
+		int			_userLimit;
+		bool		_inviteOnly;
+		bool		_topicRestricted;
+		std::vector<Client&> _members;
+		std::vector<Client&> _operators; // Can use std::set as well
+		
+	public:
+		
+};
+
+#endif

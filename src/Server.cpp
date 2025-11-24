@@ -6,13 +6,16 @@
 /*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/20 09:53:41 by rsiah            ###   ########.fr       */
+/*   Updated: 2025/11/25 02:09:11 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "../incl/Server.hpp"
 #include "../incl/Client.hpp"
+#include "../incl/Commands.hpp"
+#include "../incl/Numerics.hpp"
+#include "../incl/Channel.hpp"
 
 /* Constructors and Destructor */
 Server::Server(int port, std::string password):
@@ -118,6 +121,11 @@ void	Server::_handlePollEvents()
 	itMapCli	itMapCli;
 	int			readRes = 0;
 
+	Commands	_commands(*this); // Instantiate the commands class
+	Numerics	_numerics(*this); // Instantiate the numerics class
+
+	std::map<std::string, Channel&> _channels;
+
 
 	//Start polling -> set this in a big loop and use signals to break out of the loop
 	while (!g_term)	//Change to signals later
@@ -186,6 +194,7 @@ void	Server::_handlePollEvents()
 			}
 		}
 	}
+	std::cout << "Number clients still connected: " << _clients.size() << '\n';
 	std::cout << "Signal stop\n";
 }
 

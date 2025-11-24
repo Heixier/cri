@@ -6,7 +6,7 @@
 /*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/20 09:50:47 by rsiah            ###   ########.fr       */
+/*   Updated: 2025/11/21 13:10:22 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,13 +20,15 @@ Client::Client(): _sockfd(-1), _buffer("")
 	return;
 }
 
-Client::Client(const dummyClient& dummy): _authenticated(false), _sockfd(dummy.fd), _cliAddr(dummy.addr), _cliAddrSz(dummy.addrSz)
+Client::Client(const dummyClient& dummy): _registered(false), _sockfd(dummy.fd), _cliAddr(dummy.addr), _cliAddrSz(dummy.addrSz)
 {
 	_password.clear();
 	_username.clear();
 	_nickname.clear();
 	_realname.clear();
 }
+
+
 
 Client::~Client()
 {
@@ -77,3 +79,5 @@ socklen_t*	Client::getCliAddrSz()
 {
 	return (&(this->_cliAddrSz));
 }
+
+bool Client::isRegistered() { return (_registered); }

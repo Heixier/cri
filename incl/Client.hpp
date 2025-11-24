@@ -6,7 +6,7 @@
 /*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/20 09:54:00 by rsiah            ###   ########.fr       */
+/*   Updated: 2025/11/21 12:17:59 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@ class Client
 		/* Getters */
 		struct sockaddr_in*	getCliAddr();
 		socklen_t*			getCliAddrSz();
+		bool				isRegistered();
 
 
 
@@ -45,7 +46,7 @@ class Client
 
 
 	private:
-		bool				_authenticated;
+		bool				_registered;
 		int					_sockfd;
 		struct sockaddr_in	_cliAddr;
 		socklen_t			_cliAddrSz;
