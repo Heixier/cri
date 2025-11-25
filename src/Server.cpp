@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 12:47:56 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 13:37:38 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -170,17 +170,18 @@ void	Server::_handlePollEvents()
 			if (it->revents & POLLOUT)
 			{
 				std::cout << "Sending message to client with FD: " << it->fd << std::endl;
-
+				sendRes = itCli->second.sendMsg();
+				if (sendRes == -1)
+				{
+					//handle the case where send() fails
+				}
 			}
 			// to handle other cases in the polling such as POLLHUP
 			if (it->revents & POLLHUP)
 			{
 				std::cout << "POLLHUP on FD: " << it->fd << std::endl;
 			}
-
-
 			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
-
 		}
 
 		//remove all the clients whose connections are closed from the cliRem
