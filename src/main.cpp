@@ -5,71 +5,49 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/05 02:02:50 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/18 15:43:59 by rsiah            ###   ########.fr       */
+/*   Created: Invalid date        by                   #+#    #+#             */
+/*   Updated: 2025/11/25 14:44:25 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "../incl/Definitions.hpp"
 #include "../incl/Server.hpp"
-#include "../incl/colors.hpp"
 
-bool	withinIntLimits(const std::string &input)
+volatile sig_atomic_t g_term = 0;
+void set_stop(int signal) { (void)signal, g_term = 1; }
+
+// Note that stuff like 123$?5 or 123$#5 will still work because of expansion
+void	validate_port(const std::string port)
 {
-	long	inputLong;
-
-	inputLong = std::atol(input.c_str());
-	if (inputLong > INT_MAX || inputLong < INT_MIN)
-		return (false);
-	return(true);
-}
-
-bool	isInt(const std::string &input)
-{
-	for (unsigned int i = 0; i < input.length(); ++i)
-	{
-		if (i == 0 && static_cast<char>(input[i]) == '-')
-			continue;
-		if (!std::isdigit(static_cast<int>(input[i])))
-			return (false);
-	}
-	return (withinIntLimits(input));
-}
-
-bool	isValidPort(const std::string port)
-{
-	int portNo;
-
-	if (isInt(port))
-	{
-		portNo = std::atoi(port.c_str());
-		return (portNo >= PORT_MIN && portNo <= PORT_MAX);
-	}
-	return (false);
+	unsigned short port_no;
+	std::istringstream iss(port);
+	
+	iss >> port_no;
+	if (iss.fail() || !iss.eof() || port_no < PORT_MIN)
+		throw (std::runtime_error(ERR_INVALPORT));
 }
 
 void	validateInputs(int argc, char *argv[])
 {
-
 	if (argc != 3)
-	{
-		std::cerr << ERR_NOARG << std::endl;
-		exit (EXIT_FAILURE);
-	}
-	if (!isValidPort(argv[1]))
-	{
-		std::cerr << ERR_INVALPORT << std::endl;
-		exit (EXIT_FAILURE);
-	}
+		throw (std::runtime_error(ERR_NOARG));
+	validate_port(argv[1]);
+}
+
+void set_signals()
+{
+	std::signal(SIGPIPE, SIG_IGN);
+	std::signal(SIGINT, set_stop);
+	std::signal(SIGQUIT, set_stop);
 }
 
 int main(int argc, char *argv[])
 {
-	validateInputs(argc, argv);
-
 	try
 	{
+		validateInputs(argc, argv);
+		set_signals();
 		Server	ircserv(std::atoi(argv[1]), argv[2]);
 	}
 	catch (const std::exception& e)

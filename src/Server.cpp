@@ -3,16 +3,19 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/17 02:54:21 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 02:09:11 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "../incl/Server.hpp"
 #include "../incl/Client.hpp"
+#include "../incl/Commands.hpp"
+#include "../incl/Numerics.hpp"
+#include "../incl/Channel.hpp"
 
 /* Constructors and Destructor */
 Server::Server(int port, std::string password):
@@ -27,7 +30,7 @@ Server::~Server()
 {
 	std::cout << "Destroying server obj" << std::endl;
 	this->_closeSocks();
-	this->_deleteCli();
+	// this->_deleteCli();
 
 	return;
 }
@@ -115,42 +118,84 @@ void	Server::_addSocketToPFDs(int FD, short events)
 */
 void	Server::_handlePollEvents()
 {
+	itMapCli	itMapCli;
+	int			readRes = 0;
+
+	Commands	_commands(*this); // Instantiate the commands class
+	Numerics	_numerics(*this); // Instantiate the numerics class
+
+	std::map<std::string, Channel&> _channels;
+
+
 	//Start polling -> set this in a big loop and use signals to break out of the loop
-	while (1)	//Change to signals later
+	while (!g_term)	//Change to signals later
 	{
 		if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
 			this->_socketSetupErrHandling(ERR_POLLFAILED + \
 			std::string(std::strerror(errno)));
 
-		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)
+		for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end();)
 		{
+			std::cout << "in pollfd loop. Checking FD: " << it->fd << std::endl;
 			switch (it->revents)
 			{
 				case POLLIN:
+					std::cout << "POLLIN Case" << std::endl;
+
 					if (it->fd == this->_sockfd)	//for server listening socket
 					{
 						//do smth here
-						std::cout << "POLLIN on the server listening port" << std::endl;
+						// std::cout << "POLLIN on the server listening port" << std::endl;
 						this->_acceptClient();
-						std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
-						for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
-							std::cout << "Keys in map: " << it->first << std::endl;
+						++it;
+						// std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
+						// for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
+						// 	std::cout << "Keys in map: " << it->first << std::endl;
 					}
 					else							//case for client sockets
 					{
-						std::cout << "Something pollin on client side" << std::endl;
+						itMapCli = this->_clients.find(it->fd);
+						// readRes = itMapCli->second->recvMsg();
+						if (readRes == 0)
+						{
+							//client connection closed. Some sort of handling
+							//delete client, remove from map,remove fd from tracking
+							std::cout << "in close conn " << std::endl;
+							it = this->_closeClientConn(it);
+
+						}
+						else if (readRes == -1 && \
+						(errno != EAGAIN && errno != EWOULDBLOCK))
+						{
+							std::cout << "in recv eagain and ewoudlblock " << std::endl;
+
+							++it;//real error encountered. Errno not eagain or ewouldblock
+						}
+						else
+						{
+							std::cout << "in pollin from other clients " << std::endl;
+
+							++it;
+						}
 					}
 					break;
 				case POLLHUP:
 					/* code */
 					///do smth here
+					std::cout << "Case POLLHUP" << std::endl;
+
+					++it;
 					break;
 
 				default:
+					++it;
+					std::cout << "Default case" << std::endl;
 					break;
 			}
 		}
 	}
+	std::cout << "Number clients still connected: " << _clients.size() << '\n';
+	std::cout << "Signal stop\n";
 }
 
 /* Description: Loops through the listening queue until there are no new clients.
@@ -160,41 +205,64 @@ void	Server::_handlePollEvents()
 
 void	Server::_acceptClient()
 {
-	int			cliFD;
+	dummyClient dummy;
 
-	while (true)
+	while (!g_term)
 	{
-		Client		*cli;
+		// Client		*cli; // THIS NEEDS TO BE TEMP
 
-		cli = new Client();
-		cliFD = -1;
-		cliFD = accept(this->_sockfd, (struct sockaddr*)cli->getCliAddr(),\
-		cli->getCliAddrSz());
-		if (cliFD >= 0)
+		// cli = new Client();
+		// cliFD = -1;
+
+		dummy.fd = accept(this -> _sockfd, (struct sockaddr *)&dummy.addr, &dummy.addrSz);
+		
+		// cliFD = accept(this->_sockfd, (struct sockaddr*)cli->getCliAddr(),
+		// cli->getCliAddrSz());
+		if (dummy.fd >= 0)
 		{
-			cli->setSockfd(cliFD);
-			if (fcntl(cliFD, F_SETFL, O_NONBLOCK) == -1)
+			// cli->setSockfd(cliFD);
+			if (fcntl(dummy.fd, F_SETFL, O_NONBLOCK) == -1)
 			{
 				//error handling if setting the client socket fd as non-blocking fails
 				//need to delete the created client object
 			}
-			this->_addSocketToPFDs(cliFD, POLLIN);
-			this->_clients.insert(mapCli::value_type(cliFD, cli));
+			this->_addSocketToPFDs(dummy.fd, POLLIN);
+			this->_clients.insert(mapCli::value_type(dummy.fd, Client(dummy)));
 			continue;
 		}
 		if (errno == EAGAIN || errno == EWOULDBLOCK)
 		{
 			//no more client connection request in the queue; go back to poll
-			delete (cli);
+			// delete (cli);
 			break;
 		}
 		else
 		{
 			//real error; need to do some error handling
-			delete (cli);
+			// delete (cli);
 			break;
 		}
 	}
+}
+
+
+Server::itVecPFD	Server::_closeClientConn(itVecPFD &cli)
+{
+	//may need to print something, send something?
+	itMapCli	itMapRem;
+
+	itMapRem = this->_clients.find(cli->fd);
+	// delete (itMapRem->second);
+	this->_clients.erase(itMapRem);
+	close (cli->fd);
+	this->_pollfdsVec.erase(cli);
+
+
+
+	// std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
+	// std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
+	return (this->_pollfdsVec.erase(cli));
+
 }
 
 
@@ -212,8 +280,8 @@ void	Server::_closeSocks()
 		close(it->fd);
 }
 
-void	Server::_deleteCli()
-{
-	for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
-		delete (it->second);
-}
+// void	Server::_deleteCli()
+// {
+	// for (itMapCli it = this->_clients.begin(); it != this->_clients.end(); ++it)
+		// delete (it->second);
+// }
