@@ -6,13 +6,14 @@
 /*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: Invalid date        by                   #+#    #+#             */
-/*   Updated: 2025/11/25 14:44:25 by rsiah            ###   ########.fr       */
+/*   Updated: 2025/11/25 14:44:36 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "../incl/Definitions.hpp"
 #include "../incl/Server.hpp"
+#include "../incl/colors.hpp"
 
 volatile sig_atomic_t g_term = 0;
 void set_stop(int signal) { (void)signal, g_term = 1; }
