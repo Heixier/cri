@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:50 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 14:02:10 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 12:43:45 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,6 +76,18 @@ int main(int argc, char *argv[])
 	std::signal(SIGPIPE, SIG_IGN);
 	std::signal(SIGINT, set_stop);
 	std::signal(SIGQUIT, set_stop);
+
+	std::string	s1("1234567890");
+	std::string	s2;
+
+	std::cout << "Original: " << s1 << std::endl;
+	s1 = s1.substr(10, s1.size()-10);
+	std::cout << "After substring: " << s1 << std::endl;
+	std::cout << "After substring size: " << s1.size() << std::endl;
+
+
+
+
 
 	try
 	{

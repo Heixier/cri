@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 12:10:57 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 12:47:56 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -135,6 +135,7 @@ void	Server::_handlePollEvents()
 {
 	itMapCli		itCli;
 	int				readRes;
+	int				sendRes;
 	vecItVecPFD		cliRemove;
 
 	//Start polling -> set this in a big loop and use signals to break out of the loop
@@ -168,6 +169,7 @@ void	Server::_handlePollEvents()
 			//send things out to the client
 			if (it->revents & POLLOUT)
 			{
+				std::cout << "Sending message to client with FD: " << it->fd << std::endl;
 
 			}
 			// to handle other cases in the polling such as POLLHUP

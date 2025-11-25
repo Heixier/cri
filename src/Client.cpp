@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 12:19:29 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 12:46:05 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,33 +32,36 @@ void	Client::setSockfd(int fd)
 	this->_sockfd = fd;
 }
 
-/* Description: Receives message, clean up the message, and append to buffer */
+/* Description: Receives message, clean up the message, and append to _bufferRecv */
 int	Client::recvMsg()
 {
 	char		buf[CLIENT_BUFFSZ];
 	std::string	msg;
 	int			bRead;
 
-	const char	*bufSend;
-	std::string	sendMsg("Welcome to IRC!\r\n");
-	size_t		sendSz;
-
-	bufSend = sendMsg.data();
-
 	bRead = recv(this->_sockfd, buf,sizeof(buf), MSG_DONTWAIT);
 	if (bRead > 0)
 	{
 		msg = std::string(buf).substr(0, bRead);
 		this->_bufferRecv.append(msg);
-		//process the commands here or outside
 		std::cout << "this->_buffer: " << this->_bufferRecv << std::endl;
-
-
-		sendSz = send(this->_sockfd, bufSend, sizeof(bufSend), 0);
-		std::cout << "Bytes sent " << sendSz << std::endl;
 	}
 	return (bRead);
 }
+
+/* Description: Sends message, and clear out send bytes from _bufferSend */
+int	Client::sendMsg()
+{
+	const char	*buf;
+	size_t		bSent;
+
+	buf = this->_bufferSend.data();
+	bSent = send(this->_sockfd, buf, sizeof(buf), 0);	//double check if we need to use any flags for the send() later
+	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
+	return (bSent);
+}
+
+
 
 /* Getters */
 struct sockaddr_in*	Client::getCliAddr()
