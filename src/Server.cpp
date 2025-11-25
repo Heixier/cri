@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 01:08:43 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 12:10:57 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,6 +117,17 @@ void	Server::_addSocketToPFDs(int FD, short events)
 	this->_pollfdsVec.push_back(serverPFD);
 }
 
+/* Description: checks if the client has something in the _bufferSend and
+   update the events to look for POLLOUT as well
+*/
+void	Server::_checkClientSend(itVecPFD itPFD, itMapCli itCli)
+{
+	if (itCli->second.getBufferSendSz() > 0)
+		itPFD->events |= POLLOUT;
+	if (itCli->second.getBufferSendSz() == 0)
+		itPFD->events &= ~POLLOUT;
+}
+
 
 /* Description: Loops through pollfdsVec to check if there are any activities
 */
@@ -140,14 +151,12 @@ void	Server::_handlePollEvents()
 		// Add a for loop for the POLLFDs vec after the listening port -> start from index 1
 		for (itVecPFD it = this->_pollfdsVec.begin() + 1; it != this->_pollfdsVec.end(); ++it)
 		{
-			if (it->revents & POLLHUP)
-			{
-				std::cout << "POLLHUP on fd: " << it->fd << std::endl;
-			}
+			itCli = this->_clients.find(it->fd);
+			this->_checkClientSend(it, itCli);	//checks if there's smth to be sent back to the client
+
 			if (it->revents & POLLIN)
 			{
 				std::cout << "Checking client with FD: " << it->fd << std::endl;
-				itCli = this->_clients.find(it->fd);
 				readRes = itCli->second.recvMsg();
 				if (readRes == 0)
 					cliRemove.push_back(it);
@@ -156,11 +165,20 @@ void	Server::_handlePollEvents()
 					//to handle the cases where recv == -1
 				}
 			}
-			//to handle other cases in the polling such as POLLHUP
-			// if (it->revents & POLLHUP)
-			// {
-			// 	std::cout << "POLLHUP on FD: " << it->fd << std::endl;
-			// }
+			//send things out to the client
+			if (it->revents & POLLOUT)
+			{
+
+			}
+			// to handle other cases in the polling such as POLLHUP
+			if (it->revents & POLLHUP)
+			{
+				std::cout << "POLLHUP on FD: " << it->fd << std::endl;
+			}
+
+
+			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
+
 		}
 
 		//remove all the clients whose connections are closed from the cliRem
@@ -168,9 +186,7 @@ void	Server::_handlePollEvents()
 			this->_closeClientConn(cliRemove[i]);
 		cliRemove.clear();
 
-		//add logic to modify the pollfdsvec to add pollout
-		//probablu when listening, if there's something to send to the client
-		//add into the client output buffer and add into some container for pollingout so that server can send messages
+
 	}
 	std::cout << "Signal stop\n";
 }
@@ -224,10 +240,6 @@ void	Server::_closeClientConn(itVecPFD &cli)
 	close (cli->fd);
 	this->_pollfdsVec.erase(cli);
 }
-
-
-
-
 
 
 

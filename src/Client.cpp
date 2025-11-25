@@ -3,27 +3,20 @@
 /*                                                        :::      ::::::::   */
 /*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 00:59:22 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 12:19:29 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../incl/Client.hpp"
 
 /* Constructors and Destructor */
-Client::Client(): _sockfd(-1), _buffer("")
-{
-	std::cout << "Creating client" << std::endl;
-	this->_cliAddrSz = sizeof(this->_cliAddr);
-	return;
-}
-
 Client::Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz):
-	_sockfd(sockFD), _cliAddr(cliAddr), _cliAddrSz(cliAddrSz), _buffer("")
+	_sockfd(sockFD), _cliAddr(cliAddr), _cliAddrSz(cliAddrSz), _bufferRecv("")
 {
-	std::cout << "Creating client withg FD: " << sockFD << std::endl;
+	std::cout << "Creating client with FD: " << sockFD << std::endl;
 	return;
 }
 
@@ -46,17 +39,23 @@ int	Client::recvMsg()
 	std::string	msg;
 	int			bRead;
 
+	const char	*bufSend;
+	std::string	sendMsg("Welcome to IRC!\r\n");
+	size_t		sendSz;
+
+	bufSend = sendMsg.data();
+
 	bRead = recv(this->_sockfd, buf,sizeof(buf), MSG_DONTWAIT);
 	if (bRead > 0)
 	{
 		msg = std::string(buf).substr(0, bRead);
-		this->_buffer.append(msg);
-		//process the commands here
-		std::cout << "this->_buffer: " << this->_buffer << std::endl;
+		this->_bufferRecv.append(msg);
+		//process the commands here or outside
+		std::cout << "this->_buffer: " << this->_bufferRecv << std::endl;
 
 
-		// const char *msg = "Welcome to IRC!\r\n";
-		// send(this->_sockfd, msg, sizeof(msg), 0);
+		sendSz = send(this->_sockfd, bufSend, sizeof(bufSend), 0);
+		std::cout << "Bytes sent " << sendSz << std::endl;
 	}
 	return (bRead);
 }
@@ -70,4 +69,9 @@ struct sockaddr_in*	Client::getCliAddr()
 socklen_t*	Client::getCliAddrSz()
 {
 	return (&(this->_cliAddrSz));
+}
+
+size_t		Client::getBufferSendSz()	const
+{
+	return (this->_bufferSend.size());
 }

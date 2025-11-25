@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/04 15:11:14 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/24 03:46:47 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 11:44:07 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,7 @@ class Server
 		/* Socket-setup functions */
 		void		_socketSetupErrHandling(std::string msg);
 		void		_addSocketToPFDs(int FD, short events);
+		void		_checkClientSend(itVecPFD itPFD, itMapCli itCli);
 		int			_bindSocket();
 		void		_setupSocket();		//add in all the socket
 		void		_handlePollEvents();

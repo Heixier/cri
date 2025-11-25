@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:18 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/23 23:31:02 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 12:11:17 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,6 @@
 class Client
 {
 	public:
-		Client();
 		Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz);
 		~Client();
 		//copy constructor for adding a new client in server accept
@@ -28,10 +27,12 @@ class Client
 		/* Setters */
 		void				setSockfd(int fd);
 		int					recvMsg();
+		int					sendMsg();
 
 		/* Getters */
 		struct sockaddr_in*	getCliAddr();
 		socklen_t*			getCliAddrSz();
+		size_t				getBufferSendSz()	const;
 
 		// int					_sockfd;
 
@@ -49,7 +50,9 @@ class Client
 
 
 		/* Members */
-		std::string			_buffer;
+		std::string			_bufferRecv;
+		std::string			_bufferSend;
+
 
 
 
