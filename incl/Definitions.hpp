@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Definitions.hpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:00 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 14:02:25 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 15:31:32 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ extern volatile sig_atomic_t g_term;
 #define ERR_POLLFAILED "[ERROR] Polling failed: "
 
 
-
+#define KEY_456 "Message"
 
 #define PORT_MIN 1024
 #define PORT_MAX 65535
