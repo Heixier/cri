@@ -3,13 +3,12 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 13:54:00 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/26 00:28:47 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
 
 #include "../incl/Server.hpp"
 #include "../incl/Client.hpp"
@@ -28,9 +27,9 @@ Server::Server(int port, std::string password):
 
 Server::~Server()
 {
-	std::cout << "Destroying server obj" << std::endl;
+	std::cout << "Destroying server obj" << std::endl;\
+	//need to send anything to each of the still connected clients?
 	this->_closeSocks();
-	// this->_deleteCli();
 
 	return;
 }
@@ -42,8 +41,6 @@ void	Server::_socketSetupErrHandling(std::string msg)
 		close(this->_sockfd);
 	throw(std::runtime_error(msg));
 }
-
-
 
 /* Description: Sets up the socket for listening and starts polling
 */
@@ -77,15 +74,6 @@ void	Server::_setupSocket()
 		std::string(std::strerror(errno)));
 
 	this->_addSocketToPFDs(this->_sockfd, POLLIN);
-
-	std::cout << "POLLIN: " << POLLIN << std::endl;
-	std::cout << "POLLHUP: " << POLLHUP << std::endl;
-	std::cout << "POLLERR: " << POLLERR << std::endl;
-
-
-	//delete later
-	std::cout << "Check pollfdsize: " << this->_pollfdsVec.size() << std::endl;
-	std::cout << "No. of clients in map of clients: " << this->_clients.size() << std::endl;
 }
 
 /* Description: binds the created listening socket to an address. The struct
@@ -128,8 +116,13 @@ void	Server::_checkClientSend(itVecPFD itPFD, itMapCli itCli)
 		itPFD->events &= ~POLLOUT;
 }
 
-
-/* Description: Loops through pollfdsVec to check if there are any activities
+/* Description: Loops through pollfdsVec to check if there are any activities:
+	- Server listening socket: check if there are new connections
+	- For each connected client:
+		-> check if there are messages to send to the client
+		-> check if there are messages to read from the client
+		-> parse commands from the client
+	- Remove clients that have dropped their connections
 */
 void	Server::_handlePollEvents()
 {
@@ -138,7 +131,6 @@ void	Server::_handlePollEvents()
 	int				sendRes;
 	vecItVecPFD		cliRemove;
 
-	//Start polling -> set this in a big loop and use signals to break out of the loop
 	while (!g_term)	//Change to signals later
 	{
 		if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
@@ -154,10 +146,10 @@ void	Server::_handlePollEvents()
 		{
 			itCli = this->_clients.find(it->fd);
 			this->_checkClientSend(it, itCli);	//checks if there's smth to be sent back to the client
-
+			//
 			if (it->revents & POLLIN)
 			{
-				std::cout << "Checking client with FD: " << it->fd << std::endl;
+				std::cout << "Receiving from client with FD: " << it->fd << std::endl;
 				readRes = itCli->second.recvMsg();
 				if (readRes == 0)
 					cliRemove.push_back(it);
@@ -166,7 +158,6 @@ void	Server::_handlePollEvents()
 					//to handle the cases where recv == -1
 				}
 			}
-
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
 
 			//send things out to the client
@@ -186,7 +177,6 @@ void	Server::_handlePollEvents()
 			}
 			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
 		}
-
 		//remove all the clients whose connections are closed from the cliRem
 		for (size_t i = 0; i < cliRemove.size(); ++i)
 			this->_closeClientConn(cliRemove[i]);
@@ -233,10 +223,14 @@ void	Server::_acceptClients()
 	}
 }
 
+/* Clean up functions */
 
+/* Description: takes in an iterator of pollfdsVec coresponding to the client
+   to be closed. Erase the client object from the map of clients, close the fd
+   and remove the iterator from pollfdsVec
+*/
 void	Server::_closeClientConn(itVecPFD &cli)
 {
-	//may need to print something, send something?
 	itMapCli	itMapRem;
 
 	itMapRem = this->_clients.find(cli->fd);
@@ -245,11 +239,8 @@ void	Server::_closeClientConn(itVecPFD &cli)
 	this->_pollfdsVec.erase(cli);
 }
 
-
-
-
-
-/* Clean up functions */
+/* Description: closes all the remaining fds on pollfdsVec
+*/
 void	Server::_closeSocks()
 {
 	for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)

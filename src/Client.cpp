@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
+/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 13:36:42 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 22:38:30 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 /* Constructors and Destructor */
 Client::Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz):
 	_sockfd(sockFD), _cliAddr(cliAddr), _cliAddrSz(cliAddrSz), _bufferRecv(""),
-	_bufferSend("Hello my yellow fellow\r\n")
+	_bufferSend("")
 {
 	std::cout << "Creating client with FD: " << sockFD << std::endl;
 	return;
@@ -61,8 +61,6 @@ int	Client::sendMsg()
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
 	return (bSent);
 }
-
-
 
 /* Getters */
 struct sockaddr_in*	Client::getCliAddr()
