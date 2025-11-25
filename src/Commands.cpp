@@ -15,6 +15,7 @@ Commands::Commands(Server& server): _server(server)
 	_cmdList["INVITE"] = &Commands::_inviteCommand;
 	_cmdList["TOPIC"] = &Commands::_topicCommand;
 	_cmdList["MODE"] = &Commands::_modeCommand;
+	_cmdList["PART"] = &Commands::_partCommand; // leave 
 	_cmdList["QUIT"] = &Commands::_quitCommand;
 }
 
@@ -31,6 +32,30 @@ void Commands::_selectCommand(const std::string& msg, Client& client)
 	if (it != _cmdList.end())
 		(this ->*(it -> second))(msg, client); // wtf is this syntax
 	else
-		// Error not found from Numerics class
+		// Error not found from Numerics class 421 
 		return; // temp
+}
+
+// void Commands::_selectCommand(const std::string& msg, Client& client)
+// {
+// 	std::string command = "PASS";
+// 	if (command == "PASS")
+// 		_passCommand(msg, client);
+// 	else if (command == "NICK")
+// 		_nickCommand(msg, client);
+// }
+
+void Commands::_passCommand(const std::string& msg, Client& client)
+{
+
+}
+
+void Commands::_joinCommand(const std::string& msg, Client& client)
+{
+	if (!client.isRegistered())
+		throw (462);
+
+	std::string targetChannel = "#newchannel555";
+	// Only when succeed
+	// Broadcast message
 }

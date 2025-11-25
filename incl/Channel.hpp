@@ -6,7 +6,7 @@
 /*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:10 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 02:07:50 by rsiah            ###   ########.fr       */
+/*   Updated: 2025/11/25 17:20:25 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,11 +26,14 @@ class Channel
 		int			_userLimit;
 		bool		_inviteOnly;
 		bool		_topicRestricted;
-		std::vector<Client&> _members;
-		std::vector<Client&> _operators; // Can use std::set as well
+		std::vector<Client> _members;
+		std::vector<std::string> invited;
+		std::vector<Client> _operators; // Can use std::set as well
+
 		
 	public:
-		
+		Channel(const std::string& name);
+		~Channel();
 };
 
 #endif
