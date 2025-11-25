@@ -6,7 +6,7 @@
 /*   By: mintan <mintan@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/16 19:30:08 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/25 13:37:38 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/25 13:54:00 by mintan           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -166,6 +166,9 @@ void	Server::_handlePollEvents()
 					//to handle the cases where recv == -1
 				}
 			}
+
+			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
+
 			//send things out to the client
 			if (it->revents & POLLOUT)
 			{
@@ -188,8 +191,6 @@ void	Server::_handlePollEvents()
 		for (size_t i = 0; i < cliRemove.size(); ++i)
 			this->_closeClientConn(cliRemove[i]);
 		cliRemove.clear();
-
-
 	}
 	std::cout << "Signal stop\n";
 }
