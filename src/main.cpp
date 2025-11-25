@@ -3,16 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+        */
+/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/11/05 02:02:50 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/16 16:27:59 by mintan           ###   ########.fr       */
+/*   Updated: 2025/11/18 15:43:59 by rsiah            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "../incl/Definitions.hpp"
 #include "../incl/Server.hpp"
+#include "../incl/colors.hpp"
 
 bool	withinIntLimits(const std::string &input)
 {
@@ -48,11 +49,6 @@ bool	isValidPort(const std::string port)
 	return (false);
 }
 
-
-
-
-
-
 void	validateInputs(int argc, char *argv[])
 {
 
@@ -68,8 +64,6 @@ void	validateInputs(int argc, char *argv[])
 	}
 }
 
-
-
 int main(int argc, char *argv[])
 {
 	validateInputs(argc, argv);
@@ -78,12 +72,14 @@ int main(int argc, char *argv[])
 	{
 		Server	ircserv(std::atoi(argv[1]), argv[2]);
 	}
-	catch(const std::exception& e)
+	catch (const std::exception& e)
 	{
-		std::cerr << e.what() << std::endl;
+		std::cerr << RED << e.what() << std::endl;
 	}
-
-
+	catch (...)
+	{
+		std::cerr << RED << "Unknown error\n";
+	}
 
 	return (0);
 }
