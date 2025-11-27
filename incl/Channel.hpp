@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Channel.hpp                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/05 02:02:10 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/28 01:01:08 by rsiah            ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #ifndef CHANNEL_HPP
 #define CHANNEL_HPP
 
@@ -27,10 +15,13 @@ class Channel
 		bool		_inviteOnly;
 		bool		_topicRestricted;
 		std::vector<Client> _members;
+		std::vector<std::string> invited;
 		std::vector<Client> _operators; // Can use std::set as well
+
 		
 	public:
-		
+		Channel(const std::string& name);
+		~Channel();
 };
 
 #endif

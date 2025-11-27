@@ -5,8 +5,6 @@ class Server;
 class Client;
 
 #include "Definitions.hpp"
-#include <string>
-#include <vector>
 
 class Commands
 {
@@ -17,6 +15,7 @@ class Commands
 		std::map<std::string, CommandPtr> _cmdList;
 
 		void _selectCommand(const std::string& msg, Client& client);
+
 		void _passCommand(const std::string& msg, Client& client);
 		void _nickCommand(const std::string& msg, Client& client);
 		void _userCommand(const std::string& msg, Client& client);
@@ -26,6 +25,7 @@ class Commands
 		void _inviteCommand(const std::string& msg, Client& client);
 		void _topicCommand(const std::string& msg, Client& client);
 		void _modeCommand(const std::string& msg, Client& client);
+		void _partCommand(const std::string& msg, Client& client);
 		void _quitCommand(const std::string& msg, Client& client);
 
 	public:

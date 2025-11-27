@@ -1,5 +1,6 @@
 #include "../incl/Definitions.hpp"
 #include "../incl/Server.hpp"
+#include "../incl/colors.hpp"
 
 volatile sig_atomic_t g_term = 0;
 void set_stop(int signal) { (void)signal, g_term = 1; }
@@ -37,10 +38,14 @@ int main(int argc, char *argv[])
 		set_signals();
 		Server	ircserv(std::atoi(argv[1]), argv[2]);
 	}
-	catch(const std::exception& e)
+	catch (const std::exception& e)
 	{
-		std::cerr << e.what() << std::endl;
+		std::cerr << RED << e.what() << std::endl;
 	}
-	
+	catch (...)
+	{
+		std::cerr << RED << "Unknown error\n";
+	}
+
 	return (0);
 }
