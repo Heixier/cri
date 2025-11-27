@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Definitions.hpp                                    :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/05 02:02:00 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/20 09:48:24 by rsiah            ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #ifndef DEFINITIONS_HPP
 #define DEFINITIONS_HPP
 
@@ -31,6 +19,7 @@
 #include <iterator>
 #include <poll.h>
 #include <csignal>
+#include <utility>
 
 extern volatile sig_atomic_t g_term;
 
@@ -43,9 +32,12 @@ extern volatile sig_atomic_t g_term;
 #define ERR_SOCKSETNONBLOCKFAILED "[ERROR] Set socket as non-blocking failed: "
 #define ERR_POLLFAILED "[ERROR] Polling failed: "
 
+
+#define KEY_456 "Message"
+
 #define PORT_MIN 1024
 #define PORT_MAX 65535
-#define CLIENT_BUFFSZ 5
+#define CLIENT_BUFFSZ 1000
 
 // Not sure where to put structs; can shift later
 

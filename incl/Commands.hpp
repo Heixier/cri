@@ -1,9 +1,12 @@
 #ifndef COMMANDS_HPP
 #define COMMANDS_HPP
 
-#include "Server.hpp"
-#include "Client.hpp"
+class Server;
+class Client;
+
 #include "Definitions.hpp"
+#include <string>
+#include <vector>
 
 class Commands
 {
@@ -25,10 +28,10 @@ class Commands
 		void _modeCommand(const std::string& msg, Client& client);
 		void _quitCommand(const std::string& msg, Client& client);
 
-
-
 	public:
 		Commands(Server& server);
+
+		void executeCommand(const std::string& command, const std::vector<std::string>& args);
 };
 
 #endif

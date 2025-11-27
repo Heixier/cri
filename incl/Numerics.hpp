@@ -1,14 +1,17 @@
 #ifndef NUMERICS_HPP
 #define NUMERICS_HPP
 
-#include "Server.hpp"
+class Server;
+
 #include "Definitions.hpp"
+#include <map>
+#include <string>
 
 class Numerics
 {
 	private:
 		Server& _server;
-		std::map<int, std::string> _numerics;
+		std::map<int, std::string> _errors;
 
 	public:
 		Numerics(Server& server);

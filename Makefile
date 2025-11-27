@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: mintan <mintan@student.42singapore.sg>     +#+  +:+       +#+         #
+#    By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/20 03:15:27 by mintan            #+#    #+#              #
-#    Updated: 2025/11/16 18:03:48 by mintan           ###   ########.fr        #
+#    Updated: 2025/11/28 02:01:47 by rsiah            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -25,7 +25,7 @@ OBJ_DIR = obj
 
 
 # Project Files
-SRC_NAMES = main Server Client 
+SRC_NAMES = main Server Client Commands Numerics
 
 # Source, Object and Dependency (headers) files
 SRCS = $(addprefix $(SRC_DIR)/, $(addsuffix .cpp, $(SRC_NAMES)))

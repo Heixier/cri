@@ -1,22 +1,11 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Client.cpp                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/11/16 19:28:58 by mintan            #+#    #+#             */
-/*   Updated: 2025/11/21 13:10:22 by rsiah            ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "../incl/Client.hpp"
 
 /* Constructors and Destructor */
-Client::Client(): _sockfd(-1), _buffer("")
+Client::Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz):
+	_sockfd(sockFD), _cliAddr(cliAddr), _cliAddrSz(cliAddrSz), _bufferRecv(""),
+	_bufferSend("")
 {
-	std::cout << "Creating client" << std::endl;
-	this->_cliAddrSz = sizeof(this->_cliAddr);
+	std::cout << "Creating client with FD: " << sockFD << std::endl;
 	return;
 }
 
@@ -32,9 +21,7 @@ Client::Client(const dummyClient& dummy): _registered(false), _sockfd(dummy.fd),
 
 Client::~Client()
 {
-	std::cout << "Destroying client" << std::endl;
-	if (this->_sockfd != -1)
-		close (this->_sockfd);
+	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
 	return;
 }
 
@@ -44,7 +31,7 @@ void	Client::setSockfd(int fd)
 	this->_sockfd = fd;
 }
 
-/* Description: Receives message, clean up the message, and append to buffer */
+/* Description: Receives message, clean up the message, and append to _bufferRecv */
 int	Client::recvMsg()
 {
 	char		buf[CLIENT_BUFFSZ];
@@ -52,21 +39,25 @@ int	Client::recvMsg()
 	int			bRead;
 
 	bRead = recv(this->_sockfd, buf,sizeof(buf), MSG_DONTWAIT);
-	if (bRead == 0)
-	{
-		std::cout << "can send empty also" << std::endl;
-	}
-
 	if (bRead > 0)
 	{
 		msg = std::string(buf).substr(0, bRead);
-		this->_buffer.append(msg);
-
-		std::cout << "this->_buffer: " << this->_buffer << std::endl;
-
+		this->_bufferRecv.append(msg);
+		std::cout << "this->_buffer: " << this->_bufferRecv << std::endl;
 	}
-	sleep(2);
 	return (bRead);
+}
+
+/* Description: Sends message, and clear out send bytes from _bufferSend */
+int	Client::sendMsg()
+{
+	const char	*buf;
+	size_t		bSent;
+
+	buf = this->_bufferSend.data();
+	bSent = send(this->_sockfd, buf, sizeof(buf), 0);	//double check if we need to use any flags for the send() later
+	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
+	return (bSent);
 }
 
 /* Getters */
@@ -78,6 +69,11 @@ struct sockaddr_in*	Client::getCliAddr()
 socklen_t*	Client::getCliAddrSz()
 {
 	return (&(this->_cliAddrSz));
+}
+
+size_t		Client::getBufferSendSz()	const
+{
+	return (this->_bufferSend.size());
 }
 
 bool Client::isRegistered() { return (_registered); }
