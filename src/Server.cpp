@@ -1,7 +1,6 @@
 #include "../incl/Server.hpp"
 #include "../incl/Client.hpp"
 #include "../incl/Commands.hpp"
-#include "../incl/Numerics.hpp"
 #include "../incl/Channel.hpp"
 
 /* Constructors and Destructor */
@@ -9,8 +8,7 @@ Server::Server(int port, std::string password):
 	_port(port),
 	_password(password),
 	_sockfd(-1),
-	_commands(*this),
-	_numerics(*this)
+	_commands(*this)
 {
 	this->_setupSocket();
 	this->_handlePollEvents();

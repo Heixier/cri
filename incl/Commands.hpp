@@ -4,17 +4,24 @@
 class Server;
 class Client;
 
+#include "Numerics.hpp"
 #include "Definitions.hpp"
 
 class Commands
 {
+	public:
+		Commands(Server& server);
+
+		void _selectCommand(const std::string& msg, Client& client);
+
 	private:
 		Server& _server;
+		Numerics	_numerics;
+
+		const std::vector<std::string> ftSplit(const std::string& msg);
 
 		typedef void (Commands::*CommandPtr)(const std::string&, Client&);
 		std::map<std::string, CommandPtr> _cmdList;
-
-		void _selectCommand(const std::string& msg, Client& client);
 
 		void _passCommand(const std::string& msg, Client& client);
 		void _nickCommand(const std::string& msg, Client& client);
@@ -28,10 +35,6 @@ class Commands
 		void _partCommand(const std::string& msg, Client& client);
 		void _quitCommand(const std::string& msg, Client& client);
 
-	public:
-		Commands(Server& server);
-
-		void executeCommand(const std::string& command, const std::vector<std::string>& args);
 };
 
 #endif

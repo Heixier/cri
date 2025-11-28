@@ -9,7 +9,7 @@
 
 /* Forward declaration to avoid circular include */
 class Client;
-
+class Channel;
 class Server
 {
 	public:
@@ -51,7 +51,6 @@ class Server
 		vecPFD		_pollfdsVec;
 		mapCli		_clients;
 		Commands	_commands;
-		Numerics	_numerics;
 		std::map<std::string, Channel> _channels; // typedef?
 };
 #endif

@@ -14,9 +14,9 @@ class Channel
 		int			_userLimit;
 		bool		_inviteOnly;
 		bool		_topicRestricted;
-		std::vector<Client> _members;
-		std::vector<std::string> invited;
-		std::vector<Client> _operators; // Can use std::set as well
+		std::set<int> _members; // Holds the fds to the Client objects
+		std::set<int> _operators;
+		std::set<int> _invited; // Invites are still valid even if nicknames change
 
 		
 	public:

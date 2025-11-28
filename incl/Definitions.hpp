@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <fcntl.h>
 #include <vector>
+#include <set>
 #include <list>
 #include <map>
 #include <iterator>
@@ -38,6 +39,7 @@ extern volatile sig_atomic_t g_term;
 #define PORT_MIN 1024
 #define PORT_MAX 65535
 #define CLIENT_BUFFSZ 1000
+#define MSG_MAX_LEN 510 // -2 because of /r/n
 
 // Not sure where to put structs; can shift later
 

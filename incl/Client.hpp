@@ -23,11 +23,9 @@ class Client
 		socklen_t*			getCliAddrSz();
 		bool				isRegistered();
 		size_t				getBufferSendSz()	const;
+		int					getSockfd() const;
 
-		// int					_sockfd;
-
-
-
+		const std::string&	getNickname() const;
 
 	private:
 		bool				_registered;

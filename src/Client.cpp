@@ -17,8 +17,6 @@ Client::Client(const dummyClient& dummy): _registered(false), _sockfd(dummy.fd),
 	_realname.clear();
 }
 
-
-
 Client::~Client()
 {
 	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
@@ -77,3 +75,6 @@ size_t		Client::getBufferSendSz()	const
 }
 
 bool Client::isRegistered() { return (_registered); }
+
+const std::string& Client::getNickname() const { return (_nickname); }
+int Client::getSockfd() const { return (_sockfd); }
