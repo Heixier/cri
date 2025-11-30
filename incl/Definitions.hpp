@@ -21,6 +21,7 @@
 #include <poll.h>
 #include <csignal>
 #include <utility>
+#include <algorithm>
 
 extern volatile sig_atomic_t g_term;
 

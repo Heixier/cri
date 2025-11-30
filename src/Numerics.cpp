@@ -2,9 +2,7 @@
 
 Numerics::Numerics(Server& server): _server(server)
 {
-	// wait can we just make a vector or something and use the number as the index?
-
-
+	// <client> stands for nickname. or * if no nickname is provided
 	_code[401] = "No such nick/channel"; // ERR_NOSUCHNICK - <client> <nickname> :
 	_code[403] = "No such channel"; // ERR_NOSUCHCHANNEL - <client> <channel> :
 	_code[404] = "Cannot send to channel"; // ERR_CANNOTSENDTOCHAN - <client> <channel> :
@@ -30,7 +28,6 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[482] = "You're not channel operator"; // ERR_CHANOPRIVSNEEDED - <client> <channel> :
 	_code[525] = "Key is not well-formed"; // ERR_INVALIDKEY - <client> <target_chan> :
 
-
 	// 324
 	// 331
 	// 332
@@ -40,7 +37,7 @@ Numerics::Numerics(Server& server): _server(server)
 	// 001
 	// 002
 	// 003
-	/// 004
+	// 004
 	// 005?
 }
 

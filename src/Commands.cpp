@@ -19,7 +19,7 @@ Commands::Commands(Server& server): _server(server), _numerics(Numerics(_server)
 {
 	_cmdList["PASS"] = &Commands::_passCommand;
 	_cmdList["NICK"] = &Commands::_nickCommand;
-	_cmdList["USER"] = &Commands::_userCommand;
+	_cmdList["USER"] = &Commands::_userCommand; // Username only alphabetical characters, need to add a new error message for this, not a numeric. use sendspecial func
 	_cmdList["JOIN"] = &Commands::_joinCommand;
 	_cmdList["PRIVMSG"] = &Commands::_privmsgCommand;
 	_cmdList["KICK"] = &Commands::_kickCommand;
@@ -32,15 +32,16 @@ Commands::Commands(Server& server): _server(server), _numerics(Numerics(_server)
 
 void Commands::_selectCommand(const std::string& msg, Client& client)
 {
+	std::vector<std::string> response;
 	if (msg.empty()) // ignore empty messages // don't forget the /r when splitting
 		return;
 	if (msg.length() > MSG_MAX_LEN)
 	{
-		std::vector<std::string> buffer;
-		buffer.push_back(client.getNickname()); // If client has no nickname, nickname should be a *. Double check whether the client's actual nickname is a *
-		buffer.push_back(_numerics.getNumeric(417));
+		response.push_back(client.getNickname()); // If client has no nickname, nickname should be represented by *
+		response.push_back(_numerics.getNumeric(417));
 
-		_numerics.send(client.getSockfd(), 417, buffer);
+		_numerics.send(client.getSockfd(), 417, response);
+		return;
 	}
 
 	const std::vector<std::string> args = ftSplit(msg);
@@ -48,26 +49,21 @@ void Commands::_selectCommand(const std::string& msg, Client& client)
 
 	// Transform the command to uppercase
 
-	// std::string command = "PASS"; // temp
+	std::string command;
+	std::transform(args[0].begin(), args[0].end(), command.begin(), ::toupper);
 
-	// std::map<std::string, CommandPtr>::iterator it = _cmdList.find(command);
+	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(command);
 
-	// if (it != _cmdList.end())
-	// 	(this ->*(it -> second))(msg, client); // wtf is this syntax
-	// else
-	// 	// Error not found from Numerics class 421 
-	// 	return; // temp
+	if (it != _cmdList.end())
+		(this ->*(it -> second))(msg, client); // wtf is this syntax
+	else
+	{
+		response.push_back(client.getNickname());
+		response.push_back(command);
+		_numerics.send(client.getSockfd(), 421, response);
+		return;
+	}
 }
-
-// Alternative if/else method
-// void Commands::_selectCommand(const std::string& msg, Client& client)
-// {
-// 	std::string command = "PASS";
-// 	if (command == "PASS")
-// 		_passCommand(msg, client);
-// 	else if (command == "NICK")
-// 		_nickCommand(msg, client);
-// }
 
 // void Commands::_passCommand(const std::string& msg, Client& client)
 // {
