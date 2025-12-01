@@ -8,7 +8,8 @@ Server::Server(int port, std::string password):
 	_port(port),
 	_password(password),
 	_sockfd(-1),
-	_commands(*this)
+	_numerics(*this),
+	_commands(*this, _numerics)
 {
 	this->_setupSocket();
 	this->_handlePollEvents();
@@ -236,4 +237,27 @@ void	Server::_closeSocks()
 {
 	for (itVecPFD it = this->_pollfdsVec.begin(); it != this->_pollfdsVec.end(); ++it)
 		close(it->fd);
+}
+
+const Client& Server::getClient(int fd) const
+{
+	std::map<int, Client>::const_iterator clientIt = _clients.find(fd);
+	if (clientIt != _clients.end())
+		return (clientIt -> second);
+	std::ostringstream oss;
+	oss << "No client at fd " << fd << '\n';
+	throw (std::runtime_error(oss.str())); // remember to catch
+}
+
+bool Server::channelExists(const std::string& name) const
+{
+	return (std::find(_channels.begin(), _channels.end(), name) == _channels.end() ? false : true);
+}
+
+Channel& Server::getChannel(const std::string& name, int clientFd)
+{
+	if (!channelExists(name))
+		return (std::find(_channels.begin(), _channels.end(), name) -> second);
+	_channels[name] = Channel(*this, _numerics, name, clientFd);
+	return (_channels[name]);
 }

@@ -3,25 +3,36 @@
 
 #include "Server.hpp"
 #include "Client.hpp"
+#include "Numerics.hpp"
 #include "Definitions.hpp"
 
 class Channel
 {
+	public:
+		bool isFull() const;
+		bool isInvited(int fd) const;
+
+		void addMember(int clientFd, const std::string &key);
+		void broadcast(const std::string& message, int source);
+
+		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
+		~Channel();
+
 	private:
+		Server&		_server; // Might not be necessary but we'll see; might need to use to get the Client object using the fd
+		Numerics&	_numerics;
 		std::string	_name;
 		std::string	_topic;
 		std::string	_key;
-		int			_userLimit;
+		int			_userLimit; // If zero or less, no -l flag
+		bool		_userLimitSet;
 		bool		_inviteOnly;
 		bool		_topicRestricted;
+		bool		_passwordRequired;
 		std::set<int> _members; // Holds the fds to the Client objects
-		std::set<int> _operators;
+		std::set<int> _operators; // operators are also in the members set
 		std::set<int> _invited; // Invites are still valid even if nicknames change
 
-		
-	public:
-		Channel(const std::string& name);
-		~Channel();
 };
 
 #endif

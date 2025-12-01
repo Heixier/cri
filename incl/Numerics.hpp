@@ -16,8 +16,7 @@ class Numerics
 	public:
 		Numerics(Server& server);
 		const std::string &getNumeric(int code);
-		void send(int fd, int code, const std::vector<std::string>& message);
-
+		void respond(int fd, int code, const std::string& prepend);
 
 		// void sendMOTD(); // NOT DONE
 		// void sendWelcome(); // NOT DONE

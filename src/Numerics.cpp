@@ -1,4 +1,5 @@
 #include "../incl/Numerics.hpp"
+#include "../incl/Definitions.hpp"
 
 Numerics::Numerics(Server& server): _server(server)
 {
@@ -6,7 +7,7 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[401] = "No such nick/channel"; // ERR_NOSUCHNICK - <client> <nickname> :
 	_code[403] = "No such channel"; // ERR_NOSUCHCHANNEL - <client> <channel> :
 	_code[404] = "Cannot send to channel"; // ERR_CANNOTSENDTOCHAN - <client> <channel> :
-	_code[411] = "No recipient given"; // ERR_NORECIPIENT - <client> : <msg> (<command>)
+	_code[411] = "No recipient given (PRIVMSG)"; // ERR_NORECIPIENT - <client> : <msg> (<command>)
 	_code[412] = "No text to send"; // ERR_NOTEXTTOSEND - <client> :
 	_code[417] = "Input line was too long"; // ERR_INPUTTOOLONG - <client> :
 	_code[421] = "Unknown command"; // ERR_UNKNOWNCOMMAND - <client> <command> :msg goes after the colon
@@ -41,14 +42,13 @@ Numerics::Numerics(Server& server): _server(server)
 	// 005?
 }
 
-void Numerics::send(int fd, int code, const std::vector<std::string>& message)
+// Respond to one client
+void Numerics::respond(int fd, int code, const std::string& prepend)
 {
-	std::cout << "TEMP BUT I NEED TO COMPILE: " << fd << code;
-	std::vector<std::string>::const_iterator it;
-	for (it = message.begin(); it != message.end(); ++it)
-		std::cout << *it;
-	std::cout << "\r\n";
-	// do the thing (difficult not hard) but this only sends to one client at a time
+	std::ostringstream oss;
+	
+	oss << SERVER_NAME << ' ' << code << ' ' << prepend << ": " << _code[code] << "\r\n";
+	::send(fd, oss.str().c_str(), oss.str().size(), 0);
 }
 
 const std::string &Numerics::getNumeric(int code)

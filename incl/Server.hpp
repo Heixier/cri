@@ -7,6 +7,13 @@
 #include "Commands.hpp"
 #include "Channel.hpp"
 
+/* Type Definitions - Alias */
+typedef	std::vector<struct pollfd>				vecPFD;
+typedef	std::vector<struct pollfd>::iterator	itVecPFD;
+typedef	std::map<int, Client>					mapCli;
+typedef	std::map<int, Client>::iterator			itMapCli;
+typedef	std::vector<itVecPFD>					vecItVecPFD;
+
 /* Forward declaration to avoid circular include */
 class Client;
 class Channel;
@@ -16,18 +23,16 @@ class Server
 		Server(int port, std::string password);
 		~Server();
 
-	/* Type Definitions - Alias */
-	typedef	std::vector<struct pollfd>				vecPFD;
-	typedef	std::vector<struct pollfd>::iterator	itVecPFD;
-	typedef	std::map<int, Client>					mapCli;
-	typedef	std::map<int, Client>::iterator			itMapCli;
-	typedef	std::vector<itVecPFD>					vecItVecPFD;
+		// Getters
+		const Client& getClient(int fd) const; // This will throw
+		bool channelExists(const std::string& name) const;
+		Channel& getChannel(const std::string& name, int clientFd);
 
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later
-		Server();
-		Server(Server const &src);
-		Server		operator=(Server const &src);
+		// Server();
+		// Server(Server const &src);
+		// Server		operator=(Server const &src);
 
 		/* Socket-setup functions */
 		void		_socketSetupErrHandling(std::string msg);
@@ -50,7 +55,9 @@ class Server
 		int			_sockfd;
 		vecPFD		_pollfdsVec;
 		mapCli		_clients;
+		Numerics	_numerics;
 		Commands	_commands;
-		std::map<std::string, Channel> _channels; // typedef?
+		std::map<std::string, Channel> _channels; // No typedef because lazy
+
 };
 #endif
