@@ -47,7 +47,7 @@ void Numerics::respond(int fd, int code, const std::string& prepend)
 {
 	std::ostringstream oss;
 	
-	oss << SERVER_NAME << ' ' << code << ' ' << prepend << ": " << _code[code] << "\r\n";
+	oss << ':' << SERVER_NAME << ' ' << code << ' ' << prepend << " :" << _code[code] << "\r\n";
 	::send(fd, oss.str().c_str(), oss.str().size(), 0);
 }
 

@@ -18,7 +18,7 @@ class Commands
 		Server& _server;
 		Numerics&	_numerics;
 
-		const std::vector<std::string> ftSplit(const std::string& msg);
+		const std::vector<std::string> ircSplit(const std::string& msg);
 
 		typedef void (Commands::*CommandPtr)(const std::vector<std::string>& args, Client& client);
 		std::map<std::string, CommandPtr> _cmdList;
@@ -35,6 +35,8 @@ class Commands
 		void _partCommand(const std::vector<std::string>& args, Client& client);
 		void _quitCommand(const std::vector<std::string>& args, Client& client);
 
+		bool _needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const;
+		bool _alreadyRegisteredError(const Client& client) const;
 };
 
 #endif

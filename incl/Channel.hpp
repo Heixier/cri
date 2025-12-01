@@ -24,7 +24,7 @@ class Channel
 		std::string	_name;
 		std::string	_topic;
 		std::string	_key;
-		int			_userLimit; // If zero or less, no -l flag
+		size_t		_userLimit; // If zero or less, no -l flag
 		bool		_userLimitSet;
 		bool		_inviteOnly;
 		bool		_topicRestricted;

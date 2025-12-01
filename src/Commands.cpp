@@ -4,14 +4,23 @@
 #include "../incl/Numerics.hpp"
 #include "../incl/Definitions.hpp"
 
-const std::vector<std::string> Commands::ftSplit(const std::string& msg)
+const std::vector<std::string> Commands::ircSplit(const std::string& msg)
 {
 	std::istringstream			iss(msg);
 	std::vector<std::string>	output;
 	std::string					token;
 
 	while (iss >> token)
+	{
+		if (token[0] == ':') // Handle everything after the colon as one arg
+		{
+			std::string remainder;
+			std::getline(iss, remainder);
+			token += remainder;
+			token = token.substr(1);
+		}
 		output.push_back(token);
+	}
 	return (output);
 }
 
@@ -43,7 +52,7 @@ void Commands::_selectCommand(const std::string& msg, Client& client)
 		_numerics.respond(client.getSockfd(), 417, response.str());
 		return;
 	}
-	const std::vector<std::string> args = ftSplit(msg); // Split the message into tokens
+	const std::vector<std::string> args = ircSplit(msg); // Split the message into tokens
 
 	std::string command;
 	std::transform(args[0].begin(), args[0].end(), command.begin(), ::toupper); // Get the command
@@ -51,12 +60,15 @@ void Commands::_selectCommand(const std::string& msg, Client& client)
 
 	if (it != _cmdList.end())
 	{
-		// Don't respond to an unregistered client // Handle password separately?
-		if (!client.isRegistered() && command == "PASS" || command == "USER" || command == "NICK")
+		// Unregistered client
+		if (!client.isRegistered() && (command == "PASS" || command == "USER" || command == "NICK"))
+		{
+			_numerics.respond(client.getSockfd(), 451, "*");
 			return;
+		}
 		(this ->*(it -> second))(args, client);
 	}
-	else // No command found
+	else // Invalid command
 	{
 		if (!client.isRegistered())
 			return;
@@ -66,31 +78,91 @@ void Commands::_selectCommand(const std::string& msg, Client& client)
 	}
 }
 
-// void Commands::_passCommand(const std::string& msg, Client& client)
-// {
-
-// }
-
 // This is not going to be the real join command, it will only accept one client and one key, but the PDF does not say it has to be the real one
 // Format: <channel>, <key>
 void Commands::_joinCommand(const std::vector<std::string>& args, Client& client)
 {
-	std::ostringstream response;
-	if (args.size() < 2) // ERR_NEEDMOREPARAMS
-	{
-		response << client.getNickname() << ' ' << "JOIN";
-		_numerics.respond(client.getSockfd(), 461, response.str());
-	}
+	if (_needMoreParamsError(args.size(), 2, client, "JOIN"))
+		return;
 	const std::string channelName = args[1];
 	const std::string key = args.size() > 2 ? args[2] : "";
 
-	// Channel class handles the rest of the errors
+	// Channel class handles the rest
 	_server.getChannel(channelName, client.getSockfd()).addMember(client.getSockfd(), key);
 }
 
-void Commands::_passCommand(const std::vector<std::string>& args, Client& client)  { (void)args, (void)client; } 
-void Commands::_nickCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::_userCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::_passCommand(const std::vector<std::string>& args, Client& client)
+{
+	if (_alreadyRegisteredError(client))
+		return;
+	if (_needMoreParamsError(args.size(), 2, client, "PASS"))
+		return;
+	client.setPassword(args[1]);
+}
+
+void Commands::_nickCommand(const std::vector<std::string>& args, Client& client)
+{
+	if (!client.hasPassword())
+		return;
+	if (_needMoreParamsError(args.size(), 2, client, "NICK"))
+		return;
+
+
+
+
+	// DO nickname validation here
+
+
+
+
+
+	// Attempt registration
+	client.setNickname(args[1]);
+	if (!client.isRegistered() && client.hasPassword() && !client.getUsername().empty())
+	{
+		if (!client.verifyPassword())
+		{
+			_numerics.respond(client.getSockfd(), 464, client.getNickname());
+			return;
+		}
+	}
+}
+
+// Need to ignore ~ before username and : before realname which can have spaces
+// Also, restrict username to alphanumeric characters
+// Expected format: <username> 0 * <realname>
+void Commands::_userCommand(const std::vector<std::string>& args, Client& client)
+{
+	if (!client.hasPassword())
+		return;
+	if (_alreadyRegisteredError(client))
+		return;
+	if (_needMoreParamsError(args.size() - (args[4].empty() ? 1 : 0), 5, client, "USER"))
+		return;
+
+	// username policy only alphanumeric
+	for (size_t i = 0; i < args[1].size(); ++i)
+	{
+		if (!std::isalnum(args[1][i]))
+		{
+			// CLOSE THE CONNECTION SEND ERROR
+			// _server.disconnect or maybe throw an exception
+			return;
+		}
+	}
+
+	// Attempt registration
+	client.setUsername(args[1], args[4]);
+	if (!client.isRegistered() && client.hasPassword() && !client.getUsername().empty())
+	{
+		if (!client.verifyPassword())
+		{
+			_numerics.respond(client.getSockfd(), 464, client.getNickname());
+			return;
+		}
+	}
+}
+
 void Commands::_privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
 void Commands::_kickCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
 void Commands::_inviteCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
@@ -109,3 +181,22 @@ void Commands::_modeCommand(const std::vector<std::string>& args, Client& client
 }
 void Commands::_partCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
 void Commands::_quitCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+
+bool Commands::_needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const
+{		
+	std::ostringstream response;
+	if (args < min_args)
+	{
+		response << (client.getNickname().empty() ? "*" : client.getNickname()) << ' ' << command;
+		_numerics.respond(client.getSockfd(), 461, response.str());
+		return (true);	
+	}
+	return (false);
+}
+
+bool Commands::_alreadyRegisteredError(const Client& client) const
+{
+	if (client.isRegistered())
+		return (_numerics.respond(client.getSockfd(), 462, client.getNickname()), true);
+	return (false);
+}

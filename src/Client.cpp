@@ -1,21 +1,21 @@
 #include "../incl/Client.hpp"
 
 /* Constructors and Destructor */
-Client::Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz):
-	_sockfd(sockFD), _cliAddr(cliAddr), _cliAddrSz(cliAddrSz), _bufferRecv(""),
-	_bufferSend("")
-{
-	std::cout << "Creating client with FD: " << sockFD << std::endl;
-	return;
-}
+// Client::Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz):
+// 	_sockfd(sockFD), _cliAddr(cliAddr), _cliAddrSz(cliAddrSz), _bufferRecv(""),
+// 	_bufferSend("")
+// {
+// 	std::cout << "Creating client with FD: " << sockFD << std::endl;
+// 	return;
+// }
 
-Client::Client(const dummyClient& dummy): _registered(false), _sockfd(dummy.fd), _cliAddr(dummy.addr), _cliAddrSz(dummy.addrSz)
-{
-	_password.clear();
-	_username.clear();
-	_nickname.clear();
-	_realname.clear();
-}
+Client::Client(const std::string &password, const dummyClient& dummy):
+	_serverPassword(password),
+	_registered(false),
+	_sockfd(dummy.fd),
+	_cliAddr(dummy.addr),
+	_cliAddrSz(dummy.addrSz)
+{ }
 
 Client::~Client()
 {
@@ -28,6 +28,11 @@ void	Client::setSockfd(int fd)
 {
 	this->_sockfd = fd;
 }
+
+void	Client::setPassword(const std::string& password) { _password = password; }
+void	Client::setUsername(const std::string& username, const std::string& realname) { _username = '~' + username.substr(0, 9), _realname = realname; }
+void	Client::setNickname(const std::string& nickname) { _nickname = nickname; }
+
 
 /* Description: Receives message, clean up the message, and append to _bufferRecv */
 int	Client::recvMsg()
@@ -58,6 +63,14 @@ int	Client::sendMsg()
 	return (bSent);
 }
 
+bool Client::verifyPassword()
+{
+	if (_password == _serverPassword)
+		return (_registered = true, true);
+	else
+		return (false);
+}
+
 /* Getters */
 struct sockaddr_in*	Client::getCliAddr()
 {
@@ -74,7 +87,9 @@ size_t		Client::getBufferSendSz()	const
 	return (this->_bufferSend.size());
 }
 
-bool Client::isRegistered() { return (_registered); }
+bool Client::isRegistered() const { return (_registered); }
+bool Client::hasPassword() const { return (!_password.empty());}
 
 const std::string& Client::getNickname() const { return (_nickname); }
+const std::string& Client::getUsername() const { return (_username); }
 int Client::getSockfd() const { return (_sockfd); }

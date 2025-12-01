@@ -1,5 +1,5 @@
-#ifndef SERVER_H
-# define SERVER_H
+#ifndef SERVER_HPP
+# define SERVER_HPP
 
 #include "Definitions.hpp"
 #include "Client.hpp"
@@ -24,8 +24,7 @@ class Server
 		~Server();
 
 		// Getters
-		const Client& getClient(int fd) const; // This will throw
-		bool channelExists(const std::string& name) const;
+		const Client& getClient(int fd) const; // This will throw if there's no client
 		Channel& getChannel(const std::string& name, int clientFd);
 
 	private:

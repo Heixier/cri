@@ -194,7 +194,7 @@ void	Server::_acceptClients()
 		if (dummy.fd >= 0)
 		{
 			this->_addSocketToPFDs(dummy.fd, POLLIN);
-		 	this->_clients.insert(mapCli::value_type(dummy.fd, Client(dummy)));
+		 	this->_clients.insert(mapCli::value_type(dummy.fd, Client(_password, dummy)));
 			if (fcntl(dummy.fd, F_SETFL, O_NONBLOCK) == -1)
 				this->_socketSetupErrHandling(ERR_SOCKSETNONBLOCKFAILED + \
 				std::string(std::strerror(errno)));
@@ -249,15 +249,11 @@ const Client& Server::getClient(int fd) const
 	throw (std::runtime_error(oss.str())); // remember to catch
 }
 
-bool Server::channelExists(const std::string& name) const
-{
-	return (std::find(_channels.begin(), _channels.end(), name) == _channels.end() ? false : true);
-}
-
 Channel& Server::getChannel(const std::string& name, int clientFd)
 {
-	if (!channelExists(name))
-		return (std::find(_channels.begin(), _channels.end(), name) -> second);
-	_channels[name] = Channel(*this, _numerics, name, clientFd);
-	return (_channels[name]);
+	std::map<std::string, Channel>::iterator channelIterator = _channels.find(name);
+	if (channelIterator == _channels.end())
+		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, name, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
+	return (channelIterator -> second);
 }
+	

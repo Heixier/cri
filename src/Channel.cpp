@@ -47,15 +47,14 @@ void Channel::broadcast(const std::string &message, int source)
 
 Channel::Channel(Server& server, Numerics& numerics,
 	const std::string& name,
-	int ownerFd): _server(server),
+	int ownerFd):
+	_server(server),
 	_numerics(numerics),
 	_name(name)
 {
 	// Make creator chanop
 	_members.insert(ownerFd);
 	_operators.insert(ownerFd);
-	_key.clear();
-	_topic.clear();
 
 	_userLimitSet = false;
 	_inviteOnly = false;
