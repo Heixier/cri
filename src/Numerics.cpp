@@ -39,7 +39,6 @@ Numerics::Numerics(Server& server): _server(server)
 	// Registration
 	_code[001] = "Welcome to the CRI.chat Internet Relay Chat Network!";
 	_code[002] = "Your host is";
-	// 002
 	// 003
 	// 004
 	_code[005] = "CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 :are supported by this fake server";
@@ -54,7 +53,7 @@ void Numerics::sendWelcome(int fd)
 	const std::string clientInfo = newcomer.getUsername() + '@' + newcomer.getIPAddr();
 	
 	respond(fd, 001, clientNick, clientInfo);
-	respond(fd, 001, clientNick, SERVER_NAME);
+	respond(fd, 002, clientNick, SERVER_NAME);
 	
 }
 

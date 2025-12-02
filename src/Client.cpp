@@ -14,7 +14,8 @@ Client::Client(const std::string &password, const dummyClient& dummy):
 	_registered(false),
 	_sockfd(dummy.fd),
 	_cliAddr(dummy.addr),
-	_cliAddrSz(dummy.addrSz)
+	_cliAddrSz(dummy.addrSz),
+	_alive(true)
 {
 	_ipAddr = inet_ntoa(_cliAddr.sin_addr);
 }
@@ -92,7 +93,7 @@ bool Client::verifyPassword()
 {
 	if (_password == _serverPassword)
 	{
-		_fullUserInfo = _nickname + '!' + _username + '@' + getIPAddr();
+		_fullUserInfo = _nickname + '!' + _username + '@' + getIPAddr(); // note to self go find out what the exclamation mark is for
 		_registered = true;
 		return (true);
 	}
@@ -103,3 +104,6 @@ bool Client::verifyPassword()
 bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}
 void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }
+
+void Client::die() { _alive = false; }
+bool Client::isDead() const { return (_alive); }

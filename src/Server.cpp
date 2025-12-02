@@ -250,7 +250,7 @@ Client& Server::getClient(int fd)
 	throw (std::runtime_error(oss.str())); // remember to catch
 }
 
-Channel& Server::getChannel(const std::string& name, int clientFd) // Makes a channel if it does not exist
+Channel& Server::getChannel(const std::string& name, int clientFd) // Makes a channel if it does not exist CALLED FROM JOIN FUNCTION
 {
 	const std::string truncated = name.substr(0, CHANNELLEN);
 	std::map<std::string, Channel>::iterator channelIterator = _channels.find(truncated);
@@ -258,4 +258,3 @@ Channel& Server::getChannel(const std::string& name, int clientFd) // Makes a ch
 		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);
 }
-	

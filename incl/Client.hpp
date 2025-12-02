@@ -39,12 +39,16 @@ class Client
 		bool				hasPassword() const;
 		void				addToSendBuffer(const std::string& message);
 
+		void				die();
+		bool				isDead() const;
+
 	private:
 		std::string			_serverPassword;
 		bool				_registered;
 		int					_sockfd;
 		struct sockaddr_in	_cliAddr;
 		socklen_t			_cliAddrSz;
+
 		//add a buffer and getters and setters for this buffer
 		//pobably add an append function also
 		//probably have some sort of timer to check for timeout
@@ -59,6 +63,8 @@ class Client
 		std::string			_nickname;
 		std::string			_ipAddr;
 		std::string			_fullUserInfo;
+
+		bool				_alive;
 };
 
 

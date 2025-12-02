@@ -11,9 +11,10 @@ class Channel
 	public:
 		bool isFull() const;
 		bool isInvited(int fd) const;
+		bool isEmpty() const;
 
 		void addMember(int clientFd, const std::string &key);
-		void broadcast(const std::string& message, int source);
+		void broadcast(const std::string& message);
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();
@@ -28,10 +29,10 @@ class Channel
 
 		std::string	_key;
 		size_t		_userLimit; // If zero or less, no -l flag
-		bool		_userLimitSet;
-		bool		_inviteOnly;
-		bool		_topicRestricted;
-		bool		_passwordRequired;
+		bool		_userLimitSet; // +l
+		bool		_inviteOnly; // +i
+		bool		_topicRestricted; // +t
+		bool		_passwordRequired; // +k
 		std::set<int> _members; // Holds the fds to the Client objects
 		std::set<int> _operators; // operators are also in the members set
 		std::set<int> _invited; // Invites are still valid even if nicknames change

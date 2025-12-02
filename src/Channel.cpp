@@ -1,6 +1,7 @@
 #include "../incl/Channel.hpp"
 
 bool Channel::isFull() const { return (_members.size() >= _userLimit); }
+bool Channel::isEmpty() const { return (_members.empty()); }
 bool Channel::isInvited(int fd) const { return (_invited.find(fd) != _invited.end()); }
 
 /* JOIN error priority (based on liberachat)
@@ -31,18 +32,17 @@ void Channel::addMember(int clientFd, const std::string& key)
 	}
 	_members.insert(clientFd);
 
-	// Broadcast join message and send channel info messages to client
+	// Broadcast join message and send channel info messages to client TODO
 }
 
-void Channel::broadcast(const std::string &message, int source)
+// Does invite list persist between +i and -i modes?
+
+void Channel::broadcast(const std::string &message)
 {
 	std::set<int>::iterator it;
 	
 	for (it = _members.begin(); it != _members.end(); ++it)
-	{
-		if (*it != source)
-			send(*it, message.c_str(), message.size(), 0);
-	}
+		_server.getClient(*it).addToSendBuffer(message.c_str());
 }
 
 Channel::Channel(Server& server, Numerics& numerics,

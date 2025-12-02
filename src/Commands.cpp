@@ -12,7 +12,7 @@ const std::vector<std::string> Commands::ircSplit(const std::string& msg)
 
 	while (iss >> token)
 	{
-		if (token[0] == ':') // Handle everything after the colon as one arg
+		if (token[0] == ':') // Handle everything after the colon as one arg	
 		{
 			std::string remainder;
 			std::getline(iss, remainder);
@@ -39,7 +39,7 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["QUIT"] = &Commands::_quitCommand;
 }
 
-void Commands::_selectCommand(const std::string& msg, Client& client)
+void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 {
 	std::ostringstream response;
 	if (msg.empty()) // ignore empty messages // don't forget the /r/n format swhen splitting
@@ -61,16 +61,16 @@ void Commands::_selectCommand(const std::string& msg, Client& client)
 	if (it != _cmdList.end())
 	{
 		// Unregistered client
-		if (!client.isRegistered() && (command == "PASS" || command == "USER" || command == "NICK"))
+		if (!client.isRegistered() && (command == "PASS" || command == "USER" || command == "NICK" || command == "QUIT"))
 		{
-			_numerics.respond(client.getSockfd(), 451, "*");
+			_numerics.respond(client.getSockfd(), 451, "*"); // ERR_NOTREGISTERED
 			return;
 		}
 		(this ->*(it -> second))(args, client);
 	}
 	else // Invalid command
 	{
-		if (!client.isRegistered() || command == "AUTHENTICATE" || command == "CAP") // Not handling SASL and CAP
+		if (!client.isRegistered() && (command == "AUTHENTICATE" || command == "CAP")) // Not handling SASL and CAP
 			return;
 		response << client.getNickname() << ' ' << command;
 		_numerics.respond(client.getSockfd(), 421, response.str());
@@ -91,6 +91,7 @@ void Commands::_joinCommand(const std::vector<std::string>& args, Client& client
 	_server.getChannel(channelName, client.getSockfd()).addMember(client.getSockfd(), key);
 }
 
+// BUG: PASS USER PASS NICK will take the second PASS and be valid this is incorrect, needs to be PASS THEN NICK/USER
 void Commands::_passCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (_alreadyRegisteredError(client))
@@ -123,6 +124,7 @@ void Commands::_nickCommand(const std::vector<std::string>& args, Client& client
 		if (!client.verifyPassword())
 		{
 			_numerics.respond(client.getSockfd(), 464, client.getNickname());
+			client.die(); // terminate connection if password is incorrect
 			return;
 		}
 	}
@@ -137,7 +139,7 @@ void Commands::_userCommand(const std::vector<std::string>& args, Client& client
 		return;
 	if (_alreadyRegisteredError(client))
 		return;
-	if (_needMoreParamsError(args.size() - (args[4].empty() ? 1 : 0), 5, client, "USER"))
+	if (_needMoreParamsError(args.size() - (args[4].empty() ? 1 : 0), 5, client, "USER")) // In case real name field is actually name
 		return;
 
 	// username policy only alphanumeric or ~
@@ -146,18 +148,19 @@ void Commands::_userCommand(const std::vector<std::string>& args, Client& client
 		if (!std::isalnum(args[1][i]) && args[1][i] != '~')
 		{
 			// CLOSE THE CONNECTION SEND ERROR
-			// _server.disconnectClient or maybe throw an exception
+			client.die(); // Need to send error message
 			return;
 		}
 	}
 
 	// Attempt registration
 	client.setUsername(args[1], args[4]);
-	if (!client.isRegistered() && client.hasPassword() && !client.getUsername().empty())
+	if (!client.isRegistered() && client.hasPassword() && !client.getNickname().empty())
 	{
 		if (!client.verifyPassword())
 		{
 			_numerics.respond(client.getSockfd(), 464, client.getNickname());
+			client.die(); // terminate connection if password is incorrect
 			return;
 		}
 	}
