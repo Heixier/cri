@@ -1,5 +1,6 @@
 #include "../incl/Numerics.hpp"
 #include "../incl/Definitions.hpp"
+#include "../incl/Server.hpp"
 
 Numerics::Numerics(Server& server): _server(server)
 {
@@ -35,11 +36,26 @@ Numerics::Numerics(Server& server): _server(server)
 	// 353
 	// 366
 
-	// 001
+	// Registration
+	_code[001] = "Welcome to the CRI.chat Internet Relay Chat Network!";
+	_code[002] = "Your host is";
 	// 002
 	// 003
 	// 004
-	// 005?
+	_code[005] = "CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 :are supported by this fake server";
+	// 251 and 255 handled in sendWelcome();
+
+}
+
+void Numerics::sendWelcome(int fd)
+{
+	Client& newcomer = _server.getClient(fd);
+	const std::string clientNick = newcomer.getNickname();
+	const std::string clientInfo = newcomer.getUsername() + '@' + newcomer.getIPAddr();
+	
+	respond(fd, 001, clientNick, clientInfo);
+	respond(fd, 001, clientNick, SERVER_NAME);
+	
 }
 
 // Respond to one client
@@ -48,8 +64,18 @@ void Numerics::respond(int fd, int code, const std::string& prepend)
 	std::ostringstream oss;
 	
 	oss << ':' << SERVER_NAME << ' ' << code << ' ' << prepend << " :" << _code[code] << "\r\n";
-	::send(fd, oss.str().c_str(), oss.str().size(), 0);
+	_server.getClient(fd).addToSendBuffer(oss.str());
 }
+
+// Respond to one client
+void Numerics::respond(int fd, int code, const std::string& prepend, const std::string& append)
+{
+	std::ostringstream oss;
+	
+	oss << ':' << SERVER_NAME << ' ' << code << ' ' << prepend << " :" << _code[code] << ' ' << append << "\r\n";
+	_server.getClient(fd).addToSendBuffer(oss.str());
+}
+
 
 const std::string &Numerics::getNumeric(int code)
 {

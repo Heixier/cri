@@ -23,6 +23,9 @@ class Channel
 		Numerics&	_numerics;
 		std::string	_name;
 		std::string	_topic;
+		std::string _topicCreator; // Does not dynamically update
+		std::time_t	_topicCreated;
+
 		std::string	_key;
 		size_t		_userLimit; // If zero or less, no -l flag
 		bool		_userLimitSet;

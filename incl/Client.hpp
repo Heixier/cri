@@ -9,7 +9,6 @@ class Client
 	public:
 		// Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz); // OUTDATED
 		Client(const std::string& password, const dummyClient& dummy); // Will store a server reference only if absolutely necessary
-		bool				verifyPassword();
 
 		~Client();
 		//copy constructor for adding a new client in server accept
@@ -29,11 +28,16 @@ class Client
 		size_t				getBufferSendSz()	const;
 		int					getSockfd() const;
 
-		bool				isRegistered() const;
-		bool				hasPassword() const;
-
 		const std::string&	getNickname() const;
 		const std::string&	getUsername() const;
+		const std::string&	getIPAddr() const;
+		const std::string&	getFullUserInfo() const; // <nick>!<user>@<ipaddr>
+
+		/* Utility */
+		bool				verifyPassword();
+		bool				isRegistered() const;
+		bool				hasPassword() const;
+		void				addToSendBuffer(const std::string& message);
 
 	private:
 		std::string			_serverPassword;
@@ -53,6 +57,8 @@ class Client
 		std::string			_username;
 		std::string			_realname;
 		std::string			_nickname;
+		std::string			_ipAddr;
+		std::string			_fullUserInfo;
 };
 
 

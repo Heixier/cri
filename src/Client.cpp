@@ -15,7 +15,9 @@ Client::Client(const std::string &password, const dummyClient& dummy):
 	_sockfd(dummy.fd),
 	_cliAddr(dummy.addr),
 	_cliAddrSz(dummy.addrSz)
-{ }
+{
+	_ipAddr = inet_ntoa(_cliAddr.sin_addr);
+}
 
 Client::~Client()
 {
@@ -58,17 +60,9 @@ int	Client::sendMsg()
 	size_t		bSent;
 
 	buf = this->_bufferSend.data();
-	bSent = send(this->_sockfd, buf, sizeof(buf), 0);	//double check if we need to use any flags for the send() later
+	bSent = send(this->_sockfd, buf, sizeof(buf), 0); //double check if we need to use any flags for the send() later // RZ: no need if fcntl was used for nonblock
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
 	return (bSent);
-}
-
-bool Client::verifyPassword()
-{
-	if (_password == _serverPassword)
-		return (_registered = true, true);
-	else
-		return (false);
 }
 
 /* Getters */
@@ -87,9 +81,25 @@ size_t		Client::getBufferSendSz()	const
 	return (this->_bufferSend.size());
 }
 
-bool Client::isRegistered() const { return (_registered); }
-bool Client::hasPassword() const { return (!_password.empty());}
-
 const std::string& Client::getNickname() const { return (_nickname); }
 const std::string& Client::getUsername() const { return (_username); }
+const std::string& Client::getIPAddr() const { return (_ipAddr); }
+const std::string& Client::getFullUserInfo() const { return (_fullUserInfo); }
+
 int Client::getSockfd() const { return (_sockfd); }
+
+bool Client::verifyPassword()
+{
+	if (_password == _serverPassword)
+	{
+		_fullUserInfo = _nickname + '!' + _username + '@' + getIPAddr();
+		_registered = true;
+		return (true);
+	}
+	else
+		return (false);
+}
+
+bool Client::isRegistered() const { return (_registered); }
+bool Client::hasPassword() const { return (!_password.empty());}
+void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }

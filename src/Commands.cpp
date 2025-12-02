@@ -70,7 +70,7 @@ void Commands::_selectCommand(const std::string& msg, Client& client)
 	}
 	else // Invalid command
 	{
-		if (!client.isRegistered())
+		if (!client.isRegistered() || command == "AUTHENTICATE" || command == "CAP") // Not handling SASL and CAP
 			return;
 		response << client.getNickname() << ' ' << command;
 		_numerics.respond(client.getSockfd(), 421, response.str());
@@ -140,13 +140,13 @@ void Commands::_userCommand(const std::vector<std::string>& args, Client& client
 	if (_needMoreParamsError(args.size() - (args[4].empty() ? 1 : 0), 5, client, "USER"))
 		return;
 
-	// username policy only alphanumeric
+	// username policy only alphanumeric or ~
 	for (size_t i = 0; i < args[1].size(); ++i)
 	{
-		if (!std::isalnum(args[1][i]))
+		if (!std::isalnum(args[1][i]) && args[1][i] != '~')
 		{
 			// CLOSE THE CONNECTION SEND ERROR
-			// _server.disconnect or maybe throw an exception
+			// _server.disconnectClient or maybe throw an exception
 			return;
 		}
 	}

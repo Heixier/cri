@@ -7,21 +7,25 @@
 #include <cstring>
 #include <iostream>
 #include <sstream>
-#include <unistd.h>
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <netinet/in.h>
-#include <cstddef>
-#include <fcntl.h>
 #include <vector>
 #include <set>
 #include <list>
 #include <map>
 #include <iterator>
-#include <poll.h>
-#include <csignal>
 #include <utility>
 #include <algorithm>
+
+#include <unistd.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <ctime>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <poll.h>
+#include <csignal>
+
+#include <cstddef>
 
 extern volatile sig_atomic_t g_term;
 
@@ -41,6 +45,10 @@ extern volatile sig_atomic_t g_term;
 #define PORT_MAX 65535
 #define CLIENT_BUFFSZ 1000
 #define MSG_MAX_LEN 510 // -2 because of /r/n
+#define NICKLEN 9
+#define CHANNELLEN 42
+#define TOPICLEN 429 // Don't ask how I came up with these numbers
+
 #define SERVER_NAME "cri.irc.net"
 
 // Not sure where to put structs; can shift later

@@ -17,9 +17,9 @@ class Numerics
 		Numerics(Server& server);
 		const std::string &getNumeric(int code);
 		void respond(int fd, int code, const std::string& prepend);
+		void respond(int fd, int code, const std::string& prepend, const std::string& append);
 
-		// void sendMOTD(); // NOT DONE
-		// void sendWelcome(); // NOT DONE
+		void sendWelcome(int fd);
 		// void sendJoin(); // NOT DONE
 		// void sendError(); // NOT DONE
 		// ETC

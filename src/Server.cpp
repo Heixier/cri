@@ -11,6 +11,7 @@ Server::Server(int port, std::string password):
 	_numerics(*this),
 	_commands(*this, _numerics)
 {
+	_time = std::time(0);
 	this->_setupSocket();
 	this->_handlePollEvents();
 	return;
@@ -31,7 +32,7 @@ void	Server::_socketSetupErrHandling(std::string msg)
 {
 	if (this->_sockfd != -1)
 		close(this->_sockfd);
-	throw(std::runtime_error(msg));
+	throw (std::runtime_error(msg));
 }
 
 /* Description: Sets up the socket for listening and starts polling
@@ -239,21 +240,22 @@ void	Server::_closeSocks()
 		close(it->fd);
 }
 
-const Client& Server::getClient(int fd) const
+Client& Server::getClient(int fd)
 {
-	std::map<int, Client>::const_iterator clientIt = _clients.find(fd);
+	std::map<int, Client>::iterator clientIt = _clients.find(fd);
 	if (clientIt != _clients.end())
 		return (clientIt -> second);
 	std::ostringstream oss;
-	oss << "No client at fd " << fd << '\n';
+	oss << "Server::getClient(): No client at fd " << fd << '\n';
 	throw (std::runtime_error(oss.str())); // remember to catch
 }
 
-Channel& Server::getChannel(const std::string& name, int clientFd)
+Channel& Server::getChannel(const std::string& name, int clientFd) // Makes a channel if it does not exist
 {
-	std::map<std::string, Channel>::iterator channelIterator = _channels.find(name);
+	const std::string truncated = name.substr(0, CHANNELLEN);
+	std::map<std::string, Channel>::iterator channelIterator = _channels.find(truncated);
 	if (channelIterator == _channels.end())
-		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, name, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
+		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);
 }
 	
