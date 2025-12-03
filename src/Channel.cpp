@@ -36,7 +36,6 @@ void Channel::addMember(int clientFd, const std::string& key)
 }
 
 // Does invite list persist between +i and -i modes?
-
 void Channel::broadcast(const std::string &message)
 {
 	std::set<int>::iterator it;

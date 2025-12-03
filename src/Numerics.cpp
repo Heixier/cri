@@ -12,7 +12,7 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[412] = "No text to send"; // ERR_NOTEXTTOSEND - <client> :
 	_code[417] = "Input line was too long"; // ERR_INPUTTOOLONG - <client> :
 	_code[421] = "Unknown command"; // ERR_UNKNOWNCOMMAND - <client> <command> :msg goes after the colon
-	_code[422] = "No MOTD file found"; // ERR_NOMOTD - <client> :
+	_code[422] = "No MOTD file was found"; // ERR_NOMOTD - <client> :
 	_code[431] = "No nickname given"; // ERR_NONICKNAMEGIVEN - <client> :
 	_code[432] = "Erroneous nickname"; // ERR_ERRONEUSNICKNAME - <client> <nick> :
 	_code[433] = "Nickname is already in use"; // ERR_NICKNAMEINUSE - <client> <nick> :
@@ -36,14 +36,11 @@ Numerics::Numerics(Server& server): _server(server)
 	// 353
 	// 366
 
-	// Registration
+	// Welcome
 	_code[001] = "Welcome to the CRI.chat Internet Relay Chat Network!";
 	_code[002] = "Your host is";
-	// 003
-	// 004
-	_code[005] = "CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 :are supported by this fake server";
-	// 251 and 255 handled in sendWelcome();
-
+	_code[003] = "This server was created";
+	//004 005 251 255 handled separately in sendWelcome();
 }
 
 void Numerics::sendWelcome(int fd)
@@ -54,7 +51,30 @@ void Numerics::sendWelcome(int fd)
 	
 	respond(fd, 001, clientNick, clientInfo);
 	respond(fd, 002, clientNick, SERVER_NAME);
-	
+	respond(fd, 003, clientNick, _server.getTime());
+
+	// 004 RPL_MYINFO <client> <server_name> <version> <client_modes> <channel_modes> <channel_modes_with_params>
+	std::ostringstream myInfo;
+	myInfo << ':' << SERVER_NAME << " 004 " << clientNick << ' ' << SERVER_NAME << " dev-dev i itkol kol\r\n";
+	_server.getClient(fd).addToSendBuffer(myInfo.str());
+
+	// 005 RPL_ISUPPORT 
+	std::ostringstream iSupport;
+	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << "CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 :are supported by this fake server\r\n";
+	_server.getClient(fd).addToSendBuffer(iSupport.str());
+
+	// 251 RPL_LUSERCLIENT
+	std::ostringstream lUserClient;
+	lUserClient << ':' << SERVER_NAME << " 251 " << clientNick << " :There are " << _server.getUserCount() << " users and 0 invisible on 1 servers\r\n";
+	_server.getClient(fd).addToSendBuffer(lUserClient.str());
+
+	// 255 RPL_LUSERME
+	std::ostringstream lUserMe;
+	lUserMe << ':' << SERVER_NAME << " 255 " << clientNick << " :I have " << _server.getUserCount() << " clients and 1 servers\r\n";
+	_server.getClient(fd).addToSendBuffer(lUserMe.str());
+
+	// No MOTD hehe
+	respond(fd, 422, clientNick);
 }
 
 // Respond to one client
@@ -62,7 +82,7 @@ void Numerics::respond(int fd, int code, const std::string& prepend)
 {
 	std::ostringstream oss;
 	
-	oss << ':' << SERVER_NAME << ' ' << code << ' ' << prepend << " :" << _code[code] << "\r\n";
+	oss << ':' << SERVER_NAME << ' ' << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << "\r\n";
 	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 
@@ -71,7 +91,7 @@ void Numerics::respond(int fd, int code, const std::string& prepend, const std::
 {
 	std::ostringstream oss;
 	
-	oss << ':' << SERVER_NAME << ' ' << code << ' ' << prepend << " :" << _code[code] << ' ' << append << "\r\n";
+	oss << ':' << SERVER_NAME << ' ' << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << ' ' << append << "\r\n";
 	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 

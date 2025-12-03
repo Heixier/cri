@@ -11,7 +11,7 @@ Server::Server(int port, std::string password):
 	_numerics(*this),
 	_commands(*this, _numerics)
 {
-	_time = std::time(0);
+	_timeCreated = std::time(0);
 	this->_setupSocket();
 	this->_handlePollEvents();
 	return;
@@ -258,3 +258,11 @@ Channel& Server::getChannel(const std::string& name, int clientFd) // Makes a ch
 		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);
 }
+
+const std::string Server::getTime() const
+{
+	std::string timestr = ctime(&_timeCreated);
+	return (timestr.substr(0, timestr.size() - 1)); // Remove the \n
+}
+
+size_t Server::getUserCount() const { return (_clients.size()); }

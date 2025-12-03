@@ -27,6 +27,9 @@ class Server
 		Client& getClient(int fd); // This will throw if there's no client
 		Channel& getChannel(const std::string& name, int clientFd);
 
+		size_t getUserCount() const;
+		const std::string getTime() const;
+
 
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later
@@ -53,7 +56,7 @@ class Server
 
 		/* Server members */
 		int				_sockfd;
-		std::time_t		_time;
+		std::time_t		_timeCreated;
 		vecPFD			_pollfdsVec;
 		mapCli			_clients;
 		Numerics		_numerics;

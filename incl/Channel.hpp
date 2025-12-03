@@ -20,23 +20,21 @@ class Channel
 		~Channel();
 
 	private:
-		Server&		_server; // Might not be necessary but we'll see; might need to use to get the Client object using the fd
-		Numerics&	_numerics;
-		std::string	_name;
-		std::string	_topic;
-		std::string _topicCreator; // Does not dynamically update
-		std::time_t	_topicCreated;
-
-		std::string	_key;
-		size_t		_userLimit; // If zero or less, no -l flag
-		bool		_userLimitSet; // +l
-		bool		_inviteOnly; // +i
-		bool		_topicRestricted; // +t
-		bool		_passwordRequired; // +k
-		std::set<int> _members; // Holds the fds to the Client objects
-		std::set<int> _operators; // operators are also in the members set
-		std::set<int> _invited; // Invites are still valid even if nicknames change
-
+		Server&			_server; // Might not be necessary but we'll see; might need to use to get the Client object using the fd
+		Numerics&		_numerics;
+		std::string		_name;
+		std::string		_topic;
+		std::string 	_topicCreator; // Does not dynamically update
+		std::time_t		_topicCreatedTime;
+		std::string		_key;
+		size_t			_userLimit; // If zero or less, no -l flag
+		bool			_userLimitSet; // +l
+		bool			_inviteOnly; // +i
+		bool			_topicRestricted; // +t
+		bool			_passwordRequired; // +k
+		std::set<int> 	_members; // Holds the fds to the Client objects
+		std::set<int>	_operators; // operators are also in the members set
+		std::set<int>	_invited; // Invites are still valid even if nicknames change
 };
 
 #endif
