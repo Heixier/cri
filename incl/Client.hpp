@@ -56,14 +56,12 @@ class Client
 		/* Members */
 		std::string			_bufferRecv;
 		std::string			_bufferSend;
-
 		std::string			_password;
 		std::string			_username;
 		std::string			_realname;
 		std::string			_nickname;
 		std::string			_ipAddr;
 		std::string			_fullUserInfo;
-
 		bool				_alive;
 };
 

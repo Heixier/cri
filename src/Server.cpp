@@ -20,9 +20,7 @@ Server::Server(int port, std::string password):
 Server::~Server()
 {
 	std::cout << "Destroying server obj" << std::endl;\
-	//need to send anything to each of the still connected clients?
 	this->_closeSocks();
-	// this->_deleteCli();
 
 	return;
 }
@@ -125,7 +123,7 @@ void	Server::_handlePollEvents()
 	int				sendRes = 0;
 	vecItVecPFD		cliRemove;
 
-	while (!g_term)	//Change to signals later
+	while (!g_term)
 	{
 		if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
 			this->_socketSetupErrHandling(ERR_POLLFAILED + \
@@ -191,7 +189,7 @@ void	Server::_acceptClients()
 	{
 		// addrSz = sizeof(dummy.addr); // not sure if necessary
 		dummy.fd = accept(this -> _sockfd, (struct sockaddr *)&dummy.addr, &dummy.addrSz);
-		
+
 		if (dummy.fd >= 0)
 		{
 			this->_addSocketToPFDs(dummy.fd, POLLIN);
