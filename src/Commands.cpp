@@ -59,10 +59,6 @@ void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 	std::string command;
 	std::transform(args[0].begin(), args[0].end(), command.begin(), ::toupper); // Get the command
 	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(command);
-
-	std::cout << "This is the parsed command: " << command << std::endl;
-	sleep(5);
-
 	if (it != _cmdList.end())
 	{
 		// Unregistered client

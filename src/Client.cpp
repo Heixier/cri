@@ -52,7 +52,7 @@ int	Client::recvMsg()
 	{
 		msg = std::string(buf).substr(0, bRead);
 		this->_bufferRecv.append(msg);
-		this->printBuffRecv();
+		// std::cout << _bufferRecv << std::endl;
 	}
 	return (bRead);
 }
@@ -85,7 +85,7 @@ size_t		Client::getBufferSendSz()	const
 	return (this->_bufferSend.size());
 }
 
-const std::string& Client::getBufferRecv() const { return (_bufferRecv); }
+const std::string& Client::getBufferCmd() const { return (_bufferCmd); }
 const std::string& Client::getNickname() const { return (_nickname); }
 const std::string& Client::getUsername() const { return (_username); }
 const std::string& Client::getIPAddr() const { return (_ipAddr); }
@@ -136,6 +136,20 @@ void	Client::printBuffRecv()	const
 
 void	Client::extractCmdFrmBufRecv()
 {
+	size_t	found;
 
+	found = this->_bufferRecv.find(CMDSEPARATOR, 0);
+	if (found != this->_bufferRecv.npos)
+	{
+		std::cout << "Found position: " << found << std::endl;
+		this->_bufferCmd = this->_bufferRecv.substr(0, found + 2);
+		this->_bufferRecv = this->_bufferRecv.substr(found + 2);
+		std::cout << "_bufferCmd: " << this->_bufferCmd << std::endl;
+		std::cout << "_bufferRecv: " << this->_bufferRecv << std::endl;
+	}
 }
 
+void	Client::clearBuffCmd()
+{
+	this->_bufferCmd.clear();
+}

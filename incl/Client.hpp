@@ -27,7 +27,7 @@ class Client
 		socklen_t*			getCliAddrSz();
 		size_t				getBufferSendSz()	const;
 		int					getSockfd()	const;
-		const std::string&	getBufferRecv()	const;
+		const std::string&	getBufferCmd()	const;
 		const std::string&	getNickname() const;
 		const std::string&	getUsername() const;
 		const std::string&	getIPAddr() const;
@@ -42,6 +42,7 @@ class Client
 		bool				isAlive() const;
 		void				printBuffRecv()	const;
 		void				extractCmdFrmBufRecv();
+		void				clearBuffCmd();
 
 	private:
 		std::string			_serverPassword;

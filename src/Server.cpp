@@ -151,7 +151,10 @@ void	Server::_handlePollEvents()
 			}
 
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
-			this->_commands._selectCommand(itCli->second.getBufferRecv(), itCli->second);
+			itCli->second.extractCmdFrmBufRecv();
+			this->_commands._selectCommand(itCli->second.getBufferCmd(), itCli->second);
+			itCli->second.clearBuffCmd();
+
 
 
 			//send things out to the client
@@ -163,6 +166,7 @@ void	Server::_handlePollEvents()
 				{
 					//handle the case where send() fails
 				}
+				//need to clear from the bufferSend after the sending. clear the bSend
 			}
 			// to handle other cases in the polling such as POLLHUP
 			if (it->revents & POLLHUP)
