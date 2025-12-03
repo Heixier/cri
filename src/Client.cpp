@@ -106,4 +106,4 @@ bool Client::hasPassword() const { return (!_password.empty());}
 void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }
 
 void Client::die() { _alive = false; }
-bool Client::isDead() const { return (_alive); }
+bool Client::isAlive() const { return (_alive); }

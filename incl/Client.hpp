@@ -40,7 +40,7 @@ class Client
 		void				addToSendBuffer(const std::string& message);
 
 		void				die();
-		bool				isDead() const;
+		bool				isAlive() const;
 
 	private:
 		std::string			_serverPassword;

@@ -117,7 +117,6 @@ void	Server::_checkClientSend(itVecPFD itPFD, itMapCli itCli)
 */
 void	Server::_handlePollEvents()
 {
-	//Start polling -> set this in a big loop and use signals to break out of the loop
 	itMapCli		itCli;
 	int				readRes = 0;
 	int				sendRes = 0;
@@ -144,13 +143,15 @@ void	Server::_handlePollEvents()
 				std::cout << "Receiving from client with FD: " << it->fd << std::endl;
 				readRes = itCli->second.recvMsg();
 				if (readRes == 0)
-					cliRemove.push_back(it);
+					itCli->second.die();
 				else if (readRes == -1)
 				{
 					//to handle the cases where recv == -1
 				}
 			}
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
+
+
 
 			//send things out to the client
 			if (it->revents & POLLOUT)
@@ -168,7 +169,12 @@ void	Server::_handlePollEvents()
 				std::cout << "POLLHUP on FD: " << it->fd << std::endl;
 			}
 			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
+
+			//After parsing commands from the client, check if there are any clients that should quit already and add them to the cliRemove
+			if (!itCli->second.isAlive())
+				cliRemove.push_back(it);
 		}
+
 		//remove all the clients whose connections are closed from the cliRem
 		for (size_t i = 0; i < cliRemove.size(); ++i)
 			this->_closeClientConn(cliRemove[i]);
