@@ -10,7 +10,7 @@ void	validate_port(const std::string port)
 {
 	unsigned short port_no;
 	std::istringstream iss(port);
-	
+
 	iss >> port_no;
 	if (iss.fail() || !iss.eof() || port_no < PORT_MIN)
 		throw (std::runtime_error(ERR_INVALPORT));

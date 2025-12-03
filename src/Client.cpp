@@ -15,6 +15,9 @@ Client::Client(const std::string &password, const dummyClient& dummy):
 	_sockfd(dummy.fd),
 	_cliAddr(dummy.addr),
 	_cliAddrSz(dummy.addrSz),
+	_bufferRecv(""),
+	_bufferCmd(""),
+	_bufferSend(""),
 	_alive(true)
 {
 	_ipAddr = inet_ntoa(_cliAddr.sin_addr);
@@ -49,7 +52,7 @@ int	Client::recvMsg()
 	{
 		msg = std::string(buf).substr(0, bRead);
 		this->_bufferRecv.append(msg);
-		std::cout << "this->_buffer: " << this->_bufferRecv << std::endl;
+		this->printBuffRecv();
 	}
 	return (bRead);
 }
@@ -82,6 +85,7 @@ size_t		Client::getBufferSendSz()	const
 	return (this->_bufferSend.size());
 }
 
+const std::string& Client::getBufferRecv() const { return (_bufferRecv); }
 const std::string& Client::getNickname() const { return (_nickname); }
 const std::string& Client::getUsername() const { return (_username); }
 const std::string& Client::getIPAddr() const { return (_ipAddr); }
@@ -104,6 +108,34 @@ bool Client::verifyPassword()
 bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}
 void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }
-
 void Client::die() { _alive = false; }
 bool Client::isAlive() const { return (_alive); }
+
+void	Client::printBuffRecv()	const
+{
+	if (this->_bufferRecv.empty())
+	{
+		std::cout << "Nothing in buffer recv " << std::endl;
+		return;
+	}
+	std::cout << "bufferRecv contents: ";
+	for (size_t i = 0; i < this->_bufferRecv.size(); ++i)
+	{
+		if (this->_bufferRecv.c_str()[i] == '\r')
+			std::cout << "\\r";
+		else if (this->_bufferRecv.c_str()[i] == '\n')
+			std::cout << "\\n";
+		std::cout << this->_bufferRecv.c_str()[i];
+	}
+	std::cout << std::endl;
+}
+
+/* Description: extracts the up to the first /r/n from the _bufferRecv and
+   adds it into bufferCmd. Clears the extracted command from _bufferRecv after
+*/
+
+void	Client::extractCmdFrmBufRecv()
+{
+
+}
+

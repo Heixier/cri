@@ -149,8 +149,9 @@ void	Server::_handlePollEvents()
 					//to handle the cases where recv == -1
 				}
 			}
-			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
 
+			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
+			this->_commands._selectCommand(itCli->second.getBufferRecv(), itCli->second);
 
 
 			//send things out to the client
