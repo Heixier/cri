@@ -25,7 +25,9 @@ class Client
 		struct sockaddr_in*	getCliAddr();
 		socklen_t*			getCliAddrSz();
 		size_t				getBufferSendSz()	const;
-		int					getSockfd() const;
+		int					getSockfd()	const;
+		const std::string&	getBufferCmd()	const;
+		const std::string&	getBufferSend()	const;
 
 		const std::string&	getNickname() const;
 		const std::string&	getUsername() const;
@@ -38,9 +40,11 @@ class Client
 		bool				hasPassword() const;
 		void				addToSendBuffer(const std::string& message);
 		void				resetRegistration();
-
 		void				die();
-		bool				isDead() const;
+		bool				isAlive() const;
+		void				printBuffRecv()	const;
+		size_t				extractCmdFrmBufRecv();
+		void				clearBuffCmd();
 
 	private:
 		std::string			_serverPassword;
@@ -55,8 +59,8 @@ class Client
 
 		/* Members */
 		std::string			_bufferRecv;
+		std::string			_bufferCmd;
 		std::string			_bufferSend;
-
 		std::string			_password;
 		std::string			_username;
 		std::string			_realname;
@@ -64,7 +68,6 @@ class Client
 		std::string			_placeholderNick;
 		std::string			_ipAddr;
 		std::string			_fullUserInfo;
-
 		bool				_alive;
 };
 

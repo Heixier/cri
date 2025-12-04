@@ -13,7 +13,8 @@ class Channel
 
 		void addMember(int clientFd, const std::string &key);
 		void changeTopic(int clientFd, const std::string& topic);
-		void broadcast(const std::string& message);
+		void broadcast(const std::string& message);	//for everyone whenn new user joins, part,mode change
+		void broadcast(const std::string& message, int exemptFD);	//for privmsg when you dont wanna talk to yourself
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();

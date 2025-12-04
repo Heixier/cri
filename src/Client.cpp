@@ -15,6 +15,9 @@ Client::Client(const std::string &password, const dummyClient& dummy):
 	_sockfd(dummy.fd),
 	_cliAddr(dummy.addr),
 	_cliAddrSz(dummy.addrSz),
+	_bufferRecv(""),
+	_bufferCmd(""),
+	_bufferSend(""),
 	_placeholderNick("*"),
 	_alive(true)
 {
@@ -45,12 +48,11 @@ int	Client::recvMsg()
 	std::string	msg;
 	int			bRead;
 
-	bRead = recv(this->_sockfd, buf,sizeof(buf), MSG_DONTWAIT);
+	bRead = recv(this->_sockfd, buf, CLIENT_BUFFSZ, MSG_DONTWAIT);
 	if (bRead > 0)
 	{
 		msg = std::string(buf).substr(0, bRead);
 		this->_bufferRecv.append(msg);
-		std::cout << "this->_buffer: " << this->_bufferRecv << std::endl;
 	}
 	return (bRead);
 }
@@ -62,7 +64,7 @@ int	Client::sendMsg()
 	size_t		bSent;
 
 	buf = this->_bufferSend.data();
-	bSent = send(this->_sockfd, buf, sizeof(buf), 0); //double check if we need to use any flags for the send() later // RZ: no need if fcntl was used for nonblock
+	bSent = send(this->_sockfd, buf, this->_bufferSend.size(), 0);
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
 	return (bSent);
 }
@@ -83,7 +85,9 @@ size_t		Client::getBufferSendSz()	const
 	return (this->_bufferSend.size());
 }
 
-const std::string& Client::getNickname() const { return (_nickname.empty() ? _placeholderNick : _nickname); }
+const std::string& Client::getBufferCmd() const { return (_bufferCmd); }
+const std::string& Client::getBufferSend() const { return (_bufferSend); }
+const std::string& Client::getNickname() const { return (_nickname); }
 const std::string& Client::getUsername() const { return (_username); }
 const std::string& Client::getIPAddr() const { return (_ipAddr); }
 const std::string& Client::getFullUserInfo() const { return (_fullUserInfo); }
@@ -106,6 +110,53 @@ bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}
 void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }
 void Client::resetRegistration() { _username.clear(), _nickname.clear(); }
-
 void Client::die() { _alive = false; }
-bool Client::isDead() const { return (_alive); }
+bool Client::isAlive() const { return (_alive); }
+
+void	Client::printBuffRecv()	const
+{
+	if (this->_bufferRecv.empty())
+	{
+		std::cout << "Nothing in buffer recv " << std::endl;
+		return;
+	}
+	std::cout << "bufferRecv contents: ";
+	for (size_t i = 0; i < this->_bufferRecv.size(); ++i)
+	{
+		if (this->_bufferRecv.c_str()[i] == '\r')
+			std::cout << "\\r";
+		else if (this->_bufferRecv.c_str()[i] == '\n')
+			std::cout << "\\n";
+		std::cout << this->_bufferRecv.c_str()[i];
+	}
+	std::cout << std::endl;
+}
+
+/* Description: extracts the up to the first /r/n from the _bufferRecv and
+   adds it into bufferCmd. Clears the extracted command from _bufferRecv after
+*/
+
+size_t	Client::extractCmdFrmBufRecv()
+{
+	size_t	found;
+
+	found = this->_bufferRecv.find(CMDSEPARATOR, 0);
+	if (found != this->_bufferRecv.npos)
+	{
+		this->_bufferCmd = this->_bufferRecv.substr(0, found + 2);
+		if (this->_bufferRecv.size() > found + 3)
+			this->_bufferRecv = this->_bufferRecv.substr(found + 2);
+		else
+			this->_bufferRecv.clear();
+		std::cout << "_bufferCmd: " << this->_bufferCmd << std::endl;
+		std::cout << "_bufferRecv: " << this->_bufferRecv << std::endl;
+		std::cout << "_bufferCmdSize: " << this->_bufferCmd.size() << std::endl;
+		std::cout << "_bufferRecvSize: " << this->_bufferRecv.size() << std::endl;
+	}
+	return (this->_bufferCmd.size());
+}
+
+void	Client::clearBuffCmd()
+{
+	this->_bufferCmd.clear();
+}

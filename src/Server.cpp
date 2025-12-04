@@ -20,9 +20,7 @@ Server::Server(int port, std::string password):
 Server::~Server()
 {
 	std::cout << "Destroying server obj" << std::endl;\
-	//need to send anything to each of the still connected clients?
 	this->_closeSocks();
-	// this->_deleteCli();
 
 	return;
 }
@@ -119,13 +117,12 @@ void	Server::_checkClientSend(itVecPFD itPFD, itMapCli itCli)
 */
 void	Server::_handlePollEvents()
 {
-	//Start polling -> set this in a big loop and use signals to break out of the loop
 	itMapCli		itCli;
 	int				readRes = 0;
 	int				sendRes = 0;
 	vecItVecPFD		cliRemove;
 
-	while (!g_term)	//Change to signals later
+	while (!g_term)
 	{
 		if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
 			this->_socketSetupErrHandling(ERR_POLLFAILED + \
@@ -146,13 +143,24 @@ void	Server::_handlePollEvents()
 				std::cout << "Receiving from client with FD: " << it->fd << std::endl;
 				readRes = itCli->second.recvMsg();
 				if (readRes == 0)
-					cliRemove.push_back(it);
+				{
+					std::cout << "Reached empty receive: " << std::endl;	//remove later
+					itCli->second.die();
+				}
 				else if (readRes == -1)
 				{
 					//to handle the cases where recv == -1
 				}
 			}
+
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
+			while(itCli->second.extractCmdFrmBufRecv() != 0)
+			{
+				this->_commands._selectCommand(itCli->second.getBufferCmd(), itCli->second);
+				itCli->second.clearBuffCmd();
+			}
+
+
 
 			//send things out to the client
 			if (it->revents & POLLOUT)
@@ -163,6 +171,7 @@ void	Server::_handlePollEvents()
 				{
 					//handle the case where send() fails
 				}
+				//need to clear from the bufferSend after the sending. clear the bSend
 			}
 			// to handle other cases in the polling such as POLLHUP
 			if (it->revents & POLLHUP)
@@ -170,7 +179,12 @@ void	Server::_handlePollEvents()
 				std::cout << "POLLHUP on FD: " << it->fd << std::endl;
 			}
 			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
+
+			//After parsing commands from the client, check if there are any clients that should quit already and add them to the cliRemove
+			if (!itCli->second.isAlive())
+				cliRemove.push_back(it);
 		}
+
 		//remove all the clients whose connections are closed from the cliRem
 		for (size_t i = 0; i < cliRemove.size(); ++i)
 			this->_closeClientConn(cliRemove[i]);
@@ -191,7 +205,7 @@ void	Server::_acceptClients()
 	{
 		// addrSz = sizeof(dummy.addr); // not sure if necessary
 		dummy.fd = accept(this -> _sockfd, (struct sockaddr *)&dummy.addr, &dummy.addrSz);
-		
+
 		if (dummy.fd >= 0)
 		{
 			this->_addSocketToPFDs(dummy.fd, POLLIN);
@@ -258,6 +272,7 @@ Channel& Server::getChannel(const std::string& name, int clientFd) // Makes a ch
 		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);
 }
+
 
 const std::string Server::getTime() const
 {

@@ -50,6 +50,8 @@
 		"sstream": "cpp",
 		"map": "cpp",
 		"list": "cpp",
-		"csignal": "cpp"
+		"csignal": "cpp",
+		"ctime": "cpp",
+		"set": "cpp"
 	}
 }

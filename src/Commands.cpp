@@ -13,7 +13,7 @@ const std::vector<std::string> Commands::ircSplit(const std::string& msg)
 
 	while (iss >> token)
 	{
-		if (token[0] == ':') // Handle everything after the colon as one arg	
+		if (token[0] == ':') // Handle everything after the colon as one arg
 		{
 			std::string remainder;
 			std::getline(iss, remainder);
@@ -36,13 +36,17 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["INVITE"] = &Commands::_inviteCommand;
 	_cmdList["TOPIC"] = &Commands::_topicCommand;
 	_cmdList["MODE"] = &Commands::_modeCommand;
-	_cmdList["PART"] = &Commands::_partCommand; // leave 
+	_cmdList["PART"] = &Commands::_partCommand; // leave
 	_cmdList["QUIT"] = &Commands::_quitCommand;
+	_cmdList["TEST"] = &Commands::_quitCommand;
+
 }
 
 void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 {
-	std::ostringstream response;
+	std::ostringstream	response;
+	std::string			command;
+
 	if (msg.empty()) // ignore empty messages // don't forget the /r/n format swhen splitting
 		return;
 	if (msg.length() > MSG_MAX_LEN) // Optionally, truncate the message like most servers do
@@ -53,16 +57,14 @@ void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 		_numerics.respond(client.getSockfd(), 417, response.str());
 		return;
 	}
-	const std::vector<std::string> args = ircSplit(msg); // Split the message into tokens
-
-	std::string command;
-	std::transform(args[0].begin(), args[0].end(), command.begin(), ::toupper); // Get the command
+	std::vector<std::string> args = ircSplit(msg); // Split the message into tokens
+	std::transform(args[0].begin(), args[0].end(), args[0].begin(), ::toupper);	//UPPERCASE the command
+	command = args[0];
 	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(command);
-
 	if (it != _cmdList.end())
 	{
 		// Unregistered client
-		if (!client.isRegistered() && (command == "PASS" || command == "USER" || command == "NICK" || command == "QUIT"))
+		if (!client.isRegistered() && !(command == "PASS" || command == "USER" || command == "NICK" || command == "QUIT"))
 		{
 			_numerics.respond(client.getSockfd(), 451, "*"); // ERR_NOTREGISTERED
 			return;
@@ -128,6 +130,7 @@ void Commands::_nickCommand(const std::vector<std::string>& args, Client& client
 			_numerics.passError(client.getSockfd());
 			return;
 		}
+		_numerics.sendWelcome(client.getSockfd());
 	}
 }
 
@@ -164,6 +167,7 @@ void Commands::_userCommand(const std::vector<std::string>& args, Client& client
 			client.die(); // terminate connection if password is incorrect
 			return;
 		}
+		_numerics.sendWelcome(client.getSockfd());
 	}
 }
 
@@ -187,13 +191,13 @@ void Commands::_partCommand(const std::vector<std::string>& args, Client& client
 void Commands::_quitCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
 
 bool Commands::_needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const
-{		
+{
 	std::ostringstream response;
 	if (args < min_args)
 	{
 		response << client.getNickname() << ' ' << command;
 		_numerics.respond(client.getSockfd(), 461, response.str());
-		return (true);	
+		return (true);
 	}
 	return (false);
 }
