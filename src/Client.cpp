@@ -39,7 +39,7 @@ void	Client::setPassword(const std::string& password) { _password = password; }
 void	Client::setUsername(const std::string& username, const std::string& realname) { _username = '~' + username.substr(0, 9), _realname = realname; }
 void	Client::setNickname(const std::string& nickname) { _nickname = nickname; }
 void	Client::setNickMask() { _nickMask = _nickname + '!' + _username + '@' + getIPAddr(); }
-void	Client::setRegistered() { _registered = true; }
+void	Client::setRegistered() { setNickMask(), _registered = true; }
 
 
 /* Description: Receives message, clean up the message, and append to _bufferRecv */
@@ -98,6 +98,8 @@ int Client::getSockfd() const { return (_sockfd); }
 
 bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}
+bool Client::hasUsername() const { return (!_username.empty()); }
+bool Client::hasNickname() const { return (!_nickname.empty()); }
 void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }
 void Client::resetRegistration() { _username.clear(), _nickname.clear(); }
 void Client::die() { _alive = false; }

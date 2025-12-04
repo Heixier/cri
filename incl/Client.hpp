@@ -40,6 +40,8 @@ class Client
 		/* Utility */
 		bool				isRegistered() const;
 		bool				hasPassword() const;
+		bool				hasUsername() const;
+		bool				hasNickname() const;
 		void				addToSendBuffer(const std::string& message);
 		void				resetRegistration();
 		void				die();

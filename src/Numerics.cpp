@@ -91,7 +91,7 @@ void Numerics::sendWelcome(int fd)
 
 	// 005 RPL_ISUPPORT 
 	std::ostringstream iSupport;
-	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << "CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 :are supported by this fake server\r\n";
+	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 :are supported by this fake server\r\n";
 	_server.getClient(fd).addToSendBuffer(iSupport.str());
 
 	// 251 RPL_LUSERCLIENT

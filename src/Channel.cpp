@@ -1,6 +1,24 @@
 #include "../incl/Channel.hpp"
 
-bool Channel::isFull() const { return (_members.size() >= _userLimit); }
+Channel::Channel(Server& server, Numerics& numerics,
+	const std::string& name,
+	int ownerFd):
+	_server(server),
+	_numerics(numerics),
+	_name(name),
+	_topicCreatedTime(0),
+	_userLimit(0),
+	_userLimitSet(false),
+	_inviteOnly(false),
+	_topicRestricted(false),
+	_passwordRequired(false)
+{
+	// Make creator chanop
+	_members.insert(ownerFd);
+	_operators.insert(ownerFd);
+}
+
+bool Channel::isFull() const { return ( _userLimitSet && (_members.size() >= _userLimit)); }
 bool Channel::isEmpty() const { return (_members.empty()); }
 bool Channel::isMember(int fd) const { return (_members.find(fd) != _members.end()); }
 bool Channel::isOperator(int fd) const { return (_operators.find(fd) != _operators.end()); }
@@ -41,6 +59,10 @@ void Channel::addMember(int clientFd, const std::string& key)
 
 void Channel::showTopic(int clientFd) const
 {
+	if (topicSet())
+		std::cout << "Topic is set: '" << _topic << "'" << std::endl;
+	else
+		std::cout << "Topic is not set: \'" << _topic << "\'\n";
 	std::ostringstream response;
 	response << _server.getClient(clientFd).getNickname() << ' ' << _name;
 	if (!topicSet())
@@ -48,7 +70,9 @@ void Channel::showTopic(int clientFd) const
 		_numerics.respond(clientFd, 331, response.str());
 		return;
 	}
-	_numerics.respond(clientFd, 332, response.str(), _topic);
+	response.str("");
+	response << "332 " << _server.getClient(clientFd).getNickname() << ' ' << _name << " :" << _topic;
+	_numerics.respond(clientFd, response.str());
 
 	response.str(""); // clear
 	response << "333 " << _server.getClient(clientFd).getNickname() << ' ' << _name << ' ' << _topicCreator << ' ' << _topicCreatedTime;
@@ -58,6 +82,7 @@ void Channel::showTopic(int clientFd) const
 void Channel::changeTopic(int clientFd, const std::string& topic)
 {
 	std::ostringstream response;
+
 	Client& author = _server.getClient(clientFd);
 	if (!isMember(clientFd))
 	{
@@ -71,7 +96,11 @@ void Channel::changeTopic(int clientFd, const std::string& topic)
 		_numerics.respond(clientFd, 482, response.str());
 		return;
 	}
-	_topic = topic; // should be cleared if topic is ""
+	std::cout << "Changing topic to '" << topic << std::endl;
+	if (topic.empty())
+		_topic.clear();
+	else
+		_topic = topic;
 	_topicCreator = author.getNickMask();
 	_topicCreatedTime = std::time(0);
 
@@ -86,23 +115,6 @@ void Channel::broadcast(const std::string &message)
 	
 	for (it = _members.begin(); it != _members.end(); ++it)
 		_server.getClient(*it).addToSendBuffer(message.c_str());
-}
-
-Channel::Channel(Server& server, Numerics& numerics,
-	const std::string& name,
-	int ownerFd):
-	_server(server),
-	_numerics(numerics),
-	_name('#' + name) // Regular channel tag #
-{
-	// Make creator chanop
-	_members.insert(ownerFd);
-	_operators.insert(ownerFd);
-
-	_userLimitSet = false;
-	_inviteOnly = false;
-	_topicRestricted = false;
-	_passwordRequired = false;
 }
 
 Channel::~Channel() { }

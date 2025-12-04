@@ -19,6 +19,8 @@ const std::vector<std::string> Commands::ircSplit(const std::string& msg)
 			std::getline(iss, remainder);
 			token += remainder;
 			token = token.substr(1);
+			if (!token.empty() && token[token.length() - 1] == '\r')
+				token.erase(token.length() - 1);
 		}
 		output.push_back(token);
 	}
@@ -44,7 +46,6 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 
 void Commands::selectCommand(const std::string& msg, Client& client) // execute
 {
-	std::cout << "select command\n";
 	std::ostringstream	response;
 	std::string			command;
 
@@ -64,7 +65,6 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(command);
 	if (it != _cmdList.end())
 	{
-		std::cout << "client not registered\n";
 		// Unregistered client
 		if (!client.isRegistered() && !(command == "PASS" || command == "USER" || command == "NICK" || command == "QUIT"))
 		{
@@ -75,7 +75,7 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	}
 	else // Invalid command
 	{
-		if (!client.isRegistered() && (command == "AUTHENTICATE" || command == "CAP")) // Not handling SASL and CAP (one more I forgot)
+		if (!client.isRegistered() || command == "AUTHENTICATE" || command == "CAP") // Not handling SASL and CAP (one more I forgot)
 			return;
 		response << client.getNickname() << ' ' << command;
 		_numerics.respond(client.getSockfd(), 421, response.str());
@@ -86,11 +86,11 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 
 void Commands::tryRegister(Client& client)
 {
-	std::cout << "trying to register\n";
-	if (!client.isRegistered() && client.hasPassword() && !client.getUsername().empty() && !client.getNickname().empty())
+	if (!client.isRegistered() && client.hasPassword() && client.hasUsername() && client.hasNickname())
 	{
 		if (!_server.verifyPassword(client))
 		{
+			std::cout << "wrong password\n";
 			_numerics.respond(client.getSockfd(), 464, client.getNickname());
 			_numerics.passwdError(client.getSockfd());
 			return;
@@ -136,7 +136,7 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	if (alreadyRegisteredError(client))
 		return;
-	if (needMoreParamsError(args.size() - (args[4].empty() ? 1 : 0), 5, client, "USER")) // In case real name field is actually name
+	if (needMoreParamsError(args.size() - (args.size() >= 5 && args[4].empty() ? 1 : 0), 5, client, "USER")) // In case real name field is actually name
 		return;
 
 	// username policy only alphanumeric or ~
@@ -164,6 +164,8 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 	const std::string channelName = args[1];
 	const std::string key = args.size() > 2 ? args[2] : "";
 
+	 // BUG JOIN NEEDS TO HAVE # IN FRONT OF IT
+
 	// Channel class handles the rest
 	_server.getChannel(channelName, client.getSockfd()).addMember(client.getSockfd(), key);
 }
@@ -173,19 +175,19 @@ void Commands::topicCommand(const std::vector<std::string>& args, Client& client
 	std::ostringstream response;
 	if (needMoreParamsError(args.size(), 2, client, "TOPIC"))
 		return;
-	if (!_server.isChannel(args[2])) // ERR_NOSUCHCHANNEL
+	if (!_server.isChannel(args[1])) // ERR_NOSUCHCHANNEL
 	{
-		response << client.getNickname() << ' ' << args[2];
+		response << client.getNickname() << ' ' << args[1];
 		_numerics.respond(client.getSockfd(), 403, response.str());
 		return;
 	}
 
 	// Channel class handles the rest
-	Channel& channel = _server.getChannel(args[2]);
+	Channel& channel = _server.getChannel(args[1]);
 	if (args.size() == 2)
 		channel.showTopic(client.getSockfd());
 	else
-		channel.changeTopic(client.getSockfd(), args[3]);
+		channel.changeTopic(client.getSockfd(), args[2]);
 }
 
 void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }

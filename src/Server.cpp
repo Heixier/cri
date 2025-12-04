@@ -156,7 +156,6 @@ void	Server::_handlePollEvents()
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
 			while(itCli->second.extractCmdFrmBufRecv() != 0)
 			{
-				std::cout << ";-;\n";
 				this->_commands.selectCommand(itCli->second.getBufferCmd(), itCli->second);
 				itCli->second.clearBuffCmd();
 			}
@@ -278,6 +277,7 @@ Channel& Server::getChannel(const std::string& name, int clientFd) // gets or ma
 {
 	const std::string truncated = name.substr(0, CHANNELLEN);
 	std::map<std::string, Channel>::iterator channelIterator = _channels.find(truncated);
+	// FIX BUG FROM JOIN NEEDS TO HAVE # IN FRONT OF CHANNEL NAMES
 	if (!isChannel(truncated))
 		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);
