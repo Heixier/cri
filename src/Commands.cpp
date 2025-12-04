@@ -43,7 +43,9 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 
 void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 {
-	std::ostringstream response;
+	std::ostringstream	response;
+	std::string			command;
+
 	if (msg.empty()) // ignore empty messages // don't forget the /r/n format swhen splitting
 		return;
 	if (msg.length() > MSG_MAX_LEN) // Optionally, truncate the message like most servers do
@@ -54,17 +56,15 @@ void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 		_numerics.respond(client.getSockfd(), 417, response.str());
 		return;
 	}
-	const std::vector<std::string> args = ircSplit(msg); // Split the message into tokens
-
-	std::string command;
-	std::transform(args[0].begin(), args[0].end(), command.begin(), ::toupper); // Get the command
+	std::vector<std::string> args = ircSplit(msg); // Split the message into tokens
+	std::transform(args[0].begin(), args[0].end(), args[0].begin(), ::toupper);	//UPPERCASE the command
+	command = args[0];
 	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(command);
 	if (it != _cmdList.end())
 	{
 		// Unregistered client
-		if (!client.isRegistered() && (command == "PASS" || command == "USER" || command == "NICK" || command == "QUIT"))
+		if (!client.isRegistered() && !(command == "PASS" || command == "USER" || command == "NICK" || command == "QUIT"))
 		{
-			std::cout << "Reached unregistered client " << std::endl;
 			_numerics.respond(client.getSockfd(), 451, "*"); // ERR_NOTREGISTERED
 			return;
 		}
