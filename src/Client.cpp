@@ -134,19 +134,20 @@ void	Client::printBuffRecv()	const
    adds it into bufferCmd. Clears the extracted command from _bufferRecv after
 */
 
-void	Client::extractCmdFrmBufRecv()
+size_t	Client::extractCmdFrmBufRecv()
 {
 	size_t	found;
 
 	found = this->_bufferRecv.find(CMDSEPARATOR, 0);
 	if (found != this->_bufferRecv.npos)
 	{
-		std::cout << "Found position: " << found << std::endl;
 		this->_bufferCmd = this->_bufferRecv.substr(0, found + 2);
 		this->_bufferRecv = this->_bufferRecv.substr(found + 2);
 		std::cout << "_bufferCmd: " << this->_bufferCmd << std::endl;
 		std::cout << "_bufferRecv: " << this->_bufferRecv << std::endl;
+		std::cout << "_bufferCmdSize: " << this->_bufferCmd.size() << std::endl;
 	}
+	return (this->_bufferCmd.size());
 }
 
 void	Client::clearBuffCmd()

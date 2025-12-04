@@ -41,7 +41,7 @@ class Client
 		void				die();
 		bool				isAlive() const;
 		void				printBuffRecv()	const;
-		void				extractCmdFrmBufRecv();
+		size_t				extractCmdFrmBufRecv();
 		void				clearBuffCmd();
 
 	private:

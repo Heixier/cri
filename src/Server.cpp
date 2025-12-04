@@ -151,9 +151,11 @@ void	Server::_handlePollEvents()
 			}
 
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
-			itCli->second.extractCmdFrmBufRecv();
-			this->_commands._selectCommand(itCli->second.getBufferCmd(), itCli->second);
-			itCli->second.clearBuffCmd();
+			while(itCli->second.extractCmdFrmBufRecv() != 0)
+			{
+				this->_commands._selectCommand(itCli->second.getBufferCmd(), itCli->second);
+				itCli->second.clearBuffCmd();
+			}
 
 
 
