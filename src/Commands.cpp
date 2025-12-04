@@ -94,6 +94,7 @@ void Commands::_joinCommand(const std::vector<std::string>& args, Client& client
 }
 
 // BUG: PASS USER PASS NICK will take the second PASS and be valid this is incorrect, needs to be PASS THEN NICK/USER
+// TODO FIX BUG
 void Commands::_passCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (_alreadyRegisteredError(client))
@@ -126,7 +127,7 @@ void Commands::_nickCommand(const std::vector<std::string>& args, Client& client
 		if (!client.verifyPassword())
 		{
 			_numerics.respond(client.getSockfd(), 464, client.getNickname());
-			client.die(); // terminate connection if password is incorrect
+			_numerics.passError(client.getSockfd());
 			return;
 		}
 		_numerics.sendWelcome(client.getSockfd());
@@ -150,8 +151,8 @@ void Commands::_userCommand(const std::vector<std::string>& args, Client& client
 	{
 		if (!std::isalnum(args[1][i]) && args[1][i] != '~')
 		{
-			// CLOSE THE CONNECTION SEND ERROR
-			client.die(); // Need to send error message
+			_numerics.sendNotice(client.getSockfd(), "Your username is invalid. Please make sure that your username only contains alphanumeric characters.");
+			_numerics.usernameError(client.getSockfd(), "Invalid username");
 			return;
 		}
 	}
@@ -194,7 +195,7 @@ bool Commands::_needMoreParamsError(int args, int min_args, const Client& client
 	std::ostringstream response;
 	if (args < min_args)
 	{
-		response << (client.getNickname().empty() ? "*" : client.getNickname()) << ' ' << command;
+		response << client.getNickname() << ' ' << command;
 		_numerics.respond(client.getSockfd(), 461, response.str());
 		return (true);
 	}

@@ -18,6 +18,7 @@ Client::Client(const std::string &password, const dummyClient& dummy):
 	_bufferRecv(""),
 	_bufferCmd(""),
 	_bufferSend(""),
+	_placeholderNick("*"),
 	_alive(true)
 {
 	_ipAddr = inet_ntoa(_cliAddr.sin_addr);

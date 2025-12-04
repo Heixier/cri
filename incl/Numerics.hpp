@@ -20,9 +20,12 @@ class Numerics
 		void respond(int fd, int code, const std::string& prepend, const std::string& append);
 
 		void sendWelcome(int fd);
-		// void sendJoin(); // NOT DONE
-		// void sendError(); // NOT DONE
-		// ETC
+		// void sendJoin(); // NOT DONE ? UNNECESSARY?
+		void sendNotice(int fd, const std::string& notice) const;
+
+		void usernameError(int fd, const std::string& error); // Send message and set to dead
+		void passError(int fd);
+
 };
 
 #endif
