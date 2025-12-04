@@ -15,6 +15,7 @@ Client::Client(const std::string &password, const dummyClient& dummy):
 	_sockfd(dummy.fd),
 	_cliAddr(dummy.addr),
 	_cliAddrSz(dummy.addrSz),
+	_placeholderNick("*"),
 	_alive(true)
 {
 	_ipAddr = inet_ntoa(_cliAddr.sin_addr);
@@ -82,7 +83,7 @@ size_t		Client::getBufferSendSz()	const
 	return (this->_bufferSend.size());
 }
 
-const std::string& Client::getNickname() const { return (_nickname); }
+const std::string& Client::getNickname() const { return (_nickname.empty() ? _placeholderNick : _nickname); }
 const std::string& Client::getUsername() const { return (_username); }
 const std::string& Client::getIPAddr() const { return (_ipAddr); }
 const std::string& Client::getFullUserInfo() const { return (_fullUserInfo); }

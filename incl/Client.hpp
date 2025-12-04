@@ -61,6 +61,7 @@ class Client
 		std::string			_username;
 		std::string			_realname;
 		std::string			_nickname;
+		std::string			_placeholderNick;
 		std::string			_ipAddr;
 		std::string			_fullUserInfo;
 

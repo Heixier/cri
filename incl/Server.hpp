@@ -30,7 +30,6 @@ class Server
 		size_t getUserCount() const;
 		const std::string getTime() const;
 
-
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later
 		// Server();

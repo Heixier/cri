@@ -43,6 +43,28 @@ Numerics::Numerics(Server& server): _server(server)
 	//004 005 251 255 handled separately in sendWelcome();
 }
 
+const std::string &Numerics::getNumeric(int code)
+{
+	return (_code[code]);
+}
+
+// Respond to one client
+void Numerics::respond(int fd, int code, const std::string& prepend)
+{
+	std::ostringstream oss;
+	
+	oss << ':' << SERVER_NAME << ' ' << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << "\r\n";
+	_server.getClient(fd).addToSendBuffer(oss.str());
+}
+
+void Numerics::respond(int fd, int code, const std::string& prepend, const std::string& append)
+{
+	std::ostringstream oss;
+	
+	oss << ':' << SERVER_NAME << ' ' << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << ' ' << append << "\r\n";
+	_server.getClient(fd).addToSendBuffer(oss.str());
+}
+
 void Numerics::sendWelcome(int fd)
 {
 	Client& newcomer = _server.getClient(fd);
@@ -77,26 +99,31 @@ void Numerics::sendWelcome(int fd)
 	respond(fd, 422, clientNick);
 }
 
-// Respond to one client
-void Numerics::respond(int fd, int code, const std::string& prepend)
+void Numerics::sendNotice(int fd, const std::string& notice) const
 {
+	Client& target = _server.getClient(fd);
 	std::ostringstream oss;
-	
-	oss << ':' << SERVER_NAME << ' ' << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << "\r\n";
-	_server.getClient(fd).addToSendBuffer(oss.str());
+
+	oss << ':' << SERVER_NAME << " NOTICE " << target.getNickname() << " :*** " << notice << "\r\n";
+	target.addToSendBuffer(oss.str());
 }
 
-// Respond to one client
-void Numerics::respond(int fd, int code, const std::string& prepend, const std::string& append)
+void Numerics::usernameError(int fd, const std::string& username)
 {
+	Client& target = _server.getClient(fd);
 	std::ostringstream oss;
-	
-	oss << ':' << SERVER_NAME << ' ' << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << ' ' << append << "\r\n";
-	_server.getClient(fd).addToSendBuffer(oss.str());
+
+	oss << "ERROR :Closing Link: " << target.getIPAddr() << " (Invalid username [" << username << "])\r\n";
+	target.addToSendBuffer(oss.str());
+	target.die();
 }
 
-
-const std::string &Numerics::getNumeric(int code)
+void Numerics::passError(int fd)
 {
-	return (_code[code]);
+	Client& target = _server.getClient(fd);
+	std::ostringstream oss;
+
+	oss << "ERROR :Closing Link: " << target.getIPAddr() << "(Invalid password)\r\n";
+	target.addToSendBuffer(oss.str());
+	target.die();
 }

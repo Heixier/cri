@@ -26,6 +26,7 @@ class Channel
 		std::string		_topic;
 		std::string 	_topicCreator; // Does not dynamically update
 		std::time_t		_topicCreatedTime;
+
 		std::string		_key;
 		size_t			_userLimit; // If zero or less, no -l flag
 		bool			_userLimitSet; // +l
