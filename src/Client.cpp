@@ -47,12 +47,11 @@ int	Client::recvMsg()
 	std::string	msg;
 	int			bRead;
 
-	bRead = recv(this->_sockfd, buf,sizeof(buf), MSG_DONTWAIT);
+	bRead = recv(this->_sockfd, buf, CLIENT_BUFFSZ, MSG_DONTWAIT);
 	if (bRead > 0)
 	{
 		msg = std::string(buf).substr(0, bRead);
 		this->_bufferRecv.append(msg);
-		// std::cout << _bufferRecv << std::endl;
 	}
 	return (bRead);
 }
@@ -64,12 +63,7 @@ int	Client::sendMsg()
 	size_t		bSent;
 
 	buf = this->_bufferSend.data();
-	bSent = send(this->_sockfd, buf, sizeof(buf), 0); //double check if we need to use any flags for the send() later // RZ: no need if fcntl was used for nonblock
-
-	std::string	sent;
-	sent = this->_bufferSend.substr(0, bSent);
-	std::cout << "Sent: " << sent << std::endl;
-
+	bSent = send(this->_sockfd, buf, this->_bufferSend.size(), 0);
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
 	return (bSent);
 }
@@ -148,10 +142,14 @@ size_t	Client::extractCmdFrmBufRecv()
 	if (found != this->_bufferRecv.npos)
 	{
 		this->_bufferCmd = this->_bufferRecv.substr(0, found + 2);
-		this->_bufferRecv = this->_bufferRecv.substr(found + 2);
+		if (this->_bufferRecv.size() > found + 3)
+			this->_bufferRecv = this->_bufferRecv.substr(found + 2);
+		else
+			this->_bufferRecv.clear();
 		std::cout << "_bufferCmd: " << this->_bufferCmd << std::endl;
 		std::cout << "_bufferRecv: " << this->_bufferRecv << std::endl;
 		std::cout << "_bufferCmdSize: " << this->_bufferCmd.size() << std::endl;
+		std::cout << "_bufferRecvSize: " << this->_bufferRecv.size() << std::endl;
 	}
 	return (this->_bufferCmd.size());
 }

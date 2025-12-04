@@ -1,6 +1,6 @@
-<< CAP LS
-<< NICK mjneedshelp
-<< USER mintan mintan irc.libera.chat :Ming Jun Tan
+<< CAP LS\r\n
+<< NICK mjneedshelp\r\n
+<< USER mintan mintan irc.libera.chat :Ming Jun Tan\r\n
 >> :uranium.libera.chat NOTICE * :*** Checking Ident
 >> :uranium.libera.chat NOTICE * :*** Looking up your hostname...
 >> :uranium.libera.chat NOTICE * :*** Couldn't look up your hostname
@@ -31,17 +31,17 @@
 >> :uranium.libera.chat 265 mjneedshelp 2743 5484 :Current local users 2743, max 5484
 >> :uranium.libera.chat 266 mjneedshelp 30935 40231 :Current global users 30935, max 40231
 >> :uranium.libera.chat 250 mjneedshelp :Highest connection count: 5485 (5484 clients) (195815 connections received)
->> :uranium.libera.chat 375 mjneedshelp :- uranium.libera.chat Message of the Day - 
+>> :uranium.libera.chat 375 mjneedshelp :- uranium.libera.chat Message of the Day -
 >> :uranium.libera.chat 372 mjneedshelp :- Welcome to Libera Chat, the IRC network for
 >> :uranium.libera.chat 372 mjneedshelp :- free & open-source software and peer directed projects.
->> :uranium.libera.chat 372 mjneedshelp :-  
+>> :uranium.libera.chat 372 mjneedshelp :-
 >> :uranium.libera.chat 372 mjneedshelp :- Use of Libera Chat is governed by our network policies.
->> :uranium.libera.chat 372 mjneedshelp :-  
+>> :uranium.libera.chat 372 mjneedshelp :-
 >> :uranium.libera.chat 372 mjneedshelp :- To reduce network abuses we perform open proxy checks
 >> :uranium.libera.chat 372 mjneedshelp :- on hosts at connection time.
->> :uranium.libera.chat 372 mjneedshelp :-  
+>> :uranium.libera.chat 372 mjneedshelp :-
 >> :uranium.libera.chat 372 mjneedshelp :- Please visit us in #libera for questions and support.
->> :uranium.libera.chat 372 mjneedshelp :-  
+>> :uranium.libera.chat 372 mjneedshelp :-
 >> :uranium.libera.chat 372 mjneedshelp :- Website and documentation:  https://libera.chat
 >> :uranium.libera.chat 372 mjneedshelp :- Webchat:                    https://web.libera.chat
 >> :uranium.libera.chat 372 mjneedshelp :- Network policies:           https://libera.chat/policies
