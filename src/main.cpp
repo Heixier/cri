@@ -45,7 +45,7 @@ int main(int argc, char *argv[])
 	}
 	catch (...)
 	{
-		std::cerr << RED << "Unknown error\n";
+		std::cerr << RED << "Unknown error\n" << END;
 	}
 	return (0);
 
