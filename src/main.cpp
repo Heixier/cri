@@ -32,6 +32,7 @@ void set_signals()
 
 int main(int argc, char *argv[])
 {
+	//clean up first and try to compile in the main branch first
 	try
 	{
 		validateInputs(argc, argv);
