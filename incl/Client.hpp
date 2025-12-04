@@ -28,6 +28,8 @@ class Client
 		size_t				getBufferSendSz()	const;
 		int					getSockfd()	const;
 		const std::string&	getBufferCmd()	const;
+		const std::string&	getBufferSend()	const;
+
 		const std::string&	getNickname() const;
 		const std::string&	getUsername() const;
 		const std::string&	getIPAddr() const;

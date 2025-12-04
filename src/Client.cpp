@@ -65,6 +65,11 @@ int	Client::sendMsg()
 
 	buf = this->_bufferSend.data();
 	bSent = send(this->_sockfd, buf, sizeof(buf), 0); //double check if we need to use any flags for the send() later // RZ: no need if fcntl was used for nonblock
+
+	std::string	sent;
+	sent = this->_bufferSend.substr(0, bSent);
+	std::cout << "Sent: " << sent << std::endl;
+
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
 	return (bSent);
 }
@@ -86,6 +91,7 @@ size_t		Client::getBufferSendSz()	const
 }
 
 const std::string& Client::getBufferCmd() const { return (_bufferCmd); }
+const std::string& Client::getBufferSend() const { return (_bufferSend); }
 const std::string& Client::getNickname() const { return (_nickname); }
 const std::string& Client::getUsername() const { return (_username); }
 const std::string& Client::getIPAddr() const { return (_ipAddr); }

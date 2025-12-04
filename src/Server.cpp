@@ -143,7 +143,10 @@ void	Server::_handlePollEvents()
 				std::cout << "Receiving from client with FD: " << it->fd << std::endl;
 				readRes = itCli->second.recvMsg();
 				if (readRes == 0)
+				{
+					std::cout << "Reached empty receive: " << std::endl;	//remove later
 					itCli->second.die();
+				}
 				else if (readRes == -1)
 				{
 					//to handle the cases where recv == -1
