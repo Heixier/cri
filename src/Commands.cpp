@@ -129,6 +129,7 @@ void Commands::_nickCommand(const std::vector<std::string>& args, Client& client
 			client.die(); // terminate connection if password is incorrect
 			return;
 		}
+		_numerics.sendWelcome(client.getSockfd());
 	}
 }
 
@@ -165,6 +166,7 @@ void Commands::_userCommand(const std::vector<std::string>& args, Client& client
 			client.die(); // terminate connection if password is incorrect
 			return;
 		}
+		_numerics.sendWelcome(client.getSockfd());
 	}
 }
 
