@@ -7,7 +7,7 @@ class Client
 {
 	public:
 		// Client(int sockFD, const struct sockaddr_in &cliAddr, socklen_t cliAddrSz); // OUTDATED
-		Client(const std::string& password, const dummyClient& dummy); // Will store a server reference only if absolutely necessary
+		Client(const dummyClient& dummy); // Will store a server reference only if absolutely necessary
 
 		~Client();
 		//copy constructor for adding a new client in server accept
@@ -20,6 +20,8 @@ class Client
 		void				setPassword(const std::string& password);
 		void				setUsername(const std::string& username, const std::string& realname);
 		void				setNickname(const std::string& nickname);
+		void				setNickMask();
+		void				setRegistered();
 
 		/* Getters */
 		struct sockaddr_in*	getCliAddr();
@@ -31,11 +33,11 @@ class Client
 
 		const std::string&	getNickname() const;
 		const std::string&	getUsername() const;
+		const std::string&	getPassword() const;
 		const std::string&	getIPAddr() const;
-		const std::string&	getFullUserInfo() const; // <nick>!<user>@<ipaddr>
+		const std::string&	getNickMask() const; // <nick>!<user>@<ipaddr>
 
 		/* Utility */
-		bool				verifyPassword();
 		bool				isRegistered() const;
 		bool				hasPassword() const;
 		void				addToSendBuffer(const std::string& message);
@@ -47,7 +49,6 @@ class Client
 		void				clearBuffCmd();
 
 	private:
-		std::string			_serverPassword;
 		bool				_registered;
 		int					_sockfd;
 		struct sockaddr_in	_cliAddr;
@@ -67,7 +68,7 @@ class Client
 		std::string			_nickname;
 		std::string			_placeholderNick;
 		std::string			_ipAddr;
-		std::string			_fullUserInfo;
+		std::string			_nickMask;
 		bool				_alive;
 };
 

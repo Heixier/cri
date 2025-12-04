@@ -27,23 +27,24 @@ const std::vector<std::string> Commands::ircSplit(const std::string& msg)
 
 Commands::Commands(Server& server, Numerics& numerics): _server(server), _numerics(numerics)
 {
-	_cmdList["PASS"] = &Commands::_passCommand;
-	_cmdList["NICK"] = &Commands::_nickCommand;
-	_cmdList["USER"] = &Commands::_userCommand; // Username only alphabetical characters, need to add a new error message for this, not a numeric. use sendspecial func
-	_cmdList["JOIN"] = &Commands::_joinCommand;
-	_cmdList["PRIVMSG"] = &Commands::_privmsgCommand;
-	_cmdList["KICK"] = &Commands::_kickCommand;
-	_cmdList["INVITE"] = &Commands::_inviteCommand;
-	_cmdList["TOPIC"] = &Commands::_topicCommand;
-	_cmdList["MODE"] = &Commands::_modeCommand;
-	_cmdList["PART"] = &Commands::_partCommand; // leave
-	_cmdList["QUIT"] = &Commands::_quitCommand;
-	_cmdList["TEST"] = &Commands::_quitCommand;
+	_cmdList["PASS"] = &Commands::passCommand;
+	_cmdList["NICK"] = &Commands::nickCommand;
+	_cmdList["USER"] = &Commands::userCommand; // Username only alphabetical characters, need to add a new error message for this, not a numeric. use sendspecial func
+	_cmdList["JOIN"] = &Commands::joinCommand;
+	_cmdList["PRIVMSG"] = &Commands::privmsgCommand;
+	_cmdList["KICK"] = &Commands::kickCommand;
+	_cmdList["INVITE"] = &Commands::inviteCommand;
+	_cmdList["TOPIC"] = &Commands::topicCommand;
+	_cmdList["MODE"] = &Commands::modeCommand;
+	_cmdList["PART"] = &Commands::partCommand; // leave
+	_cmdList["QUIT"] = &Commands::quitCommand;
+	_cmdList["TEST"] = &Commands::quitCommand;
 
 }
 
-void Commands::_selectCommand(const std::string& msg, Client& client) // execute
+void Commands::selectCommand(const std::string& msg, Client& client) // execute
 {
+	std::cout << "select command\n";
 	std::ostringstream	response;
 	std::string			command;
 
@@ -63,6 +64,7 @@ void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(command);
 	if (it != _cmdList.end())
 	{
+		std::cout << "client not registered\n";
 		// Unregistered client
 		if (!client.isRegistered() && !(command == "PASS" || command == "USER" || command == "NICK" || command == "QUIT"))
 		{
@@ -73,7 +75,7 @@ void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 	}
 	else // Invalid command
 	{
-		if (!client.isRegistered() && (command == "AUTHENTICATE" || command == "CAP")) // Not handling SASL and CAP
+		if (!client.isRegistered() && (command == "AUTHENTICATE" || command == "CAP")) // Not handling SASL and CAP (one more I forgot)
 			return;
 		response << client.getNickname() << ' ' << command;
 		_numerics.respond(client.getSockfd(), 421, response.str());
@@ -81,69 +83,60 @@ void Commands::_selectCommand(const std::string& msg, Client& client) // execute
 	}
 }
 
-// This is not going to be the real join command, it will only accept one client and one key, but the PDF does not say it has to be the real one
-// Format: <channel>, <key>
-void Commands::_joinCommand(const std::vector<std::string>& args, Client& client)
-{
-	if (_needMoreParamsError(args.size(), 2, client, "JOIN"))
-		return;
-	const std::string channelName = args[1];
-	const std::string key = args.size() > 2 ? args[2] : "";
 
-	// Channel class handles the rest
-	_server.getChannel(channelName, client.getSockfd()).addMember(client.getSockfd(), key);
+void Commands::tryRegister(Client& client)
+{
+	std::cout << "trying to register\n";
+	if (!client.isRegistered() && client.hasPassword() && !client.getUsername().empty() && !client.getNickname().empty())
+	{
+		if (!_server.verifyPassword(client))
+		{
+			_numerics.respond(client.getSockfd(), 464, client.getNickname());
+			_numerics.passwdError(client.getSockfd());
+			return;
+		}
+		client.setRegistered();
+		_numerics.sendWelcome(client.getSockfd());
+	}
 }
 
-void Commands::_passCommand(const std::vector<std::string>& args, Client& client)
+void Commands::passCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (_alreadyRegisteredError(client))
+	if (alreadyRegisteredError(client))
 		return;
-	if (_needMoreParamsError(args.size(), 2, client, "PASS"))
+	if (needMoreParamsError(args.size(), 2, client, "PASS"))
 		return;
-	client.resetRegistration();
+	client.resetRegistration(); // Ensure PASS is always the first
 	client.setPassword(args[1]);
 }
 
-void Commands::_nickCommand(const std::vector<std::string>& args, Client& client)
+void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (!client.hasPassword())
 		return;
-	if (_needMoreParamsError(args.size(), 2, client, "NICK"))
+	if (needMoreParamsError(args.size(), 2, client, "NICK"))
 		return;
-
-
 
 
 	// DO nickname validation here
 
 
 
-
-
 	// Attempt registration
 	client.setNickname(args[1]);
-	if (!client.isRegistered() && client.hasPassword() && !client.getUsername().empty())
-	{
-		if (!client.verifyPassword())
-		{
-			_numerics.respond(client.getSockfd(), 464, client.getNickname());
-			_numerics.passError(client.getSockfd());
-			return;
-		}
-		_numerics.sendWelcome(client.getSockfd());
-	}
+	tryRegister(client);
 }
 
 // Need to ignore ~ before username and : before realname which can have spaces
 // Also, restrict username to alphanumeric characters
 // Expected format: <username> 0 * <realname>
-void Commands::_userCommand(const std::vector<std::string>& args, Client& client)
+void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (!client.hasPassword())
 		return;
-	if (_alreadyRegisteredError(client))
+	if (alreadyRegisteredError(client))
 		return;
-	if (_needMoreParamsError(args.size() - (args[4].empty() ? 1 : 0), 5, client, "USER")) // In case real name field is actually name
+	if (needMoreParamsError(args.size() - (args[4].empty() ? 1 : 0), 5, client, "USER")) // In case real name field is actually name
 		return;
 
 	// username policy only alphanumeric or ~
@@ -159,23 +152,46 @@ void Commands::_userCommand(const std::vector<std::string>& args, Client& client
 
 	// Attempt registration
 	client.setUsername(args[1], args[4]);
-	if (!client.isRegistered() && client.hasPassword() && !client.getNickname().empty())
-	{
-		if (!client.verifyPassword())
-		{
-			_numerics.respond(client.getSockfd(), 464, client.getNickname());
-			client.die(); // terminate connection if password is incorrect
-			return;
-		}
-		_numerics.sendWelcome(client.getSockfd());
-	}
+	tryRegister(client);
 }
 
-void Commands::_privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::_kickCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::_inviteCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::_topicCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::_modeCommand(const std::vector<std::string>& args, Client& client)
+// This is not going to be the real join command, it will only accept one client and one key, but the PDF does not say it has to be the real one
+// Format: <channel>, <key>
+void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
+{
+	if (needMoreParamsError(args.size(), 2, client, "JOIN"))
+		return;
+	const std::string channelName = args[1];
+	const std::string key = args.size() > 2 ? args[2] : "";
+
+	// Channel class handles the rest
+	_server.getChannel(channelName, client.getSockfd()).addMember(client.getSockfd(), key);
+}
+
+void Commands::topicCommand(const std::vector<std::string>& args, Client& client)
+{
+	std::ostringstream response;
+	if (needMoreParamsError(args.size(), 2, client, "TOPIC"))
+		return;
+	if (!_server.isChannel(args[2])) // ERR_NOSUCHCHANNEL
+	{
+		response << client.getNickname() << ' ' << args[2];
+		_numerics.respond(client.getSockfd(), 403, response.str());
+		return;
+	}
+
+	// Channel class handles the rest
+	Channel& channel = _server.getChannel(args[2]);
+	if (args.size() == 2)
+		channel.showTopic(client.getSockfd());
+	else
+		channel.changeTopic(client.getSockfd(), args[3]);
+}
+
+void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::kickCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::inviteCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 {
 	(void)args, (void)client;
 	// If -l is provided a non-positive integer (0 or less), silently ignore the command
@@ -187,10 +203,10 @@ void Commands::_modeCommand(const std::vector<std::string>& args, Client& client
 	// :zirconium.libera.chat 324 fourthbestman #doormat +Cnstlk 5 key << Look at this ordering
 
 }
-void Commands::_partCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::_quitCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::partCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::quitCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
 
-bool Commands::_needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const
+bool Commands::needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const
 {
 	std::ostringstream response;
 	if (args < min_args)
@@ -202,7 +218,7 @@ bool Commands::_needMoreParamsError(int args, int min_args, const Client& client
 	return (false);
 }
 
-bool Commands::_alreadyRegisteredError(const Client& client) const
+bool Commands::alreadyRegisteredError(const Client& client) const
 {
 	if (client.isRegistered())
 		return (_numerics.respond(client.getSockfd(), 462, client.getNickname()), true);

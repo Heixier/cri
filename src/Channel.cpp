@@ -2,7 +2,11 @@
 
 bool Channel::isFull() const { return (_members.size() >= _userLimit); }
 bool Channel::isEmpty() const { return (_members.empty()); }
+bool Channel::isMember(int fd) const { return (_members.find(fd) != _members.end()); }
+bool Channel::isOperator(int fd) const { return (_operators.find(fd) != _operators.end()); }
 bool Channel::isInvited(int fd) const { return (_invited.find(fd) != _invited.end()); }
+
+bool Channel::topicSet() const { return (!_topic.empty()); }
 
 /* JOIN error priority (based on liberachat)
 1. Channel Key
@@ -35,12 +39,44 @@ void Channel::addMember(int clientFd, const std::string& key)
 	// Broadcast join message to everyone, and send channel info messages to client TODO
 }
 
+void Channel::showTopic(int clientFd) const
+{
+	std::ostringstream response;
+	response << _server.getClient(clientFd).getNickname() << ' ' << _name;
+	if (!topicSet())
+	{
+		_numerics.respond(clientFd, 331, response.str());
+		return;
+	}
+	_numerics.respond(clientFd, 332, response.str(), _topic);
+
+	response.str(""); // clear
+	response << "333 " << _server.getClient(clientFd).getNickname() << ' ' << _name << ' ' << _topicCreator << ' ' << _topicCreatedTime;
+	_numerics.respond(clientFd, response.str());
+}
+
 void Channel::changeTopic(int clientFd, const std::string& topic)
 {
-	// NOT ON CHANNEL 442 ERR
-	// ERR CHANOPRIVSNEEDED  482
+	std::ostringstream response;
+	Client& author = _server.getClient(clientFd);
+	if (!isMember(clientFd))
+	{
+		response << author.getNickname() << ' ' << _name;
+		_numerics.respond(clientFd, 442, response.str());
+		return;
+	}
+	if (_topicRestricted && !isOperator(clientFd))
+	{
+		response << author.getNickname() << ' ' << _name;
+		_numerics.respond(clientFd, 482, response.str());
+		return;
+	}
+	_topic = topic; // should be cleared if topic is ""
+	_topicCreator = author.getNickMask();
+	_topicCreatedTime = std::time(0);
 
-	
+	response << ':' << _topicCreator << " TOPIC :" << _topic << "\r\n";
+	broadcast(response.str());
 }
 
 // Does invite list persist between +i and -i modes?
@@ -57,7 +93,7 @@ Channel::Channel(Server& server, Numerics& numerics,
 	int ownerFd):
 	_server(server),
 	_numerics(numerics),
-	_name(name)
+	_name('#' + name) // Regular channel tag #
 {
 	// Make creator chanop
 	_members.insert(ownerFd);

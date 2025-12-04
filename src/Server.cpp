@@ -156,7 +156,8 @@ void	Server::_handlePollEvents()
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
 			while(itCli->second.extractCmdFrmBufRecv() != 0)
 			{
-				this->_commands._selectCommand(itCli->second.getBufferCmd(), itCli->second);
+				std::cout << ";-;\n";
+				this->_commands.selectCommand(itCli->second.getBufferCmd(), itCli->second);
 				itCli->second.clearBuffCmd();
 			}
 
@@ -209,7 +210,7 @@ void	Server::_acceptClients()
 		if (dummy.fd >= 0)
 		{
 			this->_addSocketToPFDs(dummy.fd, POLLIN);
-		 	this->_clients.insert(mapCli::value_type(dummy.fd, Client(_password, dummy)));
+		 	this->_clients.insert(mapCli::value_type(dummy.fd, Client(dummy)));
 			if (fcntl(dummy.fd, F_SETFL, O_NONBLOCK) == -1)
 				this->_socketSetupErrHandling(ERR_SOCKSETNONBLOCKFAILED + \
 				std::string(std::strerror(errno)));
@@ -264,20 +265,30 @@ Client& Server::getClient(int fd)
 	throw (std::runtime_error(oss.str())); // remember to catch
 }
 
-Channel& Server::getChannel(const std::string& name, int clientFd) // Makes a channel if it does not exist CALLED FROM JOIN FUNCTION
+Channel& Server::getChannel(const std::string& name)
+{
+	const std::string truncated = name.substr(0, CHANNELLEN);
+	if (!isChannel(truncated))
+		throw (std::runtime_error("Invalid channel requested")); // Best way I could think of >_<
+	std::map<std::string, Channel>::iterator channelIterator = _channels.find(truncated);
+	return (channelIterator -> second);
+}
+
+Channel& Server::getChannel(const std::string& name, int clientFd) // gets or makes a channel if it doesn't exist BE CAREFUL WHEN CALLING OUTSIDE OF JOIN
 {
 	const std::string truncated = name.substr(0, CHANNELLEN);
 	std::map<std::string, Channel>::iterator channelIterator = _channels.find(truncated);
-	if (channelIterator == _channels.end())
+	if (!isChannel(truncated))
 		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);
 }
 
-
-const std::string Server::getTime() const
+const std::string Server::getTimeCreated() const
 {
 	std::string timestr = ctime(&_timeCreated);
 	return (timestr.substr(0, timestr.size() - 1)); // Remove the \n
 }
 
 size_t Server::getUserCount() const { return (_clients.size()); }
+bool Server::verifyPassword(Client& client) { return (client.getPassword() == _password); }
+bool Server::isChannel(const std::string& name) const { return (_channels.find(name) != _channels.end()); }

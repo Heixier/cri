@@ -16,6 +16,7 @@ class Numerics
 	public:
 		Numerics(Server& server);
 		const std::string &getNumeric(int code);
+		void respond(int fd, const std::string& customMsg);
 		void respond(int fd, int code, const std::string& prepend);
 		void respond(int fd, int code, const std::string& prepend, const std::string& append);
 
@@ -24,7 +25,7 @@ class Numerics
 		void sendNotice(int fd, const std::string& notice) const;
 
 		void usernameError(int fd, const std::string& error); // Send message and set to dead
-		void passError(int fd);
+		void passwdError(int fd);
 
 };
 

@@ -9,8 +9,7 @@
 // 	return;
 // }
 
-Client::Client(const std::string &password, const dummyClient& dummy):
-	_serverPassword(password),
+Client::Client(const dummyClient& dummy):
 	_registered(false),
 	_sockfd(dummy.fd),
 	_cliAddr(dummy.addr),
@@ -39,6 +38,8 @@ void	Client::setSockfd(int fd)
 void	Client::setPassword(const std::string& password) { _password = password; }
 void	Client::setUsername(const std::string& username, const std::string& realname) { _username = '~' + username.substr(0, 9), _realname = realname; }
 void	Client::setNickname(const std::string& nickname) { _nickname = nickname; }
+void	Client::setNickMask() { _nickMask = _nickname + '!' + _username + '@' + getIPAddr(); }
+void	Client::setRegistered() { _registered = true; }
 
 
 /* Description: Receives message, clean up the message, and append to _bufferRecv */
@@ -87,24 +88,13 @@ size_t		Client::getBufferSendSz()	const
 
 const std::string& Client::getBufferCmd() const { return (_bufferCmd); }
 const std::string& Client::getBufferSend() const { return (_bufferSend); }
-const std::string& Client::getNickname() const { return (_nickname); }
+const std::string& Client::getNickname() const { return ( _nickname.empty() ? _placeholderNick : _nickname); }
 const std::string& Client::getUsername() const { return (_username); }
+const std::string& Client::getPassword() const { return (_password); }
 const std::string& Client::getIPAddr() const { return (_ipAddr); }
-const std::string& Client::getFullUserInfo() const { return (_fullUserInfo); }
+const std::string& Client::getNickMask() const { return (_nickMask); }
 
 int Client::getSockfd() const { return (_sockfd); }
-
-bool Client::verifyPassword()
-{
-	if (_password == _serverPassword)
-	{
-		_fullUserInfo = _nickname + '!' + _username + '@' + getIPAddr(); // note to self go find out what the exclamation mark is for
-		_registered = true;
-		return (true);
-	}
-	else
-		return (false);
-}
 
 bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}

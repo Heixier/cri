@@ -31,7 +31,7 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[525] = "Key is not well-formed"; // ERR_INVALIDKEY - <client> <target_chan> :
 
 	// 324 RPL_CHANNELMODEIS
-	_code[331] = "No topic is set"; // RPL_NOTPIC
+	_code[331] = "No topic is set"; // RPL_NOTPIC - <client> <channel> :
 	// 332 and 333 handled in Channel::changeTopic()
 	
 	// 353
@@ -47,6 +47,14 @@ Numerics::Numerics(Server& server): _server(server)
 const std::string &Numerics::getNumeric(int code)
 {
 	return (_code[code]);
+}
+
+void Numerics::respond(int fd, const std::string& customMsg)
+{
+	std::ostringstream oss;
+
+	oss << ':' << SERVER_NAME << ' ' << customMsg << "\r\n";
+	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 
 // Respond to one client
@@ -74,7 +82,7 @@ void Numerics::sendWelcome(int fd)
 	
 	respond(fd, 001, clientNick, clientInfo);
 	respond(fd, 002, clientNick, SERVER_NAME);
-	respond(fd, 003, clientNick, _server.getTime());
+	respond(fd, 003, clientNick, _server.getTimeCreated());
 
 	// 004 RPL_MYINFO <client> <server_name> <version> <client_modes> <channel_modes> <channel_modes_with_params>
 	std::ostringstream myInfo;
@@ -119,7 +127,7 @@ void Numerics::usernameError(int fd, const std::string& username)
 	target.die();
 }
 
-void Numerics::passError(int fd)
+void Numerics::passwdError(int fd)
 {
 	Client& target = _server.getClient(fd);
 	std::ostringstream oss;

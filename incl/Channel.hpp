@@ -8,11 +8,16 @@ class Channel
 {
 	public:
 		bool isFull() const;
-		bool isInvited(int fd) const;
 		bool isEmpty() const;
+		bool isInvited(int fd) const;
+		bool isMember(int fd) const;
+		bool isOperator(int fd) const;
+
+		bool topicSet() const;
+		void showTopic(int clientFd) const;
+		void changeTopic(int clientFd, const std::string& topic);
 
 		void addMember(int clientFd, const std::string &key);
-		void changeTopic(int clientFd, const std::string& topic);
 		void broadcast(const std::string& message);	//for everyone whenn new user joins, part,mode change
 		void broadcast(const std::string& message, int exemptFD);	//for privmsg when you dont wanna talk to yourself
 
