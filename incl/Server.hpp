@@ -5,7 +5,6 @@
 #include "Client.hpp"
 #include "Numerics.hpp"
 #include "Commands.hpp"
-#include "Channel.hpp"
 
 /* Type Definitions - Alias */
 typedef	std::vector<struct pollfd>				vecPFD;

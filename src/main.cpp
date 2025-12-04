@@ -46,7 +46,6 @@ int main(int argc, char *argv[])
 	{
 		std::cerr << RED << "Unknown error\n";
 	}
-
 	return (0);
 }
 

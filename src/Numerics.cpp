@@ -12,7 +12,7 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[412] = "No text to send"; // ERR_NOTEXTTOSEND - <client> :
 	_code[417] = "Input line was too long"; // ERR_INPUTTOOLONG - <client> :
 	_code[421] = "Unknown command"; // ERR_UNKNOWNCOMMAND - <client> <command> :msg goes after the colon
-	_code[422] = "No MOTD file was found"; // ERR_NOMOTD - <client> :
+	_code[422] = "MOTD file could not be loaded due to insufficient funds"; // ERR_NOMOTD - <client> :
 	_code[431] = "No nickname given"; // ERR_NONICKNAMEGIVEN - <client> :
 	_code[432] = "Erroneous nickname"; // ERR_ERRONEUSNICKNAME - <client> <nick> :
 	_code[433] = "Nickname is already in use"; // ERR_NICKNAMEINUSE - <client> <nick> :
@@ -30,9 +30,10 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[482] = "You're not channel operator"; // ERR_CHANOPRIVSNEEDED - <client> <channel> :
 	_code[525] = "Key is not well-formed"; // ERR_INVALIDKEY - <client> <target_chan> :
 
-	// 324
-	// 331
-	// 332
+	// 324 RPL_CHANNELMODEIS
+	_code[331] = "No topic is set"; // RPL_NOTPIC
+	// 332 and 333 handled in Channel::changeTopic()
+	
 	// 353
 	// 366
 

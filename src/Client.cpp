@@ -105,6 +105,7 @@ bool Client::verifyPassword()
 bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}
 void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }
+void Client::resetRegistration() { _username.clear(), _nickname.clear(); }
 
 void Client::die() { _alive = false; }
 bool Client::isDead() const { return (_alive); }

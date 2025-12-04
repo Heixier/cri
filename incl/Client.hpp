@@ -1,7 +1,6 @@
 #ifndef CLIENT_HPP
 # define CLIENT_HPP
 
-#include "Server.hpp"
 #include "Definitions.hpp"
 
 class Client
@@ -38,6 +37,7 @@ class Client
 		bool				isRegistered() const;
 		bool				hasPassword() const;
 		void				addToSendBuffer(const std::string& message);
+		void				resetRegistration();
 
 		void				die();
 		bool				isDead() const;

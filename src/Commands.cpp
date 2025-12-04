@@ -3,6 +3,7 @@
 #include "../incl/Client.hpp"
 #include "../incl/Numerics.hpp"
 #include "../incl/Definitions.hpp"
+#include "../incl/Channel.hpp"
 
 const std::vector<std::string> Commands::ircSplit(const std::string& msg)
 {
@@ -91,14 +92,13 @@ void Commands::_joinCommand(const std::vector<std::string>& args, Client& client
 	_server.getChannel(channelName, client.getSockfd()).addMember(client.getSockfd(), key);
 }
 
-// BUG: PASS USER PASS NICK will take the second PASS and be valid this is incorrect, needs to be PASS THEN NICK/USER
-// TODO FIX BUG
 void Commands::_passCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (_alreadyRegisteredError(client))
 		return;
 	if (_needMoreParamsError(args.size(), 2, client, "PASS"))
 		return;
+	client.resetRegistration();
 	client.setPassword(args[1]);
 }
 

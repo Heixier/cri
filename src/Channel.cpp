@@ -32,7 +32,15 @@ void Channel::addMember(int clientFd, const std::string& key)
 	}
 	_members.insert(clientFd);
 
-	// Broadcast join message and send channel info messages to client TODO
+	// Broadcast join message to everyone, and send channel info messages to client TODO
+}
+
+void Channel::changeTopic(int clientFd, const std::string& topic)
+{
+	// NOT ON CHANNEL 442 ERR
+	// ERR CHANOPRIVSNEEDED  482
+
+	
 }
 
 // Does invite list persist between +i and -i modes?

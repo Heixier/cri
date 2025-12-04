@@ -2,9 +2,7 @@
 #define CHANNEL_HPP
 
 #include "Server.hpp"
-#include "Client.hpp"
 #include "Numerics.hpp"
-#include "Definitions.hpp"
 
 class Channel
 {
@@ -14,6 +12,7 @@ class Channel
 		bool isEmpty() const;
 
 		void addMember(int clientFd, const std::string &key);
+		void changeTopic(int clientFd, const std::string& topic);
 		void broadcast(const std::string& message);
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);

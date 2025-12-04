@@ -4,8 +4,8 @@
 class Server;
 class Client;
 
-#include "Numerics.hpp"
 #include "Definitions.hpp"
+#include "Numerics.hpp"
 
 class Commands
 {
