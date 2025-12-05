@@ -75,7 +75,7 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	}
 	else // Invalid command
 	{
-		if (!client.isRegistered() || command == "AUTHENTICATE" || command == "CAP") // Not handling SASL and CAP (one more I forgot)
+		if (!client.isRegistered() || command == "AUTHENTICATE" || command == "CAP" || command == "PING") // Not handling SASL and CAP (one more I forgot)
 			return;
 		response << client.getNickname() << ' ' << command;
 		_numerics.respond(client.getSockfd(), 421, response.str());
@@ -104,7 +104,7 @@ void Commands::passCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (alreadyRegisteredError(client))
 		return;
-	if (needMoreParamsError(args.size(), 2, client, "PASS"))
+	if (needMoreParamsError(args.size(), 2, client, args[0]))
 		return;
 	client.resetRegistration(); // Ensure PASS is always the first
 	client.setPassword(args[1]);
@@ -114,7 +114,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (!client.hasPassword())
 		return;
-	if (needMoreParamsError(args.size(), 2, client, "NICK"))
+	if (needMoreParamsError(args.size(), 2, client, args[0]))
 		return;
 
 
@@ -159,7 +159,7 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 // Format: <channel>, <key>
 void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (needMoreParamsError(args.size(), 2, client, "JOIN"))
+	if (needMoreParamsError(args.size(), 2, client, args[0]))
 		return;
 	const std::string channelName = args[1];
 	const std::string key = args.size() > 2 ? args[2] : "";
@@ -177,7 +177,7 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 void Commands::topicCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
-	if (needMoreParamsError(args.size(), 2, client, "TOPIC"))
+	if (needMoreParamsError(args.size(), 2, client, args[0]))
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;
@@ -204,8 +204,30 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 	// :zirconium.libera.chat 324 fourthbestman #doormat +Cnstlk 5 key << Look at this ordering
 
 }
-void Commands::partCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::quitCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+
+// Same as JOIN, can fully implement if you want to support multi-channel parting, but should not need
+// In addition, it doesn't seem like libera or EFnet handles the <reason> field, so just ignore as well
+void Commands::partCommand(const std::vector<std::string>& args, Client& client)
+{
+	if (needMoreParamsError(args.size(), 2, client, args[0]))
+		return;
+	if (noSuchChannelError(client, args[1]))
+		return;
+
+	// note to MJ: handle 442 not on channel error, refer to Channel::changeTopic()
+
+	// partClient does not broadcast correctly yet, neither does QUIT
+
+	Channel& channel = _server.getChannel(args[1]);
+	channel.partClient(client.getSockfd());
+}
+void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
+{
+	(void)args, (void)client;
+	return;
+
+	_server.removeClientFromChannels(client); // something like this
+}
 
 bool Commands::needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const
 {

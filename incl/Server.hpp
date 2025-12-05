@@ -33,6 +33,7 @@ class Server
 		// Utility
 		bool				verifyPassword(Client& client);
 		bool				isChannel(const std::string& name) const;
+		void				removeClientFromChannels(const Client &client);
 
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later

@@ -89,7 +89,7 @@ void Channel::changeTopic(int clientFd, const std::string& topic)
 	std::ostringstream response;
 
 	Client& author = _server.getClient(clientFd);
-	if (!isMember(clientFd))
+	if (!isMember(clientFd)) // Not on Channel
 	{
 		response << author.getNickname() << ' ' << _name;
 		_numerics.respond(clientFd, 442, response.str());
@@ -113,7 +113,21 @@ void Channel::changeTopic(int clientFd, const std::string& topic)
 	broadcast(response.str());
 }
 
-// Does invite list persist between +i and -i modes?
+// Does invite list persist between +i and -i modes? YES (so don't clear)
+void Channel::inviteClient(int clientFd)
+{
+	_invited.insert(clientFd);
+	// NEED TO MESSAGE THE CLIENT TELL THEM THEY HAVE BEEN INVITED
+}
+
+// Erase a client from the Channel, use for PART and QUIT, or client.die()
+void Channel::partClient(int clientFd)
+{
+	_members.erase(clientFd);
+	_operators.erase(clientFd);
+	_invited.erase(clientFd);
+}
+
 void Channel::broadcast(const std::string &message)
 {
 	std::set<int>::iterator it;
@@ -121,5 +135,7 @@ void Channel::broadcast(const std::string &message)
 	for (it = _members.begin(); it != _members.end(); ++it)
 		_server.getClient(*it).addToSendBuffer(message.c_str());
 }
+
+
 
 Channel::~Channel() { }
