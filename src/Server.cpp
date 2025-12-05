@@ -120,7 +120,7 @@ void	Server::_handlePollEvents()
 	itMapCli		itCli;
 	int				readRes = 0;
 	int				sendRes = 0;
-	vecItVecPFD		cliRemove;
+	setItVecPFD		cliRemove;
 
 	while (!g_term)
 	{
@@ -182,12 +182,13 @@ void	Server::_handlePollEvents()
 
 			//After parsing commands from the client, check if there are any clients that should quit already and add them to the cliRemove
 			if (!itCli->second.isAlive())
-				cliRemove.push_back(it);
+				cliRemove.insert(it);
 		}
 
 		//remove all the clients whose connections are closed from the cliRem
-		for (size_t i = 0; i < cliRemove.size(); ++i)
-			this->_closeClientConn(cliRemove[i]);
+		// for (size_t i = 0; i < cliRemove.size(); ++i)
+		for (itSetItVecPFD it = cliRemove.begin(); it != cliRemove.end(); ++it)
+			this->_closeClientConn((const itVecPFD)*it);	//double check this
 		cliRemove.clear();
 	}
 	std::cout << "Signal stop\n";

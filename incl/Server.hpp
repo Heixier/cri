@@ -11,7 +11,9 @@ typedef	std::vector<struct pollfd>				vecPFD;
 typedef	std::vector<struct pollfd>::iterator	itVecPFD;
 typedef	std::map<int, Client>					mapCli;
 typedef	std::map<int, Client>::iterator			itMapCli;
-typedef	std::vector<itVecPFD>					vecItVecPFD;
+typedef	std::set<itVecPFD>						setItVecPFD;
+typedef	std::set<itVecPFD>::iterator			itSetItVecPFD;
+
 
 /* Forward declaration to avoid circular include */
 class Client;

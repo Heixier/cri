@@ -32,6 +32,17 @@ void set_signals()
 
 int main(int argc, char *argv[])
 {
+	std::set<int>	s1;
+
+	s1.insert(1);
+	s1.insert(1);
+	s1.insert(2);
+	for (std::set<int>::iterator it = s1.begin(); it != s1.end(); ++it)
+	{
+		std::cout << *it << std::endl;
+	}
+
+	sleep(100);
 	//clean up first and try to compile in the main branch first
 	try
 	{

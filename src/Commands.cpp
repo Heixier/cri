@@ -213,6 +213,7 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::string	quitMsg;
 
+	std::cout << "Reached quit " << std::endl;
 	if (args.size() > 1)
 		quitMsg = args[1];
 	else
@@ -220,7 +221,9 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 	for (itVecChan it = client.getChan().begin(); it != client.getChan().end(); ++it)
 	{
 		//find the channel and broadcast the quit message
-		_server.getChannel(*it).broadcast(quitMsg, client.getSockfd());
+		// _server.getChannel(*it).broadcast(quitMsg, client.getSockfd());
+		_server.getChannel(*it).broadcast(quitMsg);
+
 		//part command from the channel -> to add later
 	}
 	client.die();
