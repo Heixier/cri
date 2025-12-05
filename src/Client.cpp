@@ -17,6 +17,7 @@ Client::Client(const dummyClient& dummy):
 	_bufferRecv(""),
 	_bufferCmd(""),
 	_bufferSend(""),
+	_bufferDie(""),
 	_placeholderNick("*"),
 	_alive(true)
 {
@@ -40,6 +41,11 @@ void	Client::setUsername(const std::string& username, const std::string& realnam
 void	Client::setNickname(const std::string& nickname) { _nickname = nickname; }
 void	Client::setNickMask() { _nickMask = _nickname + '!' + _username + '@' + getIPAddr(); }
 void	Client::setRegistered() { setNickMask(), _registered = true; }
+void	Client::addMyChan(std::string name)
+{
+	const std::string truncated = name.substr(0, CHANNELLEN);
+	this->_myChan.push_back(truncated);
+}
 
 
 /* Description: Receives message, clean up the message, and append to _bufferRecv */
@@ -93,6 +99,8 @@ const std::string& Client::getUsername() const { return (_username); }
 const std::string& Client::getPassword() const { return (_password); }
 const std::string& Client::getIPAddr() const { return (_ipAddr); }
 const std::string& Client::getNickMask() const { return (_nickMask); }
+vecChan& Client::getChan() { return (_myChan); }
+
 
 int Client::getSockfd() const { return (_sockfd); }
 

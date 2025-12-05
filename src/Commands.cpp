@@ -168,6 +168,7 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 
 	// Channel class handles the rest
 	_server.getChannel(channelName, client.getSockfd()).addMember(client.getSockfd(), key);
+	client.addMyChan(channelName);
 }
 
 void Commands::topicCommand(const std::vector<std::string>& args, Client& client)
@@ -206,7 +207,24 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 
 }
 void Commands::partCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::quitCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+
+
+void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
+{
+	std::string	quitMsg;
+
+	if (args.size() > 1)
+		quitMsg = args[1];
+	else
+		quitMsg = DEFAULT_QUITMSG;
+	for (itVecChan it = client.getChan().begin(); it != client.getChan().end(); ++it)
+	{
+		//find the channel and broadcast the quit message
+		_server.getChannel(*it).broadcast(quitMsg, client.getSockfd());
+		//part command from the channel -> to add later
+	}
+	client.die();
+}
 
 bool Commands::needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const
 {

@@ -39,6 +39,8 @@ extern volatile sig_atomic_t g_term;
 #define ERR_SOCKSETNONBLOCKFAILED "[ERROR] Set socket as non-blocking failed: "
 #define ERR_POLLFAILED "[ERROR] Polling failed: "
 
+#define DEFAULT_QUITMSG "Cri me a river"
+
 #define PORT_MIN 1024
 #define PORT_MAX 65535
 #define CLIENT_BUFFSZ 1000

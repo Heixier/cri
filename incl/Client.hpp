@@ -3,6 +3,11 @@
 
 #include "Definitions.hpp"
 
+/* Type Definitions - Alias */
+typedef	std::vector<std::string>			vecChan;
+typedef	std::vector<std::string>::iterator	itVecChan;
+
+
 class Client
 {
 	public:
@@ -22,6 +27,7 @@ class Client
 		void				setNickname(const std::string& nickname);
 		void				setNickMask();
 		void				setRegistered();
+		void				addMyChan(std::string name);
 
 		/* Getters */
 		struct sockaddr_in*	getCliAddr();
@@ -36,6 +42,7 @@ class Client
 		const std::string&	getPassword() const;
 		const std::string&	getIPAddr() const;
 		const std::string&	getNickMask() const; // <nick>!<user>@<ipaddr>
+		vecChan&			getChan();
 
 		/* Utility */
 		bool				isRegistered() const;
@@ -64,6 +71,7 @@ class Client
 		std::string			_bufferRecv;
 		std::string			_bufferCmd;
 		std::string			_bufferSend;
+		std::string			_bufferDie;
 		std::string			_password;
 		std::string			_username;
 		std::string			_realname;
@@ -72,6 +80,7 @@ class Client
 		std::string			_ipAddr;
 		std::string			_nickMask;
 		bool				_alive;
+		vecChan				_myChan;
 };
 
 
