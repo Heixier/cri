@@ -273,7 +273,7 @@ Channel& Server::getChannel(const std::string& name)
 	return (channelIterator -> second);
 }
 
-Channel& Server::getChannel(const std::string& name, int clientFd) // gets or makes a channel if it doesn't exist BE CAREFUL WHEN CALLING OUTSIDE OF JOIN
+Channel& Server::getOrCreateChannel(const std::string& name, int clientFd)
 {
 	const std::string truncated = name.substr(0, CHANNELLEN);
 	std::map<std::string, Channel>::iterator channelIterator = _channels.find(truncated);

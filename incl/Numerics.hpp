@@ -24,8 +24,8 @@ class Numerics
 		// void sendJoin(); // NOT DONE ? UNNECESSARY?
 		void sendNotice(int fd, const std::string& notice) const;
 
-		void usernameError(int fd, const std::string& error); // Send message and set to dead
-		void passwdError(int fd);
+		void fatalUsernameError(int fd, const std::string& error); // Send message and set to dead
+		void fatalPasswordError(int fd);
 
 };
 

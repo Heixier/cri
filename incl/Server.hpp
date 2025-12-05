@@ -25,7 +25,7 @@ class Server
 		// Getters
 		Client&				getClient(int fd); // This will THROW AN EXCEPTION if there's no client
 		Channel&			getChannel(const std::string& name);
-		Channel&			getChannel(const std::string& name, int clientFd);
+		Channel&			getOrCreateChannel(const std::string& name, int clientFd);
 
 		size_t				getUserCount() const;
 		const std::string	getTimeCreated() const;

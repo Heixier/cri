@@ -92,7 +92,7 @@ void Commands::tryRegister(Client& client)
 		{
 			std::cout << "wrong password\n";
 			_numerics.respond(client.getSockfd(), 464, client.getNickname());
-			_numerics.passwdError(client.getSockfd());
+			_numerics.fatalPasswordError(client.getSockfd());
 			return;
 		}
 		client.setRegistered();
@@ -145,7 +145,7 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 		if (!std::isalnum(args[1][i]) && args[1][i] != '~')
 		{
 			_numerics.sendNotice(client.getSockfd(), "Your username is invalid. Please make sure that your username only contains alphanumeric characters.");
-			_numerics.usernameError(client.getSockfd(), "Invalid username");
+			_numerics.fatalUsernameError(client.getSockfd(), "Invalid username");
 			return;
 		}
 	}
@@ -164,10 +164,14 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 	const std::string channelName = args[1];
 	const std::string key = args.size() > 2 ? args[2] : "";
 
-	 // BUG JOIN NEEDS TO HAVE # IN FRONT OF IT
+	if (args[1][0] != '#') // Ensure channel prefix
+	{
+		noSuchChannelError(client, args[1]);
+		return;
+	}
 
-	// Channel class handles the rest
-	_server.getChannel(channelName, client.getSockfd()).addMember(client.getSockfd(), key);
+	Channel& channel = _server.getOrCreateChannel(channelName, client.getSockfd());
+	channel.addMember(client.getSockfd(), key);
 }
 
 void Commands::topicCommand(const std::vector<std::string>& args, Client& client)
@@ -175,14 +179,9 @@ void Commands::topicCommand(const std::vector<std::string>& args, Client& client
 	std::ostringstream response;
 	if (needMoreParamsError(args.size(), 2, client, "TOPIC"))
 		return;
-	if (!_server.isChannel(args[1])) // ERR_NOSUCHCHANNEL
-	{
-		response << client.getNickname() << ' ' << args[1];
-		_numerics.respond(client.getSockfd(), 403, response.str());
+	if (noSuchChannelError(client, args[1]))
 		return;
-	}
 
-	// Channel class handles the rest
 	Channel& channel = _server.getChannel(args[1]);
 	if (args.size() == 2)
 		channel.showTopic(client.getSockfd());
@@ -224,5 +223,17 @@ bool Commands::alreadyRegisteredError(const Client& client) const
 {
 	if (client.isRegistered())
 		return (_numerics.respond(client.getSockfd(), 462, client.getNickname()), true);
+	return (false);
+}
+
+bool Commands::noSuchChannelError(const Client& client, const std::string& target) const
+{
+	std::ostringstream response;
+	if (!_server.isChannel(target))
+	{
+		response << client.getNickname() << ' ' << target;
+		_numerics.respond(client.getSockfd(), 403, response.str());
+		return (true);
+	}
 	return (false);
 }

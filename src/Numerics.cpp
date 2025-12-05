@@ -117,7 +117,7 @@ void Numerics::sendNotice(int fd, const std::string& notice) const
 	target.addToSendBuffer(oss.str());
 }
 
-void Numerics::usernameError(int fd, const std::string& username)
+void Numerics::fatalUsernameError(int fd, const std::string& username)
 {
 	Client& target = _server.getClient(fd);
 	std::ostringstream oss;
@@ -127,7 +127,7 @@ void Numerics::usernameError(int fd, const std::string& username)
 	target.die();
 }
 
-void Numerics::passwdError(int fd)
+void Numerics::fatalPasswordError(int fd)
 {
 	Client& target = _server.getClient(fd);
 	std::ostringstream oss;

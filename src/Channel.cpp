@@ -55,6 +55,11 @@ void Channel::addMember(int clientFd, const std::string& key)
 	_members.insert(clientFd);
 
 	// Broadcast join message to everyone, and send channel info messages to client TODO
+
+	// JOIN message
+	// TOPIC 332 and 333 if topic exists, else ignore
+	// LIST OF USERS 353 ending with 356
+
 }
 
 void Channel::showTopic(int clientFd) const
