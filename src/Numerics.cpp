@@ -53,7 +53,7 @@ void Numerics::respond(int fd, const std::string& customMsg)
 {
 	std::ostringstream oss;
 
-	oss << SERVER_PREPEND << customMsg << "\r\n";
+	oss << SERVER_PREPEND << customMsg;
 	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 
@@ -62,7 +62,7 @@ void Numerics::respond(int fd, int code, const std::string& prepend)
 {
 	std::ostringstream oss;
 	
-	oss << SERVER_PREPEND << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << "\r\n";
+	oss << SERVER_PREPEND << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code];
 	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 
@@ -70,7 +70,7 @@ void Numerics::respond(int fd, int code, const std::string& prepend, const std::
 {
 	std::ostringstream oss;
 	
-	oss << SERVER_PREPEND << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << ' ' << append << "\r\n";
+	oss << SERVER_PREPEND << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << ' ' << append;
 	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 
@@ -86,22 +86,22 @@ void Numerics::sendWelcome(int fd)
 
 	// 004 RPL_MYINFO <client> <server_name> <version> <client_modes> <channel_modes> <channel_modes_with_params>
 	std::ostringstream myInfo;
-	myInfo << ':' << SERVER_NAME << " 004 " << clientNick << ' ' << SERVER_NAME << " dev-dev i itkol kol\r\n";
+	myInfo << ':' << SERVER_NAME << " 004 " << clientNick << ' ' << SERVER_NAME << " dev-dev i itkol kol";
 	_server.getClient(fd).addToSendBuffer(myInfo.str());
 
 	// 005 RPL_ISUPPORT 
 	std::ostringstream iSupport;
-	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 :are supported by this fake server\r\n";
+	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 :are supported by this free server";
 	_server.getClient(fd).addToSendBuffer(iSupport.str());
 
 	// 251 RPL_LUSERCLIENT
 	std::ostringstream lUserClient;
-	lUserClient << ':' << SERVER_NAME << " 251 " << clientNick << " :There are " << _server.getUserCount() << " users and 0 invisible on 1 servers\r\n";
+	lUserClient << ':' << SERVER_NAME << " 251 " << clientNick << " :There are " << _server.getUserCount() << " users and 0 invisible on 1 servers";
 	_server.getClient(fd).addToSendBuffer(lUserClient.str());
 
 	// 255 RPL_LUSERME
 	std::ostringstream lUserMe;
-	lUserMe << ':' << SERVER_NAME << " 255 " << clientNick << " :I have " << _server.getUserCount() << " clients and 1 servers\r\n";
+	lUserMe << ':' << SERVER_NAME << " 255 " << clientNick << " :I have " << _server.getUserCount() << " clients and 1 servers";
 	_server.getClient(fd).addToSendBuffer(lUserMe.str());
 
 	// No MOTD hehe
@@ -113,7 +113,7 @@ void Numerics::sendNotice(int fd, const std::string& notice) const
 	Client& target = _server.getClient(fd);
 	std::ostringstream oss;
 
-	oss << ':' << SERVER_NAME << " NOTICE " << target.getNickname() << " :*** " << notice << "\r\n";
+	oss << ':' << SERVER_NAME << " NOTICE " << target.getNickname() << " :*** " << notice;
 	target.addToSendBuffer(oss.str());
 }
 
@@ -122,7 +122,7 @@ void Numerics::fatalUsernameError(int fd, const std::string& username)
 	Client& target = _server.getClient(fd);
 	std::ostringstream oss;
 
-	oss << "ERROR :Closing Link: " << target.getIPAddr() << " (Invalid username [" << username << "])\r\n";
+	oss << "ERROR :Closing Link: " << target.getIPAddr() << " (Invalid username [" << username << "])";
 	target.addToSendBuffer(oss.str());
 	target.die();
 }
@@ -132,7 +132,7 @@ void Numerics::fatalPasswordError(int fd)
 	Client& target = _server.getClient(fd);
 	std::ostringstream oss;
 
-	oss << "ERROR :Closing Link: " << target.getIPAddr() << "(Invalid password)\r\n";
+	oss << "ERROR :Closing Link: " << target.getIPAddr() << "(Invalid password)";
 	target.addToSendBuffer(oss.str());
 	target.die();
 }

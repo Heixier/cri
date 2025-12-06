@@ -12,10 +12,11 @@ class Channel
 		bool isInvited(int fd) const;
 		bool isMember(int fd) const;
 		bool isOperator(int fd) const;
+		const std::string getName() const;
 
 		bool topicSet() const;
 		void showTopic(int clientFd) const;
-		void changeTopic(int clientFd, const std::string& topic);
+		void changeTopic(int clientFd, const std::string& channelName, const std::string& topic);
 
 		void showNames(int clientFd) const;
 

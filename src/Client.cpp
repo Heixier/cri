@@ -104,7 +104,7 @@ bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}
 bool Client::hasUsername() const { return (!_username.empty()); }
 bool Client::hasNickname() const { return (!_nickname.empty()); }
-void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }
+void Client::addToSendBuffer(const std::string& message) { _bufferSend += message + "\r\n"; }
 void Client::resetRegistration() { _username.clear(), _nickname.clear(); }
 void Client::die() { _alive = false; }
 bool Client::isAlive() const { return (_alive); }

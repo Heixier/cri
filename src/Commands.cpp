@@ -189,7 +189,7 @@ void Commands::topicCommand(const std::vector<std::string>& args, Client& client
 	if (args.size() == 2)
 		channel.showTopic(client.getSockfd());
 	else
-		channel.changeTopic(client.getSockfd(), args[2]);
+		channel.changeTopic(client.getSockfd(), channel.getName(), args[2]);
 }
 
 void Commands::namesCommand(const std::vector<std::string>& args, Client& client)

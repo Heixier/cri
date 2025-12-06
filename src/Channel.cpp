@@ -23,6 +23,7 @@ bool Channel::isEmpty() const { return (_members.empty()); }
 bool Channel::isMember(int fd) const { return (_members.find(fd) != _members.end()); }
 bool Channel::isOperator(int fd) const { return (_operators.find(fd) != _operators.end()); }
 bool Channel::isInvited(int fd) const { return (_invited.find(fd) != _invited.end()); }
+const std::string Channel::getName() const { return (_name); }
 
 bool Channel::topicSet() const { return (!_topic.empty()); }
 
@@ -58,7 +59,7 @@ void Channel::memberJoin(int clientFd, const std::string& key)
 	_members.insert(clientFd); // std::set will ignore if already added
 
 	// JOIN message broadcast
-	response << ':' << _server.getClient(clientFd).getNickMask() << " JOIN " << _name << "\r\n";
+	response << ':' << _server.getClient(clientFd).getNickMask() << " JOIN " << _name;
 	broadcast(response.str());
 
 	// TODO SEND MODE INFO TO CLIENT
@@ -126,7 +127,7 @@ void Channel::showTopic(int clientFd) const
 	_numerics.respond(clientFd, response.str());
 }
 
-void Channel::changeTopic(int clientFd, const std::string& topic)
+void Channel::changeTopic(int clientFd, const std::string& channelName, const std::string& topic)
 {
 	std::ostringstream response;
 
@@ -143,7 +144,6 @@ void Channel::changeTopic(int clientFd, const std::string& topic)
 		_numerics.respond(clientFd, 482, response.str());
 		return;
 	}
-	std::cout << "Changing topic to '" << topic << std::endl;
 	if (topic.empty())
 		_topic.clear();
 	else
@@ -151,7 +151,7 @@ void Channel::changeTopic(int clientFd, const std::string& topic)
 	_topicCreator = author.getNickMask();
 	_topicCreatedTime = std::time(0);
 
-	response << ':' << _topicCreator << " TOPIC :" << _topic << "\r\n";
+	response << ':' << _topicCreator << " TOPIC " << channelName << " :" << _topic;
 	broadcast(response.str());
 }
 
@@ -175,7 +175,7 @@ void Channel::broadcast(const std::string &message)
 	std::set<int>::iterator it;
 	
 	for (it = _members.begin(); it != _members.end(); ++it)
-		_server.getClient(*it).addToSendBuffer(message.c_str());
+		_server.getClient(*it).addToSendBuffer(message);
 }
 
 // Prepend '@' if operator
