@@ -17,12 +17,16 @@ class Channel
 		void showTopic(int clientFd) const;
 		void changeTopic(int clientFd, const std::string& topic);
 
-		void addMember(int clientFd, const std::string &key);
+		void showNames(int clientFd) const;
+
+		void memberJoin(int clientFd, const std::string &key);
 		void broadcast(const std::string& message);	//for everyone whenn new user joins, part,mode change
 		void broadcast(const std::string& message, int exemptFD);	//for privmsg when you dont wanna talk to yourself
 
 		void inviteClient(int clientFd);
 		void partClient(int clientFd);
+
+		const std::string getNicknameWithRole(int clientFd) const;
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();

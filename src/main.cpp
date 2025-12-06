@@ -41,7 +41,7 @@ int main(int argc, char *argv[])
 	}
 	catch (const std::exception& e)
 	{
-		std::cerr << RED << e.what() << std::endl;
+		std::cerr << RED << e.what() << END << '\n';
 	}
 	catch (...)
 	{

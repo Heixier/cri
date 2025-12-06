@@ -49,6 +49,7 @@ extern volatile sig_atomic_t g_term;
 #define CMDSEPARATOR "\r\n"
 
 #define SERVER_NAME "cri.irc.net"
+#define SERVER_PREPEND ":cri.irc.net "
 
 // Not sure where to put structs; can shift later
 

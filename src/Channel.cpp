@@ -31,44 +31,83 @@ bool Channel::topicSet() const { return (!_topic.empty()); }
 2. Channel limit
 3. Invite only (bypasses limit but not key)
 */
-void Channel::addMember(int clientFd, const std::string& key)
+void Channel::memberJoin(int clientFd, const std::string& key)
 {
 	std::ostringstream response;
+	const std::string clientNick = _server.getClient(clientFd).getNickname();
+
 	if (!_key.empty() && key != _key)
 	{
-		response << _server.getClient(clientFd).getNickname() << ' ' << _name;
+		response << clientNick << ' ' << _name;
 		_numerics.respond(clientFd, 475, response.str());
 		return;
 	}
 	if (isFull() && !isInvited(clientFd))
 	{
-		response << _server.getClient(clientFd).getNickname() << ' ' << _name;
+		response << clientNick << ' ' << _name;
 		_numerics.respond(clientFd, 471, response.str());
 		return;
 	}
 	if (_inviteOnly && !isInvited(clientFd)) // Not invited
 	{
-		response << _server.getClient(clientFd).getNickname() << ' ' << _name;
+		response << clientNick << ' ' << _name;
 		_numerics.respond(clientFd, 473, response.str());
 		return;
 	}
-	_members.insert(clientFd);
+	_members.insert(clientFd); // std::set will ignore if already added
 
 	// Broadcast join message to everyone, and send channel info messages to client TODO
 
 	// JOIN message
-	// TOPIC 332 and 333 if topic exists, else ignore
-	// LIST OF USERS 353 ending with 356
+	response << ':' << _server.getClient(clientFd).getNickMask() << " JOIN " << _name;
+	_numerics.respond(clientFd, response.str());
 
+	// TOPIC 332 and 333 if topic exists, else ignore
+	if (topicSet())
+	{
+		response.str("");
+		response << "332 " << clientNick << ' ' << _name << " :" << _topic;
+		_numerics.respond(clientFd, response.str());
+	
+		response.str(""); // clear
+		response << "333 " << clientNick << ' ' << _name << ' ' << _topicCreator << ' ' << _topicCreatedTime;
+		_numerics.respond(clientFd, response.str());
+	}
+
+	// /NAMES
+	showNames(clientFd);
+}
+
+// 353 RPL_NAMRPLY and 366 RPL_ENDOFNAMES
+void Channel::showNames(int clientFd) const
+{
+	std::ostringstream response;
+	std::set<int>::iterator it;
+	size_t overhead = strlen(SERVER_PREPEND);
+
+	response << "353 " << _server.getClient(clientFd).getNickname() << " = " << _name << ' :';
+	for (it = _members.begin(); it != _members.end(); ++it)
+	{
+		const std::string nameToAdd = getNicknameWithRole(*it);
+		if (response.str().size() + overhead + nameToAdd.size() > MSG_MAX_LEN)
+		{
+			_numerics.respond(clientFd, response.str());
+			response.str("");
+			response << "353 " << _server.getClient(clientFd).getNickname() << " = " << _name << ' :';
+		}
+		response << ' ' << nameToAdd;
+	}
+	if (!response.str().empty())
+		_numerics.respond(clientFd, response.str());
+
+	_numerics.respond(clientFd, 366, _server.getClient(clientFd).getNickname());
 }
 
 void Channel::showTopic(int clientFd) const
 {
-	if (topicSet())
-		std::cout << "Topic is set: '" << _topic << "'" << std::endl;
-	else
-		std::cout << "Topic is not set: \'" << _topic << "\'\n";
 	std::ostringstream response;
+	const std::string clientNick = _server.getClient(clientFd).getNickname();
+
 	response << _server.getClient(clientFd).getNickname() << ' ' << _name;
 	if (!topicSet())
 	{
@@ -76,11 +115,11 @@ void Channel::showTopic(int clientFd) const
 		return;
 	}
 	response.str("");
-	response << "332 " << _server.getClient(clientFd).getNickname() << ' ' << _name << " :" << _topic;
+	response << "332 " << clientNick << ' ' << _name << " :" << _topic;
 	_numerics.respond(clientFd, response.str());
 
 	response.str(""); // clear
-	response << "333 " << _server.getClient(clientFd).getNickname() << ' ' << _name << ' ' << _topicCreator << ' ' << _topicCreatedTime;
+	response << "333 " << clientNick << ' ' << _name << ' ' << _topicCreator << ' ' << _topicCreatedTime;
 	_numerics.respond(clientFd, response.str());
 }
 
@@ -136,6 +175,11 @@ void Channel::broadcast(const std::string &message)
 		_server.getClient(*it).addToSendBuffer(message.c_str());
 }
 
-
+// Prepend '@' if operator
+const std::string Channel::getNicknameWithRole(int clientFd) const
+{
+	return (isOperator(clientFd) ? "@" + _server.getClient(clientFd).getNickname() :
+	_server.getClient(clientFd).getNickname());
+}
 
 Channel::~Channel() { }

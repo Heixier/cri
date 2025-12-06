@@ -34,8 +34,8 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[331] = "No topic is set"; // RPL_NOTPIC - <client> <channel> :
 	// 332 and 333 handled in Channel::changeTopic()
 	
-	// 353
-	// 366
+	// 353 Handled manually
+	_code[366] = "End of /NAMES list.";
 
 	// Welcome
 	_code[001] = "Welcome to the CRI.chat Internet Relay Chat Network!";
@@ -53,7 +53,7 @@ void Numerics::respond(int fd, const std::string& customMsg)
 {
 	std::ostringstream oss;
 
-	oss << ':' << SERVER_NAME << ' ' << customMsg << "\r\n";
+	oss << SERVER_PREPEND << customMsg << "\r\n";
 	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 
@@ -62,7 +62,7 @@ void Numerics::respond(int fd, int code, const std::string& prepend)
 {
 	std::ostringstream oss;
 	
-	oss << ':' << SERVER_NAME << ' ' << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << "\r\n";
+	oss << SERVER_PREPEND << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << "\r\n";
 	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 
@@ -70,7 +70,7 @@ void Numerics::respond(int fd, int code, const std::string& prepend, const std::
 {
 	std::ostringstream oss;
 	
-	oss << ':' << SERVER_NAME << ' ' << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << ' ' << append << "\r\n";
+	oss << SERVER_PREPEND << std::setfill('0') << std::setw(3) << code << ' ' << prepend << " :" << _code[code] << ' ' << append << "\r\n";
 	_server.getClient(fd).addToSendBuffer(oss.str());
 }
 
@@ -81,7 +81,7 @@ void Numerics::sendWelcome(int fd)
 	const std::string clientInfo = newcomer.getUsername() + '@' + newcomer.getIPAddr();
 	
 	respond(fd, 001, clientNick, clientInfo);
-	respond(fd, 002, clientNick, SERVER_NAME);
+	respond(fd, 002, clientNick, SERVER_NAME); // KIV
 	respond(fd, 003, clientNick, _server.getTimeCreated());
 
 	// 004 RPL_MYINFO <client> <server_name> <version> <client_modes> <channel_modes> <channel_modes_with_params>

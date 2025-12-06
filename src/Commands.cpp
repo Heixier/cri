@@ -49,6 +49,8 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	std::ostringstream	response;
 	std::string			command;
 
+	if (!client.isAlive())
+		return;
 	if (msg.empty()) // ignore empty messages // don't forget the /r/n format swhen splitting
 		return;
 	if (msg.length() > MSG_MAX_LEN) // Optionally, truncate the message like most servers do
@@ -171,7 +173,7 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 	}
 
 	Channel& channel = _server.getOrCreateChannel(channelName, client.getSockfd());
-	channel.addMember(client.getSockfd(), key);
+	channel.memberJoin(client.getSockfd(), key);
 }
 
 void Commands::topicCommand(const std::vector<std::string>& args, Client& client)
