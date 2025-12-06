@@ -121,8 +121,13 @@ void Channel::inviteClient(int clientFd)
 }
 
 // Erase a client from the Channel, use for PART and QUIT, or client.die()
-void Channel::partClient(int clientFd)
+void Channel::partClient(int clientFd, std::string &quitMsg)
 {
+	if(this->isMember(clientFd))
+	{
+		std::cerr << "isMember in channel\n";
+		this->broadcast(quitMsg);
+	}
 	_members.erase(clientFd);
 	_operators.erase(clientFd);
 	_invited.erase(clientFd);
@@ -131,7 +136,7 @@ void Channel::partClient(int clientFd)
 void Channel::broadcast(const std::string &message)
 {
 	std::set<int>::iterator it;
-	
+
 	for (it = _members.begin(); it != _members.end(); ++it)
 		_server.getClient(*it).addToSendBuffer(message.c_str());
 }

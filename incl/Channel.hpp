@@ -22,7 +22,7 @@ class Channel
 		void broadcast(const std::string& message, int exemptFD);	//for privmsg when you dont wanna talk to yourself
 
 		void inviteClient(int clientFd);
-		void partClient(int clientFd);
+		void partClient(int clientFd, std::string &quitMsg);
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();

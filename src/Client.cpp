@@ -21,11 +21,14 @@ Client::Client(const dummyClient& dummy):
 	_alive(true)
 {
 	_ipAddr = inet_ntoa(_cliAddr.sin_addr);
+	std::cout << "Creatng client with FD: " << _sockfd << std::endl;
 }
 
 Client::~Client()
 {
 	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
+	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
+
 	return;
 }
 
@@ -67,6 +70,7 @@ int	Client::sendMsg()
 	buf = this->_bufferSend.data();
 	bSent = send(this->_sockfd, buf, this->_bufferSend.size(), 0);
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
+
 	return (bSent);
 }
 
@@ -100,7 +104,13 @@ bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}
 bool Client::hasUsername() const { return (!_username.empty()); }
 bool Client::hasNickname() const { return (!_nickname.empty()); }
-void Client::addToSendBuffer(const std::string& message) { _bufferSend += message; }
+void Client::addToSendBuffer(const std::string& message) {
+
+	_bufferSend += message;
+	_bufferSend += CMDSEPARATOR;
+
+	std::cout << "I'm in buffer send: " << _bufferSend << std::endl;
+}
 void Client::resetRegistration() { _username.clear(), _nickname.clear(); }
 void Client::die() { _alive = false; }
 bool Client::isAlive() const { return (_alive); }
