@@ -32,6 +32,7 @@ class Commands
 		void kickCommand(const std::vector<std::string>& args, Client& client);
 		void inviteCommand(const std::vector<std::string>& args, Client& client);
 		void topicCommand(const std::vector<std::string>& args, Client& client);
+		void namesCommand(const std::vector<std::string>& args, Client& client);
 		void modeCommand(const std::vector<std::string>& args, Client& client);
 		void partCommand(const std::vector<std::string>& args, Client& client);
 		void quitCommand(const std::vector<std::string>& args, Client& client);

@@ -37,6 +37,7 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["KICK"] = &Commands::kickCommand;
 	_cmdList["INVITE"] = &Commands::inviteCommand;
 	_cmdList["TOPIC"] = &Commands::topicCommand;
+	_cmdList["NAMES"] = &Commands::namesCommand;
 	_cmdList["MODE"] = &Commands::modeCommand;
 	_cmdList["PART"] = &Commands::partCommand; // leave
 	_cmdList["QUIT"] = &Commands::quitCommand;
@@ -189,6 +190,17 @@ void Commands::topicCommand(const std::vector<std::string>& args, Client& client
 		channel.showTopic(client.getSockfd());
 	else
 		channel.changeTopic(client.getSockfd(), args[2]);
+}
+
+void Commands::namesCommand(const std::vector<std::string>& args, Client& client)
+{
+	if (args.size() < 2)
+	{
+		// list everybody on the server
+		return;
+	}
+	Channel& channel = _server.getChannel(args[1]);
+	channel.showNames(client.getSockfd());
 }
 
 void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }

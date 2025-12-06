@@ -85,7 +85,7 @@ void Channel::showNames(int clientFd) const
 	std::set<int>::iterator it;
 	size_t overhead = strlen(SERVER_PREPEND);
 
-	response << "353 " << _server.getClient(clientFd).getNickname() << " = " << _name << ' :';
+	response << "353 " << _server.getClient(clientFd).getNickname() << " = " << _name << " :";
 	for (it = _members.begin(); it != _members.end(); ++it)
 	{
 		const std::string nameToAdd = getNicknameWithRole(*it);
@@ -93,7 +93,7 @@ void Channel::showNames(int clientFd) const
 		{
 			_numerics.respond(clientFd, response.str());
 			response.str("");
-			response << "353 " << _server.getClient(clientFd).getNickname() << " = " << _name << ' :';
+			response << "353 " << _server.getClient(clientFd).getNickname() << " = " << _name << " :";
 		}
 		response << ' ' << nameToAdd;
 	}
