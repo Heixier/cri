@@ -187,8 +187,8 @@ void	Server::_handlePollEvents()
 
 		//remove all the clients whose connections are closed from the cliRem
 		// for (size_t i = 0; i < cliRemove.size(); ++i)
-		for (itSetItVecPFD it = cliRemove.begin(); it != cliRemove.end(); ++it)
-			this->_closeClientConn((const itVecPFD)*it);	//double check this
+		for (const itSetItVecPFD it = cliRemove.begin(); it != cliRemove.end(); ++it)
+			this->_closeClientConn(*it);	//double check this
 		cliRemove.clear();
 	}
 	std::cout << "Signal stop\n";
