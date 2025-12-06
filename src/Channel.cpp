@@ -34,7 +34,8 @@ bool Channel::topicSet() const { return (!_topic.empty()); }
 void Channel::memberJoin(int clientFd, const std::string& key)
 {
 	std::ostringstream response;
-	const std::string clientNick = _server.getClient(clientFd).getNickname();
+	Client& client= _server.getClient(clientFd);
+	const std::string clientNick = client.getNickname();
 
 	if (!_key.empty() && key != _key)
 	{
@@ -56,12 +57,12 @@ void Channel::memberJoin(int clientFd, const std::string& key)
 	}
 	_members.insert(clientFd); // std::set will ignore if already added
 
-	// Broadcast join message to everyone, and send channel info messages to client TODO
+	// JOIN message broadcast
+	response << ':' << _server.getClient(clientFd).getNickMask() << " JOIN " << _name << "\r\n";
+	broadcast(response.str());
 
-	// JOIN message
-	response << ':' << _server.getClient(clientFd).getNickMask() << " JOIN " << _name;
-	_numerics.respond(clientFd, response.str());
-
+	// TODO SEND MODE INFO TO CLIENT
+	
 	// TOPIC 332 and 333 if topic exists, else ignore
 	if (topicSet())
 	{
@@ -95,12 +96,14 @@ void Channel::showNames(int clientFd) const
 			response.str("");
 			response << "353 " << _server.getClient(clientFd).getNickname() << " = " << _name << " :";
 		}
-		response << ' ' << nameToAdd;
+		response << nameToAdd << ' ';
 	}
 	if (!response.str().empty())
 		_numerics.respond(clientFd, response.str());
 
-	_numerics.respond(clientFd, 366, _server.getClient(clientFd).getNickname());
+	response.str("");
+	response << _server.getClient(clientFd).getNickname() << ' ' << _name;
+	_numerics.respond(clientFd, 366, response.str());
 }
 
 void Channel::showTopic(int clientFd) const
