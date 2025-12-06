@@ -79,7 +79,7 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	{
 		if (!client.isRegistered() || command == "AUTHENTICATE" || command == "CAP" || command == "PING") // Not handling SASL and CAP (one more I forgot)
 			return;
-		response << client.getNickname() << ' ' << command;
+		response << client.getNickname() << ' ' << args[0]; // original command without caps
 		_numerics.respond(client.getSockfd(), 421, response.str());
 		return;
 	}
@@ -250,8 +250,6 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 	dyingBreath = ":" + client.getNickMask() + " " + args[0] + " :";
 	if (args.size() > 1)
 		dyingBreath += args[1];
-	else
-		dyingBreath += "";
 	std::cout << "Quit message: " << dyingBreath << std::endl;
 	_server.removeClientFromChannels(client, dyingBreath); // some`thing like this
 	client.die();

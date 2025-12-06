@@ -166,10 +166,7 @@ void Channel::inviteClient(int clientFd)
 void Channel::partClient(int clientFd, std::string &quitMsg)
 {
 	if(this->isMember(clientFd))
-	{
-		std::cerr << "isMember in channel\n";
 		this->broadcast(quitMsg);
-	}
 	_members.erase(clientFd);
 	_operators.erase(clientFd);
 	_invited.erase(clientFd);
