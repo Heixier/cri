@@ -197,7 +197,7 @@ void Commands::namesCommand(const std::vector<std::string>& args, Client& client
 	std::ostringstream response;
 	if (args.size() < 2)
 	{
-		// list everybody on the server
+		// list everybody on the server //TODO
 		return;
 	}
 	if (!_server.isChannel(args[1]))
