@@ -194,9 +194,16 @@ void Commands::topicCommand(const std::vector<std::string>& args, Client& client
 
 void Commands::namesCommand(const std::vector<std::string>& args, Client& client)
 {
+	std::ostringstream response;
 	if (args.size() < 2)
 	{
 		// list everybody on the server
+		return;
+	}
+	if (!_server.isChannel(args[1]))
+	{
+		response << client.getNickname() << ' ' << args[1];
+		_numerics.respond(client.getSockfd(), 366, response.str());
 		return;
 	}
 	Channel& channel = _server.getChannel(args[1]);
