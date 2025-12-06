@@ -25,7 +25,7 @@ class Channel
 		void broadcast(const std::string& message, int exemptFD);	//for privmsg when you dont wanna talk to yourself
 
 		void inviteClient(int clientFd);
-		void partClient(int clientFd);
+		void partClient(int clientFd, std::string &quitMsg);
 
 		const std::string getNicknameWithRole(int clientFd) const;
 

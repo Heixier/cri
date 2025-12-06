@@ -21,11 +21,14 @@ Client::Client(const dummyClient& dummy):
 	_alive(true)
 {
 	_ipAddr = inet_ntoa(_cliAddr.sin_addr);
+	std::cout << "Creatng client with FD: " << _sockfd << std::endl;
 }
 
 Client::~Client()
 {
 	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
+	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
+
 	return;
 }
 
@@ -71,6 +74,7 @@ int	Client::sendMsg()
 	buf = this->_bufferSend.data();
 	bSent = send(this->_sockfd, buf, this->_bufferSend.size(), 0);
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
+
 	return (bSent);
 }
 

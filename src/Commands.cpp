@@ -41,7 +41,6 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["MODE"] = &Commands::modeCommand;
 	_cmdList["PART"] = &Commands::partCommand; // leave
 	_cmdList["QUIT"] = &Commands::quitCommand;
-	_cmdList["TEST"] = &Commands::quitCommand;
 
 }
 
@@ -235,19 +234,27 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	if (noSuchChannelError(client, args[1]))
 		return;
 
+	std::string	partMsg;
+	partMsg = args[1];
 	// note to MJ: handle 442 not on channel error, refer to Channel::changeTopic()
 
 	// partClient does not broadcast correctly yet, neither does QUIT
 
 	Channel& channel = _server.getChannel(args[1]);
-	channel.partClient(client.getSockfd());
+	channel.partClient(client.getSockfd(), partMsg);
 }
 void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 {
-	(void)args, (void)client;
-	return;
+	std::string	dyingBreath;
 
-	_server.removeClientFromChannels(client); // something like this
+	dyingBreath = ":" + client.getNickMask() + " " + args[0] + " :";
+	if (args.size() > 1)
+		dyingBreath += args[1];
+	else
+		dyingBreath += "";
+	std::cout << "Quit message: " << dyingBreath << std::endl;
+	_server.removeClientFromChannels(client, dyingBreath); // some`thing like this
+	client.die();
 }
 
 bool Commands::needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const

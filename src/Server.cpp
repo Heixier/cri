@@ -293,12 +293,13 @@ size_t Server::getUserCount() const { return (_clients.size()); }
 bool Server::verifyPassword(Client& client) { return (client.getPassword() == _password); }
 bool Server::isChannel(const std::string& name) const { return (_channels.find(name) != _channels.end()); }
 
-void Server::removeClientFromChannels(const Client& client)
+void Server::removeClientFromChannels(const Client& client, std::string &msg)
 {
 	std::map<std::string, Channel>::iterator it;
 	for (it = _channels.begin(); it != _channels.end(); ++it)
 	{
-		if (it -> second.isMember(client.getSockfd())) // actually this check is redundant due to how .erase works
-			it -> second.partClient(client.getSockfd());
+		if (it -> second.isMember(client.getSockfd()) || \
+		it -> second.isInvited(client.getSockfd()))
+			it -> second.partClient(client.getSockfd(), msg);
 	}
 }
