@@ -37,6 +37,7 @@ class Commands
 		void modeCommand(const std::vector<std::string>& args, Client& client);
 		void partCommand(const std::vector<std::string>& args, Client& client);
 		void quitCommand(const std::vector<std::string>& args, Client& client);
+		void pingCommand(const std::vector<std::string>& args, Client& client);
 
 		bool needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const;
 		bool alreadyRegisteredError(const Client& client) const;

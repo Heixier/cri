@@ -52,13 +52,13 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["MODE"] = &Commands::modeCommand;
 	_cmdList["PART"] = &Commands::partCommand; // leave
 	_cmdList["QUIT"] = &Commands::quitCommand;
-
+	_cmdList["PING"] = &Commands::pingCommand;
 }
 
 void Commands::selectCommand(const std::string& msg, Client& client) // execute
 {
 	std::ostringstream	response;
-	std::string			command;
+	std::string			rawCommand;
 
 	if (!client.isAlive())
 		return;
@@ -73,24 +73,26 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 		return;
 	}
 	std::vector<std::string> args = ircSplit(msg); // Split the message into tokens
-	std::transform(args[0].begin(), args[0].end(), args[0].begin(), ::toupper);	//UPPERCASE the command
-	command = args[0];
-	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(command);
+
+	rawCommand = args[0];
+	std::transform(args[0].begin(), args[0].end(), args[0].begin(), ::toupper);	// Normalise command to uppercase
+
+	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(args[0]);
 	if (it != _cmdList.end())
 	{
-		// Unregistered client
-		if (!client.isRegistered() && !(command == "PASS" || command == "USER" || command == "NICK" || command == "QUIT"))
+		// ERR_NOTREGISTERED
+		if (!client.isRegistered() && !(args[0] == "PASS" || args[0] == "USER" || args[0] == "NICK" || args[0] == "QUIT"))
 		{
-			_numerics.respond(client.getSockfd(), 451, "*"); // ERR_NOTREGISTERED
+			_numerics.respond(client.getSockfd(), 451, "*");
 			return;
 		}
 		(this ->*(it -> second))(args, client);
 	}
-	else // Invalid command
+	else // ERR_UNKNOWNCOMMAND
 	{
-		if (!client.isRegistered() || command == "AUTHENTICATE" || command == "CAP" || command == "PING") // Not handling SASL and CAP (one more I forgot)
+		if (!client.isRegistered() || args[0] == "AUTHENTICATE" || args[0] == "CAP") // Not handling SASL and CAP (one more I forgot)
 			return;
-		response << client.getNickname() << ' ' << args[0]; // original command without caps
+		response << client.getNickname() << ' ' << rawCommand; // original command without caps
 		_numerics.respond(client.getSockfd(), 421, response.str());
 		return;
 	}
@@ -168,8 +170,7 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 	tryRegister(client);
 }
 
-// This is not going to be the real join command, it will only accept one client and one key, but the PDF does not say it has to be the real one
-// Format: <channel>, <key>
+// Format: <channel,> <key,> // can have multiple targets
 void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (needMoreParamsError(args.size(), 2, client, args[0]))
@@ -187,7 +188,8 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 		std::cout << "i: " << i << '\n';
 		std::string channelName = joinList[i];
 		std::string key = i < keyList.size() ? keyList[i] : "";
-	
+		if (joinList[i].empty())
+			continue;;
 		if (joinList[i][0] != '#') // Ensure channel prefix
 		{
 			noSuchChannelError(client, joinList[i]);
@@ -284,6 +286,24 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 	std::cout << "Quit message: " << dyingBreath << std::endl;
 	_server.removeClientFromChannels(client, dyingBreath); // some`thing like this
 	client.die();
+}
+
+void Commands::pingCommand(const std::vector<std::string>& args, Client& client)
+{
+	std::ostringstream response;
+	if (needMoreParamsError(args.size(), 2, client, args[0]))
+		return;
+	if (args.size() > 2)
+	{
+		if (args[2] != SERVER_NAME) // 402 NOSUCHSERVER
+		{
+			response << client.getNickname() << ' ' << args[2];
+			_numerics.respond(client.getSockfd(), 402, response.str());
+			return;
+		}
+	}
+	response << "PONG " << SERVER_NAME << " :" << args[1];
+	_numerics.respond(client.getSockfd(), response.str());
 }
 
 bool Commands::needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const

@@ -28,6 +28,8 @@
 
 #include <cstddef>
 
+#include "colors.hpp"
+
 extern volatile sig_atomic_t g_term;
 
 #define ERR_NOARG "[ERROR] This programme must be run with 2 input arguments"

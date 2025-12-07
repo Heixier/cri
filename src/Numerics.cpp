@@ -6,6 +6,7 @@ Numerics::Numerics(Server& server): _server(server)
 {
 	// <client> stands for nickname. or * if no nickname is provided
 	_code[401] = "No such nick/channel"; // ERR_NOSUCHNICK - <client> <nickname> :
+	_code[402] = "No such server"; // ERR_NOSUCHSERVER - <client> <server_name> :
 	_code[403] = "No such channel"; // ERR_NOSUCHCHANNEL - <client> <channel> :
 	_code[404] = "Cannot send to channel"; // ERR_CANNOTSENDTOCHAN - <client> <channel> :
 	_code[411] = "No recipient given (PRIVMSG)"; // ERR_NORECIPIENT - <client> : <msg> (<command>)

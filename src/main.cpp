@@ -1,6 +1,5 @@
 #include "../incl/Definitions.hpp"
 #include "../incl/Server.hpp"
-#include "../incl/colors.hpp"
 
 volatile sig_atomic_t g_term = 0;
 void set_stop(int signal) { (void)signal, g_term = 1; }

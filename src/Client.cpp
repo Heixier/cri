@@ -21,14 +21,12 @@ Client::Client(const dummyClient& dummy):
 	_alive(true)
 {
 	_ipAddr = inet_ntoa(_cliAddr.sin_addr);
-	std::cout << "Creatng client with FD: " << _sockfd << std::endl;
+	std::cout << GREEN << "Client [" << getIPAddr() << "] at fd " << _sockfd << " has been created\n" << END;
 }
 
 Client::~Client()
 {
-	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
-	std::cout << "Destroying client with fd: " << this->_sockfd << std::endl;
-
+	std::cout << YELLOW << "Client [" << getNickMask() << "] at fd[" << _sockfd << "] has been destroyed\n" << END;
 	return;
 }
 
