@@ -190,7 +190,6 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 
 	for (size_t i = 0; i < joinList.size() && i < TARGMAX; ++i)
 	{
-		std::cout << "i: " << i << '\n';
 		std::string channelName = joinList[i];
 		std::string key = i < keyList.size() ? keyList[i] : "";
 		if (joinList[i].empty())
@@ -292,14 +291,12 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	if (noSuchChannelError(client, args[1]))
 		return;
 
-	std::string	partMsg;
-	partMsg = args[1];
 	// note to MJ: handle 442 not on channel error, refer to Channel::changeTopic()
 
-	// partClient does not broadcast correctly yet, neither does QUIT
+	// need to add _server.broadcastToPeers
 
 	Channel& channel = _server.getChannel(args[1]);
-	channel.partClient(client.getSockfd(), partMsg);
+	channel.partClient(client.getSockfd()); 
 }
 
 

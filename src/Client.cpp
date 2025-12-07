@@ -58,6 +58,9 @@ int	Client::recvMsg()
 	if (bRead > 0)
 	{
 		msg = std::string(buf).substr(0, bRead);
+		std::cout << ORANGE << "RECV[" << END "fd " << _sockfd << ORANGE << "] << (" 
+		<< END << bRead << " bytes" << ORANGE << "): \"" 
+		<< GREY << msg << ORANGE << "\"\r\n" << END;
 		this->_bufferRecv.append(msg);
 	}
 	return (bRead);
@@ -71,6 +74,11 @@ int	Client::sendMsg()
 
 	buf = this->_bufferSend.data();
 	bSent = send(this->_sockfd, buf, this->_bufferSend.size(), 0);
+
+	std::cout << ICE_BLUE << "SEND[" << END << "fd " << _sockfd << ICE_BLUE << "] >> (" 
+	<< END << bSent << '/' << _bufferSend.size() << " bytes" << ICE_BLUE << "): \"" << 
+	GREY << _bufferSend.substr(0, bSent) << ICE_BLUE << "\"\n" << END;
+
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
 
 	return (bSent);
@@ -118,7 +126,7 @@ void	Client::printBuffRecv()	const
 		std::cout << "Nothing in buffer recv " << std::endl;
 		return;
 	}
-	std::cout << "bufferRecv contents: ";
+	// std::cout << "bufferRecv contents: ";
 	for (size_t i = 0; i < this->_bufferRecv.size(); ++i)
 	{
 		if (this->_bufferRecv.c_str()[i] == '\r')
@@ -146,9 +154,9 @@ size_t	Client::extractCmdFrmBufRecv()
 			this->_bufferRecv = this->_bufferRecv.substr(found + 2);
 		else
 			this->_bufferRecv.clear();
-		std::cout << "_bufferCmd: " << this->_bufferCmd << std::endl;
+		// std::cout << "_bufferCmd: " << this->_bufferCmd << std::endl;
 		std::cout << "_bufferRecv: " << this->_bufferRecv << std::endl;
-		std::cout << "_bufferCmdSize: " << this->_bufferCmd.size() << std::endl;
+		// std::cout << "_bufferCmdSize: " << this->_bufferCmd.size() << std::endl;
 		std::cout << "_bufferRecvSize: " << this->_bufferRecv.size() << std::endl;
 	}
 	return (this->_bufferCmd.size());

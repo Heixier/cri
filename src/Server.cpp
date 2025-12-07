@@ -140,7 +140,7 @@ void	Server::_handlePollEvents()
 			//
 			if (it->revents & POLLIN)
 			{
-				std::cout << "Receiving from client with FD: " << it->fd << std::endl;
+				// std::cout << "Receiving from client with FD: " << it->fd << std::endl;
 				readRes = itCli->second.recvMsg();
 				if (readRes == 0)
 				{
@@ -165,10 +165,11 @@ void	Server::_handlePollEvents()
 			//send things out to the client
 			if (it->revents & POLLOUT)
 			{
-				std::cout << "Sending message to client with FD: " << it->fd << std::endl;
+				// std::cout << "Sending message to client with FD: " << it->fd << std::endl;
 				sendRes = itCli->second.sendMsg();
 				if (sendRes == -1)
 				{
+					std::cout << RED << "SEND[" << it -> fd << "]: ERROR\n" << END;
 					//handle the case where send() fails
 				}
 				//need to clear from the bufferSend after the sending. clear the bSend
@@ -326,5 +327,5 @@ void Server::removeClientFromChannels(const Client& client, const std::string &m
 {
 	broadcastToPeers(client, msg);
 	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
-		it -> second.partClient(client.getSockfd(), msg);
+		it -> second.partClient(client.getSockfd());
 }

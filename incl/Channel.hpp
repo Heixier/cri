@@ -31,7 +31,7 @@ class Channel
 		void broadcast(const std::string& msg, int blacklistedFd);	//for privmsg when you dont wanna talk to yourself
 
 		void inviteClient(int clientFd);
-		void partClient(int clientFd, const std::string &quitMsg);
+		void partClient(int clientFd);
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();
