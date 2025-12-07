@@ -36,9 +36,11 @@ class Channel
 		Server&			_server; // Might not be necessary but we'll see; might need to use to get the Client object using the fd
 		Numerics&		_numerics;
 		std::string		_name;
+		std::time_t		_creationTime;
 		std::string		_topic;
 		std::string 	_topicCreator; // Does not dynamically update
 		std::time_t		_topicCreatedTime;
+		std::string		_modeStr;
 
 		std::string		_key;
 		size_t			_userLimit; // If zero or less, no -l flag

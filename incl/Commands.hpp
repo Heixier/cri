@@ -19,7 +19,8 @@ class Commands
 		Server& _server;
 		Numerics&	_numerics;
 
-		const std::vector<std::string> ircSplit(const std::string& msg);
+		const std::vector<std::string> ircSplit(const std::string& msg) const;
+		const std::vector<std::string> ftSplit(const std::string& msg, char delimiter) const;
 
 		typedef void (Commands::*CommandPtr)(const std::vector<std::string>& args, Client& client);
 		std::map<std::string, CommandPtr> _cmdList;

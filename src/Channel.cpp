@@ -6,6 +6,7 @@ Channel::Channel(Server& server, Numerics& numerics,
 	_server(server),
 	_numerics(numerics),
 	_name(name),
+	_creationTime(std::time(0)),
 	_topicCreatedTime(0),
 	_userLimit(0),
 	_userLimitSet(false),
@@ -13,8 +14,7 @@ Channel::Channel(Server& server, Numerics& numerics,
 	_topicRestricted(false),
 	_passwordRequired(false)
 {
-	// Make creator chanop
-	_members.insert(ownerFd);
+	// Make creator chanop DO NOT ADD AS MEMBER YET
 	_operators.insert(ownerFd);
 }
 
@@ -62,8 +62,6 @@ void Channel::memberJoin(int clientFd, const std::string& key)
 	response << ':' << _server.getClient(clientFd).getNickMask() << " JOIN " << _name;
 	broadcast(response.str());
 
-	// TODO SEND MODE INFO TO CLIENT
-	
 	// TOPIC 332 and 333 if topic exists, else ignore
 	if (topicSet())
 	{

@@ -5,7 +5,7 @@
 #include "../incl/Definitions.hpp"
 #include "../incl/Channel.hpp"
 
-const std::vector<std::string> Commands::ircSplit(const std::string& msg)
+const std::vector<std::string> Commands::ircSplit(const std::string& msg) const
 {
 	std::istringstream			iss(msg);
 	std::vector<std::string>	output;
@@ -24,6 +24,17 @@ const std::vector<std::string> Commands::ircSplit(const std::string& msg)
 		}
 		output.push_back(token);
 	}
+	return (output);
+}
+
+const std::vector<std::string> Commands::ftSplit(const std::string& msg, char delimiter) const
+{
+	std::istringstream iss(msg);
+	std::vector<std::string> output;
+	std::string token;
+
+	while (std::getline(iss, token, delimiter))
+		output.push_back(token);
 	return (output);
 }
 
@@ -163,17 +174,31 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (needMoreParamsError(args.size(), 2, client, args[0]))
 		return;
-	const std::string channelName = args[1];
-	const std::string key = args.size() > 2 ? args[2] : "";
 
-	if (args[1][0] != '#') // Ensure channel prefix
+	const std::vector<std::string> joinList = ftSplit(args[1], ',');
+	const std::vector<std::string> keyList = ftSplit(args.size() > 2 ? args[2] : "", ',');
+
+	std::vector<std::string>::const_iterator it;
+	for (it = joinList.begin(); it != joinList.end(); ++it)
+		std::cout << *it << '\n';
+
+	for (size_t i = 0; i < joinList.size() && i < TARGMAX; ++i)
 	{
-		noSuchChannelError(client, args[1]);
-		return;
+		std::cout << "i: " << i << '\n';
+		std::string channelName = joinList[i];
+		std::string key = i < keyList.size() ? keyList[i] : "";
+	
+		if (joinList[i][0] != '#') // Ensure channel prefix
+		{
+			noSuchChannelError(client, joinList[i]);
+			continue;
+		}
+	
+		Channel& channel = _server.getOrCreateChannel(channelName, client.getSockfd());
+		if (channel.isMember(client.getSockfd())) // If user is already in channel, silently ignore
+			continue;
+		channel.memberJoin(client.getSockfd(), key);
 	}
-
-	Channel& channel = _server.getOrCreateChannel(channelName, client.getSockfd());
-	channel.memberJoin(client.getSockfd(), key);
 }
 
 void Commands::topicCommand(const std::vector<std::string>& args, Client& client)
@@ -210,7 +235,10 @@ void Commands::namesCommand(const std::vector<std::string>& args, Client& client
 }
 
 void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
-void Commands::kickCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
+{
+	(void)args, (void)client;
+}
 void Commands::inviteCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
 void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 {
@@ -243,6 +271,9 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	Channel& channel = _server.getChannel(args[1]);
 	channel.partClient(client.getSockfd(), partMsg);
 }
+
+
+// QUIT :Remote host closed the connection << Handle reasons like these? netcat ctrl C
 void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::string	dyingBreath;

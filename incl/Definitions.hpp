@@ -46,6 +46,7 @@ extern volatile sig_atomic_t g_term;
 #define NICKLEN 9
 #define CHANNELLEN 42
 #define TOPICLEN 429 // Don't ask how I came up with these numbers
+#define TARGMAX 4
 #define CMDSEPARATOR "\r\n"
 
 #define SERVER_NAME "cri.irc.net"
