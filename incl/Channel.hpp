@@ -12,7 +12,13 @@ class Channel
 		bool isInvited(int fd) const;
 		bool isMember(int fd) const;
 		bool isOperator(int fd) const;
+
 		const std::string getName() const;
+		const std::string getModeStr() const;
+		
+		const std::set<int> getMembers() const;
+
+		std::time_t getCreationTime() const;
 
 		bool topicSet() const;
 		void showTopic(int clientFd) const;
@@ -21,13 +27,11 @@ class Channel
 		void showNames(int clientFd) const;
 
 		void memberJoin(int clientFd, const std::string &key);
-		void broadcast(const std::string& message);	//for everyone whenn new user joins, part,mode change
-		void broadcast(const std::string& message, int exemptFD);	//for privmsg when you dont wanna talk to yourself
+		void broadcast(const std::string& msg);	//for everyone when new user joins, part,mode change etc
+		void broadcast(const std::string& msg, int blacklistedFd);	//for privmsg when you dont wanna talk to yourself
 
 		void inviteClient(int clientFd);
-		void partClient(int clientFd, std::string &quitMsg);
-
-		const std::string getNicknameWithRole(int clientFd) const;
+		void partClient(int clientFd, const std::string &quitMsg);
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();
@@ -51,6 +55,8 @@ class Channel
 		std::set<int> 	_members; // Holds the fds to the Client objects
 		std::set<int>	_operators; // operators are also in the members set
 		std::set<int>	_invited; // Invites are still valid even if nicknames change
+
+		const std::string getNicknameWithRole(int clientFd) const;
 };
 
 #endif

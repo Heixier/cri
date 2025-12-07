@@ -11,6 +11,7 @@ typedef	std::vector<struct pollfd>				vecPFD;
 typedef	std::vector<struct pollfd>::iterator	itVecPFD;
 typedef	std::map<int, Client>					mapCli;
 typedef	std::map<int, Client>::iterator			itMapCli;
+typedef	std::map<int, Client>::const_iterator	itMapCliConst;
 typedef	std::vector<itVecPFD>					vecItVecPFD;
 
 /* Forward declaration to avoid circular include */
@@ -33,7 +34,11 @@ class Server
 		// Utility
 		bool				verifyPassword(Client& client);
 		bool				isChannel(const std::string& name) const;
-		void				removeClientFromChannels(const Client &client, std::string &msg);
+		bool				isClient(int fd) const;
+		bool				isClient(const std::string& nickname) const;
+
+		void				broadcastToPeers(const Client& client, const std::string &msg); // Broadcast message to all other clients in shared channels
+		void				removeClientFromChannels(const Client &client, const std::string &msg);
 
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later

@@ -8,6 +8,7 @@ Channel::Channel(Server& server, Numerics& numerics,
 	_name(name),
 	_creationTime(std::time(0)),
 	_topicCreatedTime(0),
+	_modeStr("+"),
 	_userLimit(0),
 	_userLimitSet(false),
 	_inviteOnly(false),
@@ -23,7 +24,13 @@ bool Channel::isEmpty() const { return (_members.empty()); }
 bool Channel::isMember(int fd) const { return (_members.find(fd) != _members.end()); }
 bool Channel::isOperator(int fd) const { return (_operators.find(fd) != _operators.end()); }
 bool Channel::isInvited(int fd) const { return (_invited.find(fd) != _invited.end()); }
+
 const std::string Channel::getName() const { return (_name); }
+const std::string Channel::getModeStr() const { return (_modeStr); }
+
+const std::set<int> Channel::getMembers() const { return (_members); }
+
+std::time_t Channel::getCreationTime() const { return (_creationTime); }
 
 bool Channel::topicSet() const { return (!_topic.empty()); }
 
@@ -82,11 +89,10 @@ void Channel::memberJoin(int clientFd, const std::string& key)
 void Channel::showNames(int clientFd) const
 {
 	std::ostringstream response;
-	std::set<int>::iterator it;
 	size_t overhead = strlen(SERVER_PREPEND);
 
 	response << "353 " << _server.getClient(clientFd).getNickname() << " = " << _name << " :";
-	for (it = _members.begin(); it != _members.end(); ++it)
+	for (std::set<int>::iterator it = _members.begin(); it != _members.end(); ++it)
 	{
 		const std::string nameToAdd = getNicknameWithRole(*it);
 		if (response.str().size() + overhead + nameToAdd.size() > MSG_MAX_LEN)
@@ -161,7 +167,7 @@ void Channel::inviteClient(int clientFd)
 }
 
 // Erase a client from the Channel, use for PART and QUIT, or client.die()
-void Channel::partClient(int clientFd, std::string &quitMsg)
+void Channel::partClient(int clientFd, const std::string &quitMsg)
 {
 	if(this->isMember(clientFd))
 		this->broadcast(quitMsg);
@@ -170,12 +176,20 @@ void Channel::partClient(int clientFd, std::string &quitMsg)
 	_invited.erase(clientFd);
 }
 
-void Channel::broadcast(const std::string &message)
+void Channel::broadcast(const std::string &msg)
 {
-	std::set<int>::iterator it;
+	for (std::set<int>::iterator it = _members.begin(); it != _members.end(); ++it)
+		_server.getClient(*it).addToSendBuffer(msg);
+}
 
-	for (it = _members.begin(); it != _members.end(); ++it)
-		_server.getClient(*it).addToSendBuffer(message);
+void Channel::broadcast(const std::string &msg, int blacklistedFd)
+{
+	for (std::set<int>::iterator it = _members.begin(); it != _members.end(); ++it)
+	{
+		Client& client = _server.getClient(*it);
+		if (client.getSockfd() != blacklistedFd)
+			client.addToSendBuffer(msg);
+	}
 }
 
 // Prepend '@' if operator

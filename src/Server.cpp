@@ -291,10 +291,39 @@ const std::string Server::getTimeCreated() const
 size_t Server::getUserCount() const { return (_clients.size()); }
 bool Server::verifyPassword(Client& client) { return (client.getPassword() == _password); }
 bool Server::isChannel(const std::string& name) const { return (_channels.find(name) != _channels.end()); }
-
-void Server::removeClientFromChannels(const Client& client, std::string &msg)
+bool Server::isClient(int fd) const { return (_clients.find(fd) != _clients.end()); }
+bool Server::isClient(const std::string& nickname) const
 {
-	std::map<std::string, Channel>::iterator it;
-	for (it = _channels.begin(); it != _channels.end(); ++it)
+	for (itMapCliConst it = _clients.begin(); it != _clients.end(); ++it)
+	{
+		if (it -> second.getNickname() == nickname)
+			return (true);
+	}
+	return (false);
+}
+
+void Server::broadcastToPeers(const Client& client, const std::string& msg)
+{
+	std::set<int> peers;
+	for (std::map<std::string, Channel>::iterator chanIt = _channels.begin(); chanIt != _channels.end(); ++chanIt)
+	{
+		if (chanIt -> second.isMember(client.getSockfd()))
+		{
+			const std::set<int> channelMembers = chanIt -> second.getMembers();
+			peers.insert(channelMembers.begin(), channelMembers.end());
+		}
+	}
+	
+	std::set<int>::iterator peersIt;
+	for (std::set<int>::iterator peersIt = peers.begin(); peersIt != peers.end(); ++peersIt)
+	{
+		if (client.getSockfd() != *peersIt)
+			_numerics.respond(*peersIt, msg);
+	}
+}
+
+void Server::removeClientFromChannels(const Client& client, const std::string &msg)
+{
+	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
 		it -> second.partClient(client.getSockfd(), msg);
 }

@@ -127,6 +127,7 @@ void Commands::passCommand(const std::vector<std::string>& args, Client& client)
 
 void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 {
+	std::ostringstream response;
 	if (!client.hasPassword())
 		return;
 	if (needMoreParamsError(args.size(), 2, client, args[0]))
@@ -135,9 +136,14 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 
 	// DO nickname validation here
 
-
-
 	// Attempt registration
+
+	if (client.isRegistered())
+	{
+		response << ':' << client.getNickMask() << " NICK :" << args[1];
+		_numerics.respond(client.getSockfd(), response.str());
+		_server.broadcastToPeers(client, response.str());
+	}
 	client.setNickname(args[1]);
 	tryRegister(client);
 }
@@ -179,8 +185,7 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 	const std::vector<std::string> joinList = ftSplit(args[1], ',');
 	const std::vector<std::string> keyList = ftSplit(args.size() > 2 ? args[2] : "", ',');
 
-	std::vector<std::string>::const_iterator it;
-	for (it = joinList.begin(); it != joinList.end(); ++it)
+	for (std::vector<std::string>::const_iterator it = joinList.begin(); it != joinList.end(); ++it)
 		std::cout << *it << '\n';
 
 	for (size_t i = 0; i < joinList.size() && i < TARGMAX; ++i)
@@ -242,9 +247,32 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 	(void)args, (void)client;
 }
 void Commands::inviteCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+
+
 void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 {
-	(void)args, (void)client;
+	std::ostringstream response;
+
+	if (needMoreParamsError(args.size(), 2, client, args[0]))
+		return;
+	if (_server.isClient(args[1])) // Not handling user modes
+		return;
+	if (noSuchChannelError(client, args[1]))
+		return;
+
+	Channel& channel = _server.getChannel(args[1]);
+	if (args.size() == 2) // 324 RPL_CHANNELMODEIS and 329 RPL_CREATIONTIME
+	{
+		response << "324 " << client.getNickname() << ' ' << channel.getName() << ' ' << channel.getModeStr();
+		_numerics.respond(client.getSockfd(), response.str());
+		response.str("");
+
+		response << "329 " << client.getNickname() << ' ' << channel.getName() << ' ' << channel.getCreationTime();
+		_numerics.respond(client.getSockfd(), response.str());
+		return;
+	}
+
+	// TODO PARSING ;-;
 	// If -l is provided a non-positive integer (0 or less), silently ignore the command
 	// If +k is provided with an empty string, silently ignore the command
 
