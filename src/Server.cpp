@@ -324,6 +324,7 @@ void Server::broadcastToPeers(const Client& client, const std::string& msg)
 
 void Server::removeClientFromChannels(const Client& client, const std::string &msg)
 {
+	broadcastToPeers(client, msg);
 	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
 		it -> second.partClient(client.getSockfd(), msg);
 }
