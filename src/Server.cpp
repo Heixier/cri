@@ -269,7 +269,7 @@ Client& Server::getClient(const std::string& nickname)
 {
 	for (itMapCli it = _clients.begin(); it != _clients.end(); ++it)
 	{
-		if (it -> second.getNickname() == nickname)
+		if (caseInsensitiveCompare(it -> second.getNickname(), nickname))
 			return (it -> second);
 	}
 	std::ostringstream oss;
@@ -280,18 +280,24 @@ Client& Server::getClient(const std::string& nickname)
 Channel& Server::getChannel(const std::string& name)
 {
 	const std::string truncated = name.substr(0, CHANNELLEN);
-	if (!isChannel(truncated))
-		throw (std::runtime_error("Invalid channel requested")); // Best way I could think of >_<
-	std::map<std::string, Channel>::iterator channelIterator = _channels.find(truncated);
-	return (channelIterator -> second);
+	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+	{
+		if (caseInsensitiveCompare(truncated, name))
+			return (it -> second);
+	}
+	throw (std::runtime_error("Invalid channel requested")); // Best way I could think of >_<
 }
 
 Channel& Server::getOrCreateChannel(const std::string& name, int clientFd)
 {
 	const std::string truncated = name.substr(0, CHANNELLEN);
-	std::map<std::string, Channel>::iterator channelIterator = _channels.find(truncated);
-	if (!isChannel(truncated))
-		channelIterator = _channels.insert(std::make_pair(name, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
+	std::map<std::string, Channel>::iterator channelIterator;
+	for (channelIterator = _channels.begin(); channelIterator != _channels.end(); ++channelIterator)
+	{
+		if (caseInsensitiveCompare(channelIterator -> second.getName(), truncated))
+			return (channelIterator -> second);
+	}
+	channelIterator = _channels.insert(std::make_pair(truncated, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);
 }
 
@@ -303,16 +309,38 @@ const std::string Server::getTimeCreated() const
 
 size_t Server::getUserCount() const { return (_clients.size()); }
 bool Server::verifyPassword(Client& client) { return (client.getPassword() == _password); }
-bool Server::isChannel(const std::string& name) const { return (_channels.find(name) != _channels.end()); }
+bool Server::isChannel(const std::string& name) const
+{
+	for (std::map<std::string, Channel>::const_iterator it = _channels.begin(); it != _channels.end(); ++it)
+	{
+		if (caseInsensitiveCompare(it -> first, name))
+			return (true);
+	}
+	return (false);
+}
+
 bool Server::isClient(int fd) const { return (_clients.find(fd) != _clients.end()); }
 bool Server::isClient(const std::string& nickname) const
 {
 	for (itMapCliConst it = _clients.begin(); it != _clients.end(); ++it)
 	{
-		if (it -> second.getNickname() == nickname)
+		if (caseInsensitiveCompare(it -> second.getNickname(), nickname))
 			return (true);
 	}
 	return (false);
+}
+
+// Returns true if the two strings are the same
+bool Server::caseInsensitiveCompare(const std::string& first, const std::string& second) const
+{
+	if (first.size() != second.size())
+		return (false);
+	for (size_t i = 0; i < first.size(); ++i)
+	{
+		if (std::toupper(first[i]) != std::toupper(second[i]))
+			return (false);
+	}
+	return (true);
 }
 
 void Server::broadcastToPeers(const Client& client, const std::string& msg)

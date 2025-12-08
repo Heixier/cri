@@ -37,6 +37,7 @@ class Server
 		bool				isChannel(const std::string& name) const;
 		bool				isClient(int fd) const;
 		bool				isClient(const std::string& nickname) const;
+		bool				caseInsensitiveCompare(const std::string& first, const std::string& second) const;
 
 		void				broadcastToPeers(const Client& client, const std::string &msg); // Broadcast message to all other clients in shared channels
 		void				removeClientFromChannels(const Client &client, const std::string &msg);
@@ -71,7 +72,7 @@ class Server
 		mapCli				_clients;
 		Numerics			_numerics;
 		Commands			_commands;
-		std::map<std::string, Channel> _channels; // No typedef because lazy
+		std::map<std::string, Channel> _channels; // <name> <Channel>
 
 };
 #endif

@@ -32,7 +32,7 @@ bool Channel::isMember(const std::string& name) const
 		return (false);
 	for (std::set<int>::const_iterator it = _members.begin(); it != _members.end(); ++it)
 	{
-		if (_server.getClient(*it).getNickname() == name)
+		if (_server.caseInsensitiveCompare(_server.getClient(*it).getNickname(), name))
 			return (true);
 	}
 	return (false);
@@ -44,7 +44,7 @@ bool Channel::isOperator(const std::string& name) const
 		return (false);
 	for (std::set<int>::const_iterator it = _operators.begin(); it != _operators.end(); ++it)
 	{
-		if (_server.getClient(*it).getNickname() == name)
+		if (_server.caseInsensitiveCompare(_server.getClient(*it).getNickname(), name))
 			return (true);
 	}
 	return (false);
@@ -56,7 +56,7 @@ bool Channel::isInvited(const std::string& name) const
 		return (false);
 	for (std::set<int>::const_iterator it = _invited.begin(); it != _invited.end(); ++it)
 	{
-		if (_server.getClient(*it).getNickname() == name)
+		if (_server.caseInsensitiveCompare(_server.getClient(*it).getNickname(), name))
 			return (true);
 	}
 	return (false);
@@ -82,19 +82,19 @@ void Channel::memberJoin(int clientFd, const std::string& key)
 	Client& client= _server.getClient(clientFd);
 	const std::string clientNick = client.getNickname();
 
-	if (!_key.empty() && key != _key)
+	if (!_key.empty() && key != _key) // ERR_BADCHANNELKEY
 	{
 		response << clientNick << ' ' << _name;
 		_numerics.respond(clientFd, 475, response.str());
 		return;
 	}
-	if (isFull() && !isInvited(clientFd))
+	if (isFull() && !isInvited(clientFd)) // ERR_CHANNELISFULL
 	{
 		response << clientNick << ' ' << _name;
 		_numerics.respond(clientFd, 471, response.str());
 		return;
 	}
-	if (_inviteOnly && !isInvited(clientFd)) // Not invited
+	if (_inviteOnly && !isInvited(clientFd)) // ERR_INVITEONLYCHAN	
 	{
 		response << clientNick << ' ' << _name;
 		_numerics.respond(clientFd, 473, response.str());

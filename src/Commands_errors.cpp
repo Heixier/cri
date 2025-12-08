@@ -55,7 +55,7 @@ bool Commands::notOnChannelError(const Client& client, const Channel& channel) c
 	return (false);
 }
 
-bool Commands::needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const
+bool Commands::needMoreParamsError(const Client& client, int args, int min_args, const std::string& command) const
 {
 	std::ostringstream response;
 	if (args < min_args)

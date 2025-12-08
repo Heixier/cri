@@ -49,7 +49,7 @@ class Commands
 		bool noSuchChannelError(const Client& client, const std::string &target) const;
 		bool userNotInChannelError(const Client& client, const std::string& target, const Channel& channel) const;
 		bool notOnChannelError(const Client& client, const Channel& channel) const;
-		bool needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const;
+		bool needMoreParamsError(const Client& client, int args, int min_args, const std::string& command) const;
 		bool alreadyRegisteredError(const Client& client) const;
 		bool chanOPrivsNeededError(const Client& client, const Channel& channel) const;
 		bool erroneousNicknameError(const Client& client, const std::string& nickname) const;

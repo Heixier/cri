@@ -74,7 +74,7 @@ void Commands::tryRegister(Client& client)
 	{
 		if (!_server.verifyPassword(client))
 		{
-			std::cout << "wrong password\n";
+			std::cout << "wrong password remove me after unsent buffer bug is fixed\n";
 			_numerics.respond(client.getSockfd(), 464, client.getNickname());
 			_numerics.fatalPasswordError(client.getSockfd());
 			return;
@@ -138,7 +138,7 @@ void Commands::capCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
 
-	if (needMoreParamsError(args.size(), 2, client, args[0]))
+	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 
 	std::string subcommand = args[1];
@@ -184,7 +184,7 @@ void Commands::passCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (alreadyRegisteredError(client))
 		return;
-	if (needMoreParamsError(args.size(), 2, client, args[0]))
+	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 	client.resetRegistration(); // Ensure PASS is always the first
 	client.setPassword(args[1]);
@@ -205,7 +205,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	if (erroneousNicknameError(client, nickname))
 		return;
 	
-	if (client.getNickname() == nickname) // Nickname same as previous = ignore
+	if (_server.caseInsensitiveCompare(client.getNickname(), nickname)) // Nickname same as previous = ignore
 		return;
 
 	if (_server.isClient(nickname)) // ERR_NICKNAMEINUSE
@@ -238,7 +238,7 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	if (alreadyRegisteredError(client))
 		return;
-	if (needMoreParamsError(args.size() - (args.size() >= 5 && args[4].empty() ? 1 : 0), 5, client, "USER")) // In case real name field is actually name
+	if (needMoreParamsError(client, args.size() - (args.size() >= 5 && args[4].empty() ? 1 : 0), 5, "USER")) // In case real name field is actually name
 		return;
 
 	// username policy only alphanumeric or ~
@@ -260,14 +260,11 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 // Format: <channel,> <key,> // can have multiple targets
 void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (needMoreParamsError(args.size(), 2, client, args[0]))
+	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 
 	const std::vector<std::string> joinList = ftSplit(args[1], ',');
 	const std::vector<std::string> keyList = ftSplit(args.size() > 2 ? args[2] : "", ',');
-
-	for (std::vector<std::string>::const_iterator it = joinList.begin(); it != joinList.end(); ++it)
-		std::cout << *it << '\n';
 
 	for (size_t i = 0; i < joinList.size() && i < TARGMAX; ++i)
 	{
@@ -291,7 +288,7 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 void Commands::topicCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
-	if (needMoreParamsError(args.size(), 2, client, args[0]))
+	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;
@@ -326,7 +323,7 @@ void Commands::privmsgCommand(const std::vector<std::string>& args, Client& clie
 // And yes, you can indeed kick yourself
 void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (needMoreParamsError(args.size(), 3, client, args[0]))
+	if (needMoreParamsError(client, args.size(), 3, args[0]))
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;
@@ -351,14 +348,22 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 	}
 }
 
-void Commands::inviteCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::inviteCommand(const std::vector<std::string>& args, Client& client)
+{
+	if (needMoreParamsError(client, args.size(), 3, args[0]))
+		return;
+	if (noSuchChannelError(client, args[2]))
+		return;
+	// Channel& channel = _server.getChannel(args[2]);
+	// if (notOnChannelError(client, channel));
+}
 
 
 void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
 
-	if (needMoreParamsError(args.size(), 2, client, args[0]))
+	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 	if (_server.isClient(args[1])) // Ignore user mode changes
 		return;
@@ -392,7 +397,7 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 // In addition, it doesn't seem like libera or EFnet handles the <reason> field, so just ignore as well
 void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (needMoreParamsError(args.size(), 2, client, args[0]))
+	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;
@@ -421,7 +426,7 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 void Commands::pingCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
-	if (needMoreParamsError(args.size(), 2, client, args[0]))
+	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 	if (args.size() > 2)
 	{
