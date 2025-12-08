@@ -154,7 +154,7 @@ void	Server::_handlePollEvents()
 			}
 
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
-			while(itCli->second.extractCmdFrmBufRecv() != 0)
+			while(itCli->second.extractCmdFrmBufRecv())
 			{
 				this->_commands.selectCommand(itCli->second.getBufferCmd(), itCli->second);
 				itCli->second.clearBuffCmd();
@@ -314,7 +314,7 @@ void Server::broadcastToPeers(const Client& client, const std::string& msg)
 			peers.insert(channelMembers.begin(), channelMembers.end());
 		}
 	}
-	
+
 	std::set<int>::iterator peersIt;
 	for (std::set<int>::iterator peersIt = peers.begin(); peersIt != peers.end(); ++peersIt)
 	{

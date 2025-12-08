@@ -136,7 +136,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
-	
+
 	if (client.getNickname() == args[1]) // Same name as previous
 		return;
 	if (_server.isClient(args[1])) // ERR_NICKNAMEINUSE
@@ -212,7 +212,7 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 			noSuchChannelError(client, joinList[i]);
 			continue;
 		}
-	
+
 		Channel& channel = _server.getOrCreateChannel(channelName, client.getSockfd());
 		if (channel.isMember(client.getSockfd())) // If user is already in channel, silently ignore
 			continue;
@@ -309,7 +309,7 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	// need to add _server.broadcastToPeers
 
 	Channel& channel = _server.getChannel(args[1]);
-	channel.partClient(client.getSockfd()); 
+	channel.partClient(client.getSockfd());
 }
 
 
@@ -318,11 +318,13 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::string	dyingBreath;
 
-	dyingBreath = ":" + client.getNickMask() + " " + args[0] + " :";
+	dyingBreath = ":" + client.getNickMask () + " " + args[0] + " :";
 	if (args.size() > 1)
 		dyingBreath += args[1];
+	else
+		dyingBreath += DEFAULT_QUITMSG;
 	std::cout << "Quit message: " << dyingBreath << std::endl;
-	_server.removeClientFromChannels(client, dyingBreath); // some`thing like this
+	_server.removeClientFromChannels(client, dyingBreath);
 	client.die();
 }
 
