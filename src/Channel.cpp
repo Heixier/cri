@@ -21,9 +21,46 @@ Channel::Channel(Server& server, Numerics& numerics,
 
 bool Channel::isFull() const { return ( _userLimitSet && (_members.size() >= _userLimit)); }
 bool Channel::isEmpty() const { return (_members.empty()); }
+
 bool Channel::isMember(int fd) const { return (_members.find(fd) != _members.end()); }
 bool Channel::isOperator(int fd) const { return (_operators.find(fd) != _operators.end()); }
 bool Channel::isInvited(int fd) const { return (_invited.find(fd) != _invited.end()); }
+
+bool Channel::isMember(const std::string& name) const
+{
+	if (!_server.isClient(name))
+		return (false);
+	for (std::set<int>::const_iterator it = _members.begin(); it != _members.end(); ++it)
+	{
+		if (_server.getClient(*it).getNickname() == name)
+			return (true);
+	}
+	return (false);
+}
+
+bool Channel::isOperator(const std::string& name) const
+{
+	if (!_server.isClient(name))
+		return (false);
+	for (std::set<int>::const_iterator it = _operators.begin(); it != _operators.end(); ++it)
+	{
+		if (_server.getClient(*it).getNickname() == name)
+			return (true);
+	}
+	return (false);
+}
+
+bool Channel::isInvited(const std::string& name) const
+{
+	if (!_server.isClient(name))
+		return (false);
+	for (std::set<int>::const_iterator it = _invited.begin(); it != _invited.end(); ++it)
+	{
+		if (_server.getClient(*it).getNickname() == name)
+			return (true);
+	}
+	return (false);
+}
 
 const std::string Channel::getName() const { return (_name); }
 const std::string Channel::getModeStr() const { return (_modeStr); }
@@ -167,7 +204,7 @@ void Channel::inviteClient(int clientFd)
 }
 
 // Erase a client from the Channel, use for PART and QUIT, or client.die()
-void Channel::partClient(int clientFd)
+void Channel::eraseClient(int clientFd)
 {
 	_members.erase(clientFd);
 	_operators.erase(clientFd);

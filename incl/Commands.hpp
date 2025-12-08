@@ -3,6 +3,7 @@
 
 class Server;
 class Client;
+class Channel;
 
 #include "Definitions.hpp"
 #include "Numerics.hpp"
@@ -39,9 +40,12 @@ class Commands
 		void quitCommand(const std::vector<std::string>& args, Client& client);
 		void pingCommand(const std::vector<std::string>& args, Client& client);
 
+		bool noSuchChannelError(const Client& client, const std::string &target) const;
+		bool userNotInChannelError(const Client& client, const std::string& target, const Channel& channel) const;
+		bool notOnChannelError(const Client& client, const Channel& channel) const;
 		bool needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const;
 		bool alreadyRegisteredError(const Client& client) const;
-		bool noSuchChannelError(const Client& client, const std::string &target) const;
+		bool chanOPrivsNeededError(const Client& client, const Channel& channel) const;
 };
 
 #endif

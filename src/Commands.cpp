@@ -254,10 +254,35 @@ void Commands::namesCommand(const std::vector<std::string>& args, Client& client
 }
 
 void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+
+// And yes, you can indeed kick yourself
 void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 {
-	(void)args, (void)client;
+	if (needMoreParamsError(args.size(), 3, client, args[0]))
+		return;
+	if (noSuchChannelError(client, args[1]))
+		return;
+	
+	const std::vector<std::string> kickList = ftSplit(args[2], ',');
+	const std::string reason = args.size() > 3 ? args[3] : "no reason lol"; // Fallback to default reason if reason is not provided
+	std::ostringstream response;
+
+	Channel& channel = _server.getChannel(args[1]);
+	for (size_t i = 0; i < kickList.size() && i < TARGMAX; ++i)
+	{
+		if (notOnChannelError(client, channel))
+			continue;
+		if (chanOPrivsNeededError(client, channel))
+			continue;
+		if (userNotInChannelError(client, kickList[i], channel))
+			continue;
+		Client& client = _server.getClient(kickList[i]);
+		response << ':' << client.getNickMask() << " KICK " << channel.getName() << ' ' << kickList[i] << " :" << reason;
+		channel.broadcast(response.str());
+		channel.eraseClient(client.getSockfd());
+	}
 }
+
 void Commands::inviteCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
 
 
@@ -267,7 +292,7 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 
 	if (needMoreParamsError(args.size(), 2, client, args[0]))
 		return;
-	if (_server.isClient(args[1])) // Not handling user modes
+	if (_server.isClient(args[1])) // Ignore user mode changes
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;
@@ -309,7 +334,7 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	// need to add _server.broadcastToPeers
 
 	Channel& channel = _server.getChannel(args[1]);
-	channel.partClient(client.getSockfd()); 
+	channel.eraseClient(client.getSockfd()); 
 }
 
 
@@ -342,35 +367,4 @@ void Commands::pingCommand(const std::vector<std::string>& args, Client& client)
 	}
 	response << "PONG " << SERVER_NAME << " :" << args[1];
 	_numerics.respond(client.getSockfd(), response.str());
-}
-
-bool Commands::needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const
-{
-	std::ostringstream response;
-	if (args < min_args)
-	{
-		response << client.getNickname() << ' ' << command;
-		_numerics.respond(client.getSockfd(), 461, response.str());
-		return (true);
-	}
-	return (false);
-}
-
-bool Commands::alreadyRegisteredError(const Client& client) const
-{
-	if (client.isRegistered())
-		return (_numerics.respond(client.getSockfd(), 462, client.getNickname()), true);
-	return (false);
-}
-
-bool Commands::noSuchChannelError(const Client& client, const std::string& target) const
-{
-	std::ostringstream response;
-	if (!_server.isChannel(target))
-	{
-		response << client.getNickname() << ' ' << target;
-		_numerics.respond(client.getSockfd(), 403, response.str());
-		return (true);
-	}
-	return (false);
 }

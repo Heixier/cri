@@ -257,12 +257,24 @@ void	Server::_closeSocks()
 
 Client& Server::getClient(int fd)
 {
-	std::map<int, Client>::iterator clientIt = _clients.find(fd);
+	itMapCli clientIt = _clients.find(fd);
 	if (clientIt != _clients.end())
 		return (clientIt -> second);
 	std::ostringstream oss;
-	oss << "Server::getClient(): No client at fd " << fd << '\n';
+	oss << "Server::getClient(): No client at fd " << fd << " | Use Server::isClient() before calling this function!\n";
 	throw (std::runtime_error(oss.str())); // remember to catch
+}
+
+Client& Server::getClient(const std::string& nickname)
+{
+	for (itMapCli it = _clients.begin(); it != _clients.end(); ++it)
+	{
+		if (it -> second.getNickname() == nickname)
+			return (it -> second);
+	}
+	std::ostringstream oss;
+	oss << "Server::getClient(): No client with nickname: " << nickname << " | Use Server::isClient() before calling this function!\n";
+	throw (std::runtime_error(oss.str()));
 }
 
 Channel& Server::getChannel(const std::string& name)
@@ -327,5 +339,5 @@ void Server::removeClientFromChannels(const Client& client, const std::string &m
 {
 	broadcastToPeers(client, msg);
 	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
-		it -> second.partClient(client.getSockfd());
+		it -> second.eraseClient(client.getSockfd());
 }

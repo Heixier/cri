@@ -7,7 +7,7 @@ PASS="pass"
 NAME="default"
 
 if [ -z $1 ]; then
-	echo "Usage: <pass>(mandatory) <name> <server_ip> <port>"
+	echo "Usage: <pass>(required) <name>($NAME) <server_ip>($SERVER_IP) <port>($PORT)"
 	exit
 else
 	PASS=$1

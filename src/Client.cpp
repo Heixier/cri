@@ -26,7 +26,7 @@ Client::Client(const dummyClient& dummy):
 
 Client::~Client()
 {
-	std::cout << YELLOW << "Client [" << getNickMask() << "] at fd[" << _sockfd << "] has been destroyed\n" << END;
+	std::cout << YELLOW << "Client [" << getNickMask() << "] at fd " << _sockfd << " has been destroyed\n" << END;
 	return;
 }
 

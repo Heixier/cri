@@ -25,6 +25,7 @@ class Server
 
 		// Getters
 		Client&				getClient(int fd); // This will THROW AN EXCEPTION if there's no client
+		Client&				getClient(const std::string& nickname); // This will THROW AN EXCEPTION if there's no client
 		Channel&			getChannel(const std::string& name);
 		Channel&			getOrCreateChannel(const std::string& name, int clientFd);
 

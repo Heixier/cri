@@ -9,9 +9,14 @@ class Channel
 	public:
 		bool isFull() const;
 		bool isEmpty() const;
-		bool isInvited(int fd) const;
+
 		bool isMember(int fd) const;
 		bool isOperator(int fd) const;
+		bool isInvited(int fd) const;
+
+		bool isMember(const std::string& name) const;
+		bool isOperator(const std::string& name) const;
+		bool isInvited(const std::string& name) const;
 
 		const std::string getName() const;
 		const std::string getModeStr() const;
@@ -31,7 +36,7 @@ class Channel
 		void broadcast(const std::string& msg, int blacklistedFd);	//for privmsg when you dont wanna talk to yourself
 
 		void inviteClient(int clientFd);
-		void partClient(int clientFd);
+		void eraseClient(int clientFd);
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();
