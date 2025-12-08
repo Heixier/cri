@@ -9,6 +9,7 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[402] = "No such server"; // ERR_NOSUCHSERVER - <client> <server_name> :
 	_code[403] = "No such channel"; // ERR_NOSUCHCHANNEL - <client> <channel> :
 	_code[404] = "Cannot send to channel"; // ERR_CANNOTSENDTOCHAN - <client> <channel> :
+	_code[410] = "Invalid CAP command"; // <client> <command>
 	_code[411] = "No recipient given (PRIVMSG)"; // ERR_NORECIPIENT - <client> : <msg> (<command>)
 	_code[412] = "No text to send"; // ERR_NOTEXTTOSEND - <client> :
 	_code[417] = "Input line was too long"; // ERR_INPUTTOOLONG - <client> :

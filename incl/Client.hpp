@@ -22,6 +22,7 @@ class Client
 		void				setNickname(const std::string& nickname);
 		void				setNickMask();
 		void				setRegistered();
+		void				setCapReadyState(bool state);
 
 		/* Getters */
 		struct sockaddr_in*	getCliAddr();
@@ -38,6 +39,7 @@ class Client
 		const std::string&	getNickMask() const; // <nick>!<user>@<ipaddr>
 
 		/* Utility */
+		bool				isCapReady() const;
 		bool				isRegistered() const;
 		bool				hasPassword() const;
 		bool				hasUsername() const;
@@ -51,6 +53,7 @@ class Client
 		void				clearBuffCmd();
 
 	private:
+		bool				_capReady;
 		bool				_registered;
 		int					_sockfd;
 		struct sockaddr_in	_cliAddr;

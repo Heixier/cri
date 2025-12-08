@@ -17,6 +17,21 @@ bool Commands::noSuchChannelError(const Client& client, const std::string& targe
 	return (false);
 }
 
+bool Commands::erroneousNicknameError(const Client& client, const std::string& nickname) const
+{
+	std::ostringstream response;
+	const std::string whitelist = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz([]{})\\|"; // when you give a lazy person a task
+
+	std::cout << "Whitelist: " << whitelist << '\n';
+	if (nickname.find_first_not_of(whitelist) != std::string::npos)
+	{
+		response << client.getNickname() << ' ' << nickname;
+		_numerics.respond(client.getSockfd(), 432, response.str());
+		return (true);
+	}
+	return (false);
+}
+
 bool Commands::userNotInChannelError(const Client& client, const std::string& target, const Channel& channel) const
 {
 	std::ostringstream response;

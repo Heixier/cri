@@ -5,6 +5,26 @@
 #include "../incl/Definitions.hpp"
 #include "../incl/Channel.hpp"
 
+Commands::Commands(Server& server, Numerics& numerics): _server(server), _numerics(numerics)
+{
+	_ignoredCmds.insert("AUTHENTICATE");
+
+	_cmdList["CAP"] = &Commands::capCommand;
+	_cmdList["PASS"] = &Commands::passCommand;
+	_cmdList["NICK"] = &Commands::nickCommand;
+	_cmdList["USER"] = &Commands::userCommand; // Username only alphabetical characters, need to add a new error message for this, not a numeric. use sendspecial func
+	_cmdList["JOIN"] = &Commands::joinCommand;
+	_cmdList["PRIVMSG"] = &Commands::privmsgCommand;
+	_cmdList["KICK"] = &Commands::kickCommand;
+	_cmdList["INVITE"] = &Commands::inviteCommand;
+	_cmdList["TOPIC"] = &Commands::topicCommand;
+	_cmdList["NAMES"] = &Commands::namesCommand;
+	_cmdList["MODE"] = &Commands::modeCommand;
+	_cmdList["PART"] = &Commands::partCommand; // leave
+	_cmdList["QUIT"] = &Commands::quitCommand;
+	_cmdList["PING"] = &Commands::pingCommand;
+}
+
 const std::vector<std::string> Commands::ircSplit(const std::string& msg) const
 {
 	std::istringstream			iss(msg);
@@ -38,22 +58,27 @@ const std::vector<std::string> Commands::ftSplit(const std::string& msg, char de
 	return (output);
 }
 
-Commands::Commands(Server& server, Numerics& numerics): _server(server), _numerics(numerics)
+void Commands::tryRegister(Client& client)
 {
-	_cmdList["PASS"] = &Commands::passCommand;
-	_cmdList["NICK"] = &Commands::nickCommand;
-	_cmdList["USER"] = &Commands::userCommand; // Username only alphabetical characters, need to add a new error message for this, not a numeric. use sendspecial func
-	_cmdList["JOIN"] = &Commands::joinCommand;
-	_cmdList["PRIVMSG"] = &Commands::privmsgCommand;
-	_cmdList["KICK"] = &Commands::kickCommand;
-	_cmdList["INVITE"] = &Commands::inviteCommand;
-	_cmdList["TOPIC"] = &Commands::topicCommand;
-	_cmdList["NAMES"] = &Commands::namesCommand;
-	_cmdList["MODE"] = &Commands::modeCommand;
-	_cmdList["PART"] = &Commands::partCommand; // leave
-	_cmdList["QUIT"] = &Commands::quitCommand;
-	_cmdList["PING"] = &Commands::pingCommand;
+	if (client.isCapReady() && 
+	!client.isRegistered() && 
+	client.hasPassword() && 
+	client.hasUsername() && 
+	client.hasNickname())
+	{
+		if (!_server.verifyPassword(client))
+		{
+			std::cout << "wrong password\n";
+			_numerics.respond(client.getSockfd(), 464, client.getNickname());
+			_numerics.fatalPasswordError(client.getSockfd());
+			return;
+		}
+		client.setRegistered();
+		_numerics.sendWelcome(client.getSockfd());
+	}
 }
+
+bool Commands::isIgnoredCommand(const std::string& command) const { return (_ignoredCmds.find(command) != _ignoredCmds.end()); }
 
 void Commands::selectCommand(const std::string& msg, Client& client) // execute
 {
@@ -64,7 +89,7 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 		return;
 	if (msg.empty()) // ignore empty messages // don't forget the /r/n format swhen splitting
 		return;
-	if (msg.length() > MSG_MAX_LEN) // Optionally, truncate the message like most servers do
+	if (msg.length() > MSG_MAX_LEN) // ERR_INPUTTOOLONG
 	{
 		if (!client.isRegistered()) // No response until registered
 			return;
@@ -77,15 +102,19 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	rawCommand = args[0];
 	std::transform(args[0].begin(), args[0].end(), args[0].begin(), ::toupper);	// Normalise command to uppercase
 
+	if (isIgnoredCommand(args[0]))
+		return;
+
 	std::map<std::string, CommandPtr>::iterator it = _cmdList.find(args[0]);
 	if (it != _cmdList.end())
 	{
 		// ERR_NOTREGISTERED
-		if (!client.isRegistered() && !(args[0] == "PASS" 
-			|| args[0] == "USER" 
-			|| args[0] == "NICK" 
-			|| args[0] == "QUIT" 
-			|| args[0] == "CAP"))
+		if (!client.isRegistered() && !(
+			args[0] == "CAP" || 
+			args[0] == "PASS" || 
+			args[0] == "USER" || 
+			args[0] == "NICK" ||
+			args[0] == "QUIT"))
 		{
 			_numerics.respond(client.getSockfd(), 451, "*");
 			return;
@@ -94,7 +123,7 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	}
 	else // ERR_UNKNOWNCOMMAND
 	{
-		if (!client.isRegistered() || args[0] == "AUTHENTICATE" || args[0] == "CAP") // Not handling SASL and CAP (one more I forgot)
+		if (!client.isRegistered())
 			return;
 		response << client.getNickname() << ' ' << rawCommand; // original command without caps
 		_numerics.respond(client.getSockfd(), 421, response.str());
@@ -102,21 +131,51 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	}
 }
 
-
-void Commands::tryRegister(Client& client)
+// https://ircv3.net/specs/extensions/capability-negotiation.html
+void Commands::capCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (!client.isRegistered() && client.hasPassword() && client.hasUsername() && client.hasNickname())
+	std::ostringstream response;
+
+	if (needMoreParamsError(args.size(), 2, client, args[0]))
+		return;
+
+	std::string subcommand = args[1];
+	std::transform(subcommand.begin(), subcommand.end(), subcommand.begin(), ::toupper);
+	
+	if (subcommand == "LS")
 	{
-		if (!_server.verifyPassword(client))
-		{
-			std::cout << "wrong password\n";
-			_numerics.respond(client.getSockfd(), 464, client.getNickname());
-			_numerics.fatalPasswordError(client.getSockfd());
-			return;
-		}
-		client.setRegistered();
-		_numerics.sendWelcome(client.getSockfd());
+		if (!client.isRegistered())
+			client.setCapReadyState(false);
+		response << "CAP " << client.getNickname() << " LS :";
+		_numerics.respond(client.getSockfd(), response.str());
+		return;
 	}
+
+	if (subcommand == "LIST")
+	{
+		response << "CAP " << client.getNickname() << " LIST :";
+		_numerics.respond(client.getSockfd(), response.str());
+		return;
+	}
+
+	if (subcommand == "REQ")
+	{
+		if (args.size() < 3)
+			return;
+		response << "CAP " << client.getNickname() << " NAK :" << args[2];
+		_numerics.respond(client.getSockfd(), response.str());
+		return;
+	}
+
+	if (subcommand == "END")
+	{
+		if (!client.isRegistered())
+			client.setCapReadyState(true);
+		return;
+	}
+	
+	response << client.getNickname() << ' ' << args[0];
+	_numerics.respond(client.getSockfd(), 410, response.str());
 }
 
 void Commands::passCommand(const std::vector<std::string>& args, Client& client)
@@ -140,29 +199,32 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
-	
-	if (client.getNickname() == args[1]) // Same name as previous
+	const std::string& nickname = args[1].substr(0, NICKLEN); // Truncate nickname
+	if (erroneousNicknameError(client, nickname))
 		return;
-	if (_server.isClient(args[1])) // ERR_NICKNAMEINUSE
+	
+	if (client.getNickname() == nickname) // Nickname same as previous = ignore
+		return;
+
+	if (_server.isClient(nickname)) // ERR_NICKNAMEINUSE
 	{
-		response << client.getNickname() << ' ' << args[1];
+		response << client.getNickname() << ' ' << nickname;
 		_numerics.respond(client.getSockfd(), 433, response.str());
 		return;
 	}
 
-	// DO NICKNAME VALIDATION TODO
-
-
-	if (client.isRegistered())
+	if (!client.isRegistered())
 	{
-		response << ':' << client.getNickMask() << " NICK :" << args[1];
-		client.setNickname(args[1]);
-		client.setNickMask();
-		client.addToSendBuffer(response.str());
-		_server.broadcastToPeers(client, response.str());
+		client.setNickname(nickname);
+		tryRegister(client);	
+		return;
 	}
-	client.setNickname(args[1]);
-	tryRegister(client);
+
+	response << ':' << client.getNickMask() << " NICK :" << nickname;
+	client.setNickname(nickname);
+	client.setNickMask();
+	client.addToSendBuffer(response.str());
+	_server.broadcastToPeers(client, response.str());
 }
 
 // Need to ignore ~ before username and : before realname which can have spaces
@@ -236,7 +298,7 @@ void Commands::topicCommand(const std::vector<std::string>& args, Client& client
 	if (args.size() == 2)
 		channel.showTopic(client.getSockfd());
 	else
-		channel.changeTopic(client.getSockfd(), channel.getName(), args[2]);
+		channel.changeTopic(client.getSockfd(), channel.getName(), args[2].substr(0, TOPICLEN));
 }
 
 void Commands::namesCommand(const std::vector<std::string>& args, Client& client)

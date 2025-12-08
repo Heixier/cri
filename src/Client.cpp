@@ -10,6 +10,7 @@
 // }
 
 Client::Client(const dummyClient& dummy):
+	_capReady(true),
 	_registered(false),
 	_sockfd(dummy.fd),
 	_cliAddr(dummy.addr),
@@ -45,7 +46,7 @@ void	Client::setUsername(const std::string& username, const std::string& realnam
 void	Client::setNickname(const std::string& nickname) { _nickname = nickname; }
 void	Client::setNickMask() { _nickMask = _nickname + '!' + _username + '@' + getIPAddr(); }
 void	Client::setRegistered() { setNickMask(), _registered = true; }
-
+void	Client::setCapReadyState(bool state) { _capReady = state; }
 
 /* Description: Receives message, clean up the message, and append to _bufferRecv */
 int	Client::recvMsg()
@@ -110,6 +111,7 @@ const std::string& Client::getNickMask() const { return (_nickMask); }
 
 int Client::getSockfd() const { return (_sockfd); }
 
+bool Client::isCapReady() const { return (_capReady); }
 bool Client::isRegistered() const { return (_registered); }
 bool Client::hasPassword() const { return (!_password.empty());}
 bool Client::hasUsername() const { return (!_username.empty()); }

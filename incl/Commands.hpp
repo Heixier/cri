@@ -14,18 +14,22 @@ class Commands
 		Commands(Server& server, Numerics& numerics);
 
 		void selectCommand(const std::string& msg, Client& client);
-		void tryRegister(Client& client);
 
 	private:
 		Server& _server;
 		Numerics&	_numerics;
 
+		typedef void (Commands::*CommandPtr)(const std::vector<std::string>& args, Client& client);
+		std::map<std::string, CommandPtr> _cmdList;
+		std::set<std::string> _ignoredCmds;
+
 		const std::vector<std::string> ircSplit(const std::string& msg) const;
 		const std::vector<std::string> ftSplit(const std::string& msg, char delimiter) const;
 
-		typedef void (Commands::*CommandPtr)(const std::vector<std::string>& args, Client& client);
-		std::map<std::string, CommandPtr> _cmdList;
+		void tryRegister(Client& client);
+		bool isIgnoredCommand(const std::string& command) const;
 
+		void capCommand(const std::vector<std::string>& args, Client& client);
 		void passCommand(const std::vector<std::string>& args, Client& client);
 		void nickCommand(const std::vector<std::string>& args, Client& client);
 		void userCommand(const std::vector<std::string>& args, Client& client);
@@ -46,6 +50,7 @@ class Commands
 		bool needMoreParamsError(int args, int min_args, const Client& client, const std::string& command) const;
 		bool alreadyRegisteredError(const Client& client) const;
 		bool chanOPrivsNeededError(const Client& client, const Channel& channel) const;
+		bool erroneousNicknameError(const Client& client, const std::string& nickname) const;
 };
 
 #endif
