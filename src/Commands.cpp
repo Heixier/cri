@@ -374,7 +374,7 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 	Channel& channel = _server.getChannel(args[1]);
 	if (args.size() == 2) // 324 RPL_CHANNELMODEIS and 329 RPL_CREATIONTIME
 	{
-		response << "324 " << client.getNickname() << ' ' << channel.getName() << ' ' << channel.getModeStr();
+		response << "324 " << client.getNickname() << ' ' << channel.getName() << ' ' << channel.getModeStr(); // TODO write a generate full mode string function to add the parameters for each mode e.g. userlimit and key
 		_numerics.respond(client.getSockfd(), response.str());
 		response.str("");
 
