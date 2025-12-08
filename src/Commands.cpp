@@ -146,7 +146,7 @@ void Commands::capCommand(const std::vector<std::string>& args, Client& client)
 	{
 		if (!client.isRegistered())
 			client.setCapReadyState(false);
-		response << "CAP " << client.getNickname() << " LS :";
+		response << "CAP " << client.getNickname() << " LS :" << CAPABILITIES;
 		_numerics.respond(client.getSockfd(), response.str());
 		return;
 	}
