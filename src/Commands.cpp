@@ -81,7 +81,11 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	if (it != _cmdList.end())
 	{
 		// ERR_NOTREGISTERED
-		if (!client.isRegistered() && !(args[0] == "PASS" || args[0] == "USER" || args[0] == "NICK" || args[0] == "QUIT"))
+		if (!client.isRegistered() && !(args[0] == "PASS" 
+			|| args[0] == "USER" 
+			|| args[0] == "NICK" 
+			|| args[0] == "QUIT" 
+			|| args[0] == "CAP"))
 		{
 			_numerics.respond(client.getSockfd(), 451, "*");
 			return;
@@ -264,7 +268,7 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	
 	const std::vector<std::string> kickList = ftSplit(args[2], ',');
-	const std::string reason = args.size() > 3 ? args[3] : "no reason lol"; // Fallback to default reason if reason is not provided
+	const std::string reason = (args.size() > 3 && !args[3].empty()) ? args[3] : "no reason lol"; // Fallback to default reason if reason is not provided
 	std::ostringstream response;
 
 	Channel& channel = _server.getChannel(args[1]);
@@ -276,10 +280,10 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 			continue;
 		if (userNotInChannelError(client, kickList[i], channel))
 			continue;
-		Client& client = _server.getClient(kickList[i]);
+		Client& target = _server.getClient(kickList[i]);
 		response << ':' << client.getNickMask() << " KICK " << channel.getName() << ' ' << kickList[i] << " :" << reason;
 		channel.broadcast(response.str());
-		channel.eraseClient(client.getSockfd());
+		channel.eraseClient(target.getSockfd());
 	}
 }
 
