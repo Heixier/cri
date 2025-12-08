@@ -192,7 +192,9 @@ void Commands::passCommand(const std::vector<std::string>& args, Client& client)
 
 void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 {
-	std::ostringstream response;
+	std::ostringstream	response;
+	std::string			nickname;
+
 	if (!client.hasPassword())
 		return;
 	if (args.size() < 2) // ERR_NONICKNAMEGIVEN
@@ -203,7 +205,9 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 
 
 	if (client.getNickname() == args[1]) // Same name as previous
-	const std::string& nickname = args[1].substr(0, NICKLEN); // Truncate nickname
+		nickname = args[1].substr(0, NICKLEN); // Truncate nickname
+	else
+		nickname = "";
 	if (erroneousNicknameError(client, nickname))
 		return;
 
@@ -410,7 +414,7 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	// need to add _server.broadcastToPeers
 
 	Channel& channel = _server.getChannel(args[1]);
-	channel.partClient(client.getSockfd());
+	channel.eraseClient(client.getSockfd());
 }
 
 // QUIT :Remote host closed the connection << Handle reasons like these? netcat ctrl C
