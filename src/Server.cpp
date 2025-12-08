@@ -319,7 +319,7 @@ void Server::broadcastToPeers(const Client& client, const std::string& msg)
 	for (std::set<int>::iterator peersIt = peers.begin(); peersIt != peers.end(); ++peersIt)
 	{
 		if (client.getSockfd() != *peersIt)
-			_numerics.respond(*peersIt, msg);
+			getClient(*peersIt).addToSendBuffer(msg);
 	}
 }
 

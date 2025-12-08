@@ -130,18 +130,31 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	std::ostringstream response;
 	if (!client.hasPassword())
 		return;
-	if (needMoreParamsError(args.size(), 2, client, args[0]))
+	if (args.size() < 2) // ERR_NONICKNAMEGIVEN
+	{
+		_numerics.respond(client.getSockfd(), 431, client.getNickname());
 		return;
+	}
 
+	
+	if (client.getNickname() == args[1]) // Same name as previous
+		return;
+	if (_server.isClient(args[1])) // ERR_NICKNAMEINUSE
+	{
+		response << client.getNickname() << ' ' << args[1];
+		_numerics.respond(client.getSockfd(), 433, response.str());
+		return;
+	}
 
-	// DO nickname validation here
+	// DO NICKNAME VALIDATION TODO
 
-	// Attempt registration
 
 	if (client.isRegistered())
 	{
 		response << ':' << client.getNickMask() << " NICK :" << args[1];
-		_numerics.respond(client.getSockfd(), response.str());
+		client.setNickname(args[1]);
+		client.setNickMask();
+		client.addToSendBuffer(response.str());
 		_server.broadcastToPeers(client, response.str());
 	}
 	client.setNickname(args[1]);
