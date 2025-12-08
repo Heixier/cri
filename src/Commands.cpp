@@ -66,10 +66,10 @@ const std::vector<std::string> Commands::ftSplit(const std::string& msg, char de
 
 void Commands::tryRegister(Client& client)
 {
-	if (client.isCapReady() && 
-	!client.isRegistered() && 
-	client.hasPassword() && 
-	client.hasUsername() && 
+	if (client.isCapReady() &&
+	!client.isRegistered() &&
+	client.hasPassword() &&
+	client.hasUsername() &&
 	client.hasNickname())
 	{
 		if (!_server.verifyPassword(client))
@@ -143,7 +143,7 @@ void Commands::capCommand(const std::vector<std::string>& args, Client& client)
 
 	std::string subcommand = args[1];
 	std::transform(subcommand.begin(), subcommand.end(), subcommand.begin(), ::toupper);
-	
+
 	if (subcommand == "LS")
 	{
 		if (!client.isRegistered())
@@ -175,7 +175,7 @@ void Commands::capCommand(const std::vector<std::string>& args, Client& client)
 			client.setCapReadyState(true);
 		return;
 	}
-	
+
 	response << client.getNickname() << ' ' << args[0];
 	_numerics.respond(client.getSockfd(), 410, response.str());
 }
@@ -201,10 +201,12 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
+
+	if (client.getNickname() == args[1]) // Same name as previous
 	const std::string& nickname = args[1].substr(0, NICKLEN); // Truncate nickname
 	if (erroneousNicknameError(client, nickname))
 		return;
-	
+
 	if (_server.caseInsensitiveCompare(client.getNickname(), nickname)) // Nickname same as previous = ignore
 		return;
 
@@ -218,7 +220,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	if (!client.isRegistered())
 	{
 		client.setNickname(nickname);
-		tryRegister(client);	
+		tryRegister(client);
 		return;
 	}
 
@@ -277,7 +279,7 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 			noSuchChannelError(client, joinList[i]);
 			continue;
 		}
-	
+
 		Channel& channel = _server.getOrCreateChannel(channelName, client.getSockfd());
 		if (channel.isMember(client.getSockfd())) // If user is already in channel, silently ignore
 			continue;
@@ -327,7 +329,7 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;
-	
+
 	const std::vector<std::string> kickList = ftSplit(args[2], ',');
 	const std::string reason = (args.size() > 3 && !args[3].empty()) ? args[3] : "no reason lol"; // Fallback to default reason if reason is not provided
 	std::ostringstream response;
@@ -408,7 +410,7 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	// need to add _server.broadcastToPeers
 
 	Channel& channel = _server.getChannel(args[1]);
-	channel.eraseClient(client.getSockfd()); 
+	channel.partClient(client.getSockfd());
 }
 
 // QUIT :Remote host closed the connection << Handle reasons like these? netcat ctrl C
@@ -416,11 +418,13 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::string	dyingBreath;
 
-	dyingBreath = ":" + client.getNickMask() + " " + args[0] + " :";
+	dyingBreath = ":" + client.getNickMask () + " " + args[0] + " :";
 	if (args.size() > 1)
 		dyingBreath += args[1];
+	else
+		dyingBreath += DEFAULT_QUITMSG;
 	std::cout << "Quit message: " << dyingBreath << std::endl;
-	_server.removeClientFromChannels(client, dyingBreath); // some`thing like this
+	_server.removeClientFromChannels(client, dyingBreath);
 	client.die();
 }
 
