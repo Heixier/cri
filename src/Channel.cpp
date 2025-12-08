@@ -9,17 +9,13 @@ Channel::Channel(Server& server, Numerics& numerics,
 	_creationTime(std::time(0)),
 	_topicCreatedTime(0),
 	_modeStr("+"),
-	_userLimit(0),
-	_userLimitSet(false),
-	_inviteOnly(false),
-	_topicRestricted(false),
-	_passwordRequired(false)
+	_userLimit(0)
 {
 	// Make creator chanop DO NOT ADD AS MEMBER YET
 	_operators.insert(ownerFd);
 }
 
-bool Channel::isFull() const { return ( _userLimitSet && (_members.size() >= _userLimit)); }
+bool Channel::isFull() const { return ( isUserLimitSet() && (_members.size() >= _userLimit)); }
 bool Channel::isEmpty() const { return (_members.empty()); }
 
 bool Channel::isMember(int fd) const { return (_members.find(fd) != _members.end()); }
@@ -62,6 +58,12 @@ bool Channel::isInvited(const std::string& name) const
 	return (false);
 }
 
+bool Channel::isUserLimitSet() const {return (_modeStr.find('l') != std::string::npos); }
+bool Channel::isInviteOnly() const {return (_modeStr.find('i') != std::string::npos); }
+bool Channel::isTopicRestricted() const {return (_modeStr.find('t') != std::string::npos); }
+bool Channel::isKeyRequired() const {return (_modeStr.find('k') != std::string::npos); }
+
+
 const std::string Channel::getName() const { return (_name); }
 const std::string Channel::getModeStr() const { return (_modeStr); }
 
@@ -94,7 +96,7 @@ void Channel::memberJoin(int clientFd, const std::string& key)
 		_numerics.respond(clientFd, 471, response.str());
 		return;
 	}
-	if (_inviteOnly && !isInvited(clientFd)) // ERR_INVITEONLYCHAN	
+	if (isInviteOnly() && !isInvited(clientFd)) // ERR_INVITEONLYCHAN	
 	{
 		response << clientNick << ' ' << _name;
 		_numerics.respond(clientFd, 473, response.str());
@@ -179,7 +181,7 @@ void Channel::changeTopic(int clientFd, const std::string& channelName, const st
 		_numerics.respond(clientFd, 442, response.str());
 		return;
 	}
-	if (_topicRestricted && !isOperator(clientFd))
+	if (isTopicRestricted() && !isOperator(clientFd))
 	{
 		response << author.getNickname() << ' ' << _name;
 		_numerics.respond(clientFd, 482, response.str());

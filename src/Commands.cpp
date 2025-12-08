@@ -354,10 +354,11 @@ void Commands::inviteCommand(const std::vector<std::string>& args, Client& clien
 		return;
 	if (noSuchChannelError(client, args[2]))
 		return;
-	// Channel& channel = _server.getChannel(args[2]);
-	// if (notOnChannelError(client, channel));
+	Channel& channel = _server.getChannel(args[2]);
+	if (notOnChannelError(client, channel))
+		return;
+	// finish up the numericsss
 }
-
 
 void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 {

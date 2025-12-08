@@ -18,6 +18,11 @@ class Channel
 		bool isOperator(const std::string& name) const;
 		bool isInvited(const std::string& name) const;
 
+		bool isUserLimitSet() const;
+		bool isInviteOnly() const;
+		bool isTopicRestricted() const;
+		bool isKeyRequired() const;
+
 		const std::string getName() const;
 		const std::string getModeStr() const;
 		
@@ -53,10 +58,6 @@ class Channel
 
 		std::string		_key;
 		size_t			_userLimit; // If zero or less, no -l flag
-		bool			_userLimitSet; // +l
-		bool			_inviteOnly; // +i
-		bool			_topicRestricted; // +t
-		bool			_passwordRequired; // +k
 		std::set<int> 	_members; // Holds the fds to the Client objects
 		std::set<int>	_operators; // operators are also in the members set
 		std::set<int>	_invited; // Invites are still valid even if nicknames change
