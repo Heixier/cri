@@ -9,6 +9,12 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 {
 	_ignoredCmds.insert("AUTHENTICATE");
 
+	_preRegisterCmds.insert("CAP");
+	_preRegisterCmds.insert("PASS");
+	_preRegisterCmds.insert("USER");
+	_preRegisterCmds.insert("NICK");
+	_preRegisterCmds.insert("QUIT");
+
 	_cmdList["CAP"] = &Commands::capCommand;
 	_cmdList["PASS"] = &Commands::passCommand;
 	_cmdList["NICK"] = &Commands::nickCommand;
@@ -79,6 +85,7 @@ void Commands::tryRegister(Client& client)
 }
 
 bool Commands::isIgnoredCommand(const std::string& command) const { return (_ignoredCmds.find(command) != _ignoredCmds.end()); }
+bool Commands::isPreRegisterCommand(const std::string& command) const { return (_preRegisterCmds.find(command) != _preRegisterCmds.end()); }
 
 void Commands::selectCommand(const std::string& msg, Client& client) // execute
 {
@@ -109,12 +116,7 @@ void Commands::selectCommand(const std::string& msg, Client& client) // execute
 	if (it != _cmdList.end())
 	{
 		// ERR_NOTREGISTERED
-		if (!client.isRegistered() && !(
-			args[0] == "CAP" || 
-			args[0] == "PASS" || 
-			args[0] == "USER" || 
-			args[0] == "NICK" ||
-			args[0] == "QUIT"))
+		if (!client.isRegistered() && !(isPreRegisterCommand(args[0])))
 		{
 			_numerics.respond(client.getSockfd(), 451, "*");
 			return;
@@ -306,7 +308,7 @@ void Commands::namesCommand(const std::vector<std::string>& args, Client& client
 	std::ostringstream response;
 	if (args.size() < 2)
 	{
-		// list everybody on the server //TODO
+		// list everybody on the server //TODO...? optional tho
 		return;
 	}
 	if (!_server.isChannel(args[1]))
@@ -402,7 +404,6 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	Channel& channel = _server.getChannel(args[1]);
 	channel.eraseClient(client.getSockfd()); 
 }
-
 
 // QUIT :Remote host closed the connection << Handle reasons like these? netcat ctrl C
 void Commands::quitCommand(const std::vector<std::string>& args, Client& client)

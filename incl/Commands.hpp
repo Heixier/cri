@@ -22,12 +22,14 @@ class Commands
 		typedef void (Commands::*CommandPtr)(const std::vector<std::string>& args, Client& client);
 		std::map<std::string, CommandPtr> _cmdList;
 		std::set<std::string> _ignoredCmds;
+		std::set<std::string> _preRegisterCmds; // commands that can be used before registration
 
 		const std::vector<std::string> ircSplit(const std::string& msg) const;
 		const std::vector<std::string> ftSplit(const std::string& msg, char delimiter) const;
 
 		void tryRegister(Client& client);
 		bool isIgnoredCommand(const std::string& command) const;
+		bool isPreRegisterCommand(const std::string& command) const;
 
 		void capCommand(const std::vector<std::string>& args, Client& client);
 		void passCommand(const std::vector<std::string>& args, Client& client);

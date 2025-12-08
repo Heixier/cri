@@ -22,7 +22,6 @@ bool Commands::erroneousNicknameError(const Client& client, const std::string& n
 	std::ostringstream response;
 	const std::string whitelist = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz([]{})\\|"; // when you give a lazy person a task
 
-	std::cout << "Whitelist: " << whitelist << '\n';
 	if (nickname.find_first_not_of(whitelist) != std::string::npos)
 	{
 		response << client.getNickname() << ' ' << nickname;
