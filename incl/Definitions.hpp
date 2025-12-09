@@ -49,6 +49,7 @@ extern volatile sig_atomic_t g_term;
 #define CLIENT_BUFFSZ 1000
 #define MSG_MAX_LEN 510 // -2 because of /r/n
 #define NICKLEN 9
+#define USERLEN 9
 #define CHANNELLEN 42
 #define TOPICLEN 429 // Don't ask how I came up with these numbers
 #define TARGMAX 4

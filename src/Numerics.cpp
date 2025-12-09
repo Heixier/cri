@@ -92,7 +92,7 @@ void Numerics::sendWelcome(int fd)
 
 	// 005 RPL_ISUPPORT 
 	std::ostringstream iSupport;
-	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=itkol NICKLEN=9 CHANNELLEN=50 TOPICLEN=390 TARGMAX=NAMES:4,JOIN:4,PART:4,KICK:4,PRIVMSG:4 :are supported by this free server";
+	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=itkol NICKLEN=9 USERLEN=9 CHANNELLEN=50 TOPICLEN=390 TARGMAX=NAMES:4,JOIN:4,PART:4,KICK:4,PRIVMSG:4 :are supported by this free server";
 	_server.getClient(fd).addToSendBuffer(iSupport.str());
 
 	// 251 RPL_LUSERCLIENT

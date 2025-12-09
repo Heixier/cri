@@ -229,7 +229,6 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	_server.broadcastToPeers(client, response.str());
 }
 
-// Need to ignore ~ before username and : before realname which can have spaces
 // Also, restrict username to alphanumeric characters
 // Expected format: <username> 0 * <realname>
 void Commands::userCommand(const std::vector<std::string>& args, Client& client)

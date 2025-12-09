@@ -40,7 +40,7 @@ void	Client::setSockfd(int fd)
 void	Client::setPassword(const std::string& password) { _password = password; }
 void	Client::setUsername(const std::string& username, const std::string& realname)
 {
-	_username = username[0] == '~' ? (_username.substr(0, 9)) : '~' + (username.substr(0, 9));
+	_username = "~" + username.substr(0, USERLEN);
 	_realname = realname;
 }
 void	Client::setNickname(const std::string& nickname) { _nickname = nickname; }
