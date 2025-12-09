@@ -192,9 +192,7 @@ void Commands::passCommand(const std::vector<std::string>& args, Client& client)
 
 void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 {
-	std::ostringstream	response;
-	std::string			nickname;
-
+	std::ostringstream response;
 	if (!client.hasPassword())
 		return;
 	if (args.size() < 2) // ERR_NONICKNAMEGIVEN
@@ -203,14 +201,10 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
-
-	if (client.getNickname() == args[1]) // Same name as previous
-		nickname = args[1].substr(0, NICKLEN); // Truncate nickname
-	else
-		nickname = "";
+	const std::string& nickname = args[1].substr(0, NICKLEN); // Truncate nickname
 	if (erroneousNicknameError(client, nickname))
 		return;
-
+	
 	if (_server.caseInsensitiveCompare(client.getNickname(), nickname)) // Nickname same as previous = ignore
 		return;
 
@@ -224,7 +218,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	if (!client.isRegistered())
 	{
 		client.setNickname(nickname);
-		tryRegister(client);
+		tryRegister(client);	
 		return;
 	}
 
