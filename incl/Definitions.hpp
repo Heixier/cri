@@ -41,11 +41,15 @@ extern volatile sig_atomic_t g_term;
 #define ERR_SOCKSETNONBLOCKFAILED "[ERROR] Set socket as non-blocking failed: "
 #define ERR_POLLFAILED "[ERROR] Polling failed: "
 
+#define DEFAULT_QUITMSG "Client Quit"
+
+
 #define PORT_MIN 1024
 #define PORT_MAX 65535
 #define CLIENT_BUFFSZ 1000
 #define MSG_MAX_LEN 510 // -2 because of /r/n
 #define NICKLEN 9
+#define USERLEN 9
 #define CHANNELLEN 42
 #define TOPICLEN 429 // Don't ask how I came up with these numbers
 #define TARGMAX 4

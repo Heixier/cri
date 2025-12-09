@@ -38,11 +38,11 @@ void	Client::setSockfd(int fd)
 }
 
 void	Client::setPassword(const std::string& password) { _password = password; }
-void	Client::setUsername(const std::string& username, const std::string& realname) 
+void	Client::setUsername(const std::string& username, const std::string& realname)
 {
-	_username = username[0] == '~' ? (_username.substr(0, 9)) : '~' + (username.substr(0, 9));
+	_username = "~" + username.substr(0, USERLEN);
 	_realname = realname;
-} 
+}
 void	Client::setNickname(const std::string& nickname) { _nickname = nickname; }
 void	Client::setNickMask() { _nickMask = _nickname + '!' + _username + '@' + getIPAddr(); }
 void	Client::setRegistered() { setNickMask(), _registered = true; }
@@ -59,8 +59,8 @@ int	Client::recvMsg()
 	if (bRead > 0)
 	{
 		msg = std::string(buf).substr(0, bRead);
-		std::cout << ORANGE << "RECV[" << END "fd " << _sockfd << ORANGE << "] << (" 
-		<< END << bRead << " bytes" << ORANGE << "): \"" 
+		std::cout << ORANGE << "RECV[" << END "fd " << _sockfd << ORANGE << "] << ("
+		<< END << bRead << " bytes" << ORANGE << "): \""
 		<< GREY << msg << ORANGE << "\"\r\n" << END;
 		this->_bufferRecv.append(msg);
 	}
@@ -76,8 +76,8 @@ int	Client::sendMsg()
 	buf = this->_bufferSend.data();
 	bSent = send(this->_sockfd, buf, this->_bufferSend.size(), 0);
 
-	std::cout << ICE_BLUE << "SEND[" << END << "fd " << _sockfd << ICE_BLUE << "] >> (" 
-	<< END << bSent << '/' << _bufferSend.size() << " bytes" << ICE_BLUE << "): \"" << 
+	std::cout << ICE_BLUE << "SEND[" << END << "fd " << _sockfd << ICE_BLUE << "] >> ("
+	<< END << bSent << '/' << _bufferSend.size() << " bytes" << ICE_BLUE << "): \"" <<
 	GREY << _bufferSend.substr(0, bSent) << ICE_BLUE << "\"\n" << END;
 
 	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
@@ -156,10 +156,15 @@ size_t	Client::extractCmdFrmBufRecv()
 			this->_bufferRecv = this->_bufferRecv.substr(found + 2);
 		else
 			this->_bufferRecv.clear();
+		if (this->_bufferCmd.size() == 2)
+		{
+			this->_bufferCmd.clear();
+			return (1);
+		}
 		// std::cout << "_bufferCmd: " << this->_bufferCmd << std::endl;
-		std::cout << "_bufferRecv: " << this->_bufferRecv << std::endl;
+		// std::cout << "_bufferRecv: " << this->_bufferRecv << std::endl;
 		// std::cout << "_bufferCmdSize: " << this->_bufferCmd.size() << std::endl;
-		std::cout << "_bufferRecvSize: " << this->_bufferRecv.size() << std::endl;
+		// std::cout << "_bufferRecvSize: " << this->_bufferRecv.size() << std::endl;
 	}
 	return (this->_bufferCmd.size());
 }
