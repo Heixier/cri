@@ -178,7 +178,7 @@ void	Server::_handlePollEvents()
 			// this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
 
 			//After parsing commands from the client, check if there are any clients that should quit already and add them to the cliRemove
-			if (!itCli->second.isAlive())
+			if (!itCli->second.isAlive() && itCli->second.getBufferSendSz() == 0)
 				cliRemove.push_back(it);
 		}
 
