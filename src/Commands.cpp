@@ -173,6 +173,7 @@ void Commands::capCommand(const std::vector<std::string>& args, Client& client)
 	{
 		if (!client.isRegistered())
 			client.setCapReadyState(true);
+		tryRegister(client);
 		return;
 	}
 
