@@ -136,8 +136,7 @@ void	Server::_handlePollEvents()
 		for (itVecPFD it = this->_pollfdsVec.begin() + 1; it != this->_pollfdsVec.end(); ++it)
 		{
 			itCli = this->_clients.find(it->fd);
-			this->_checkClientSend(it, itCli);	//checks if there's smth to be sent back to the client
-			//
+			// this->_checkClientSend(it, itCli);	//checks if there's smth to be sent back to the client
 			if (it->revents & POLLIN)
 			{
 				// std::cout << "Receiving from client with FD: " << it->fd << std::endl;
@@ -160,10 +159,8 @@ void	Server::_handlePollEvents()
 				itCli->second.clearBuffCmd();
 			}
 
-
-
 			//send things out to the client
-			if (it->revents & POLLOUT)
+			if ((it->revents & POLLOUT) && itCli->second.getBufferSendSz() > 0)
 			{
 				// std::cout << "Sending message to client with FD: " << it->fd << std::endl;
 				sendRes = itCli->second.sendMsg();
@@ -172,14 +169,13 @@ void	Server::_handlePollEvents()
 					std::cout << RED << "SEND[" << it -> fd << "]: ERROR\n" << END;
 					//handle the case where send() fails
 				}
-				//need to clear from the bufferSend after the sending. clear the bSend
 			}
 			// to handle other cases in the polling such as POLLHUP
 			if (it->revents & POLLHUP)
 			{
 				std::cout << "POLLHUP on FD: " << it->fd << std::endl;
 			}
-			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
+			// this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
 
 			//After parsing commands from the client, check if there are any clients that should quit already and add them to the cliRemove
 			if (!itCli->second.isAlive())
@@ -209,7 +205,7 @@ void	Server::_acceptClients()
 
 		if (dummy.fd >= 0)
 		{
-			this->_addSocketToPFDs(dummy.fd, POLLIN);
+			this->_addSocketToPFDs(dummy.fd, POLLIN | POLLOUT);
 		 	this->_clients.insert(mapCli::value_type(dummy.fd, Client(dummy)));
 			if (fcntl(dummy.fd, F_SETFL, O_NONBLOCK) == -1)
 				this->_socketSetupErrHandling(ERR_SOCKSETNONBLOCKFAILED + \
