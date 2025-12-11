@@ -205,7 +205,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	const std::string& nickname = args[1].substr(0, NICKLEN); // Truncate nickname
 	if (erroneousNicknameError(client, nickname))
 		return;
-	
+
 	if (_server.caseInsensitiveCompare(client.getNickname(), nickname)) // Nickname same as previous = ignore
 		return;
 
@@ -219,7 +219,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	if (!client.isRegistered())
 	{
 		client.setNickname(nickname);
-		tryRegister(client);	
+		tryRegister(client);
 		return;
 	}
 
@@ -400,15 +400,30 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
-	if (noSuchChannelError(client, args[1]))
-		return;
+
+	const vecStr	partList = ftSplit(args[1], ',');
+	for (citVecStr i = partList.begin(); i != partList.end(); ++i)
+	{
+		std::cout << "CHannel name: " << *i << std::endl;
+		if (noSuchChannelError(client, *i))
+			continue;
+		Channel& channel = _server.getChannel(*i);
+		if (notOnChannelError(client, channel))
+			continue;
+	}
+
+
+
+
+
+
+
 
 	// note to MJ: handle 442 not on channel error, refer to Channel::changeTopic()
 
 	// need to add _server.broadcastToPeers
 
-	Channel& channel = _server.getChannel(args[1]);
-	channel.eraseClient(client.getSockfd());
+	// channel.eraseClient(client.getSockfd());
 }
 
 // QUIT :Remote host closed the connection << Handle reasons like these? netcat ctrl C
