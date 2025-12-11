@@ -435,7 +435,7 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 	std::cout << "Quit message: " << dyingBreath << std::endl;
 	_server.removeClientFromChannels(client, dyingBreath);
 
-	dyingBreath += "\r\nERROR :Closing Link: " + client.getIPAddr() + " (" + reason + ")\r\n";
+	dyingBreath += "\r\nERROR :Closing Link: " + client.getIPAddr() + " (" + reason + ")";
 	client.addToSendBuffer(dyingBreath);
 	client.die();
 }
