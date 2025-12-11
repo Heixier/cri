@@ -6,7 +6,7 @@
 #    By: rsiah <rsiah@42singapore.sg>               +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/06/20 03:15:27 by mintan            #+#    #+#              #
-#    Updated: 2025/12/08 13:43:38 by rsiah            ###   ########.fr        #
+#    Updated: 2025/12/11 12:09:23 by rsiah            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -25,7 +25,7 @@ OBJ_DIR = obj
 
 
 # Project Files
-SRC_NAMES = main Server Client Commands Commands_errors Numerics Channel
+SRC_NAMES = main Server Client Commands Commands_errors Commands_modes Numerics Channel
 
 # Source, Object and Dependency (headers) files
 SRCS = $(addprefix $(SRC_DIR)/, $(addsuffix .cpp, $(SRC_NAMES)))

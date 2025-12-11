@@ -43,7 +43,6 @@ extern volatile sig_atomic_t g_term;
 
 #define DEFAULT_QUITMSG "Client Quit"
 
-
 #define PORT_MIN 1024
 #define PORT_MAX 65535
 #define CLIENT_BUFFSZ 1000
@@ -55,6 +54,7 @@ extern volatile sig_atomic_t g_term;
 #define TARGMAX 4
 #define CAPABILITIES "none lmao"
 #define CMDSEPARATOR "\r\n"
+#define MODES "itkol"
 
 #define SERVER_NAME "cri.irc.net"
 #define SERVER_PREPEND ":cri.irc.net "

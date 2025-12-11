@@ -303,11 +303,8 @@ void Commands::topicCommand(const std::vector<std::string>& args, Client& client
 void Commands::namesCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
-	if (args.size() < 2)
-	{
-		// list everybody on the server //TODO...? optional tho
+	if (needMoreParamsError(client, args.size(), 2, args[0])) // Not gonna handle global names list
 		return;
-	}
 	if (!_server.isChannel(args[1]))
 	{
 		response << client.getNickname() << ' ' << args[1];
@@ -382,6 +379,46 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		_numerics.respond(client.getSockfd(), response.str());
 		return;
 	}
+
+	// bool adding = true; // default +
+	// bool needParam = false;
+
+	// const std::vector<std::string>::const_iterator paramsStart = args.begin() + 2;
+	// const std::vector<std::string>::const_iterator paramsEnd = args.end();
+
+	// std::vector<std::string> params(paramsStart, paramsEnd);
+
+
+
+
+	// if (modeValidateError(client, args))
+	// // lack of + or - also triggers need more params
+
+	// std::vector<std::string> toSet;
+	// std::vector<std::string> toUnset;
+
+	// bool state = args[1][0] == '+' ? ; // true = +, false = -
+
+	// for (std::string::const_iterator it = args[2].begin(); it != args[2].end(); ++it)
+	// {
+
+	// }
+
+
+
+	// Mode types : itkol
+
+	// Type B (must have param)
+	// o
+
+	// Type C (param when set, none when unset)
+	// lk
+
+	// Type D (no param)
+	// it
+
+
+	// k truncates spaces
 
 	// TODO PARSING ;-;
 	// If -l is provided a non-positive integer (0 or less), silently ignore the command
