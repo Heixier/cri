@@ -89,7 +89,7 @@ int	Server::_bindSocket()
 */
 void	Server::_addSocketToPFDs(int FD, short events)
 {
-	struct	pollfd	serverPFD;
+	struct	pollfd	serverPFD = {};
 
 	serverPFD.fd = FD;
 	serverPFD.events = events;
@@ -200,7 +200,7 @@ void	Server::_handlePollEvents()
 */
 void	Server::_acceptClients()
 {
-	dummyClient dummy;
+	dummyClient dummy = {};
 
 	while (!g_term)	//signal
 	{
