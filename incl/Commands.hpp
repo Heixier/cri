@@ -11,6 +11,11 @@ class Channel;
 class Commands
 {
 	public:
+		typedef	std::vector<std::string>							vecStr;
+		typedef	std::vector<std::string>::iterator					itVecStr;
+		typedef	std::vector<std::string>::const_iterator			citVecStr;
+
+
 		Commands(Server& server, Numerics& numerics);
 
 		void selectCommand(const std::string& msg, Client& client);
@@ -20,10 +25,9 @@ class Commands
 		Numerics&	_numerics;
 
 		typedef void (Commands::*CommandPtr)(const std::vector<std::string>& args, Client& client);
-
-		std::map<std::string, CommandPtr> _cmdList;
-		std::set<std::string> _ignoredCmds;
-		std::set<std::string> _preRegisterCmds; // commands that can be used before registration
+		std::map<std::string, CommandPtr>	_cmdList;
+		std::set<std::string>				_ignoredCmds;
+		std::set<std::string>				_preRegisterCmds; // commands that can be used before registration
 
 		const std::vector<std::string> ircSplit(const std::string& msg) const;
 		const std::vector<std::string> ftSplit(const std::string& msg, char delimiter) const;

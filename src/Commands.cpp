@@ -79,6 +79,19 @@ void Commands::tryRegister(Client& client)
 			_numerics.fatalPasswordError(client.getSockfd());
 			return;
 		}
+
+		// username policy only alphanumeric or ~
+		std::string username = client.getUsername();
+		for (size_t i = 0; i < username.size(); ++i)
+		{
+			if (!std::isalnum(username[i]) && username[i] != '~')
+			{
+				_numerics.sendNotice(client.getSockfd(), "Your username is invalid. Please make sure that your username only contains alphanumeric characters.");
+				_numerics.fatalUsernameError(client.getSockfd(), username);
+				return;
+			}
+		}
+
 		client.setRegistered();
 		_numerics.sendWelcome(client.getSockfd());
 	}
@@ -205,7 +218,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	const std::string& nickname = args[1].substr(0, NICKLEN); // Truncate nickname
 	if (erroneousNicknameError(client, nickname))
 		return;
-	
+
 	if (_server.caseInsensitiveCompare(client.getNickname(), nickname)) // Nickname same as previous = ignore
 		return;
 
@@ -219,7 +232,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	if (!client.isRegistered())
 	{
 		client.setNickname(nickname);
-		tryRegister(client);	
+		tryRegister(client);
 		return;
 	}
 
@@ -240,17 +253,6 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	if (needMoreParamsError(client, args.size() - (args.size() >= 5 && args[4].empty() ? 1 : 0), 5, "USER")) // In case real name field is actually name
 		return;
-
-	// username policy only alphanumeric or ~
-	for (size_t i = 0; i < args[1].size(); ++i)
-	{
-		if (!std::isalnum(args[1][i]) && args[1][i] != '~')
-		{
-			_numerics.sendNotice(client.getSockfd(), "Your username is invalid. Please make sure that your username only contains alphanumeric characters.");
-			_numerics.fatalUsernameError(client.getSockfd(), "Invalid username");
-			return;
-		}
-	}
 
 	// Attempt registration
 	client.setUsername(args[1], args[4]);
@@ -432,34 +434,46 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 }
 
 // Same as JOIN, can fully implement if you want to support multi-channel parting, but should not need
-// In addition, it doesn't seem like libera or EFnet handles the <reason> field, so just ignore as well
 void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
-	if (noSuchChannelError(client, args[1]))
-		return;
-
-	// note to MJ: handle 442 not on channel error, refer to Channel::changeTopic()
-
-	// need to add _server.broadcastToPeers
-
-	Channel& channel = _server.getChannel(args[1]);
-	channel.eraseClient(client.getSockfd());
+	const vecStr	partList = ftSplit(args[1], ',');
+	for (citVecStr i = partList.begin(); i != partList.end(); ++i)
+	{
+		if (noSuchChannelError(client, *i))
+			continue;
+		Channel& channel = _server.getChannel(*i);
+		if (notOnChannelError(client, channel))
+			continue;
+		std::string	partingBreath;
+		partingBreath = ":" + client.getNickMask () + " " + args[0] + " " + *i + " ";
+		if (args.size() > 2)
+			partingBreath += args[2];
+		else
+			partingBreath += DEFAULT_PARTMSG;
+		channel.broadcast(partingBreath);
+		channel.eraseClient(client.getSockfd());
+	}
 }
 
 // QUIT :Remote host closed the connection << Handle reasons like these? netcat ctrl C
 void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::string	dyingBreath;
+	std::string reason;
 
 	dyingBreath = ":" + client.getNickMask () + " " + args[0] + " :";
 	if (args.size() > 1)
-		dyingBreath += args[1];
+		reason += args[1];
 	else
-		dyingBreath += DEFAULT_QUITMSG;
+		reason += DEFAULT_QUITMSG;
+	dyingBreath += reason;
 	std::cout << "Quit message: " << dyingBreath << std::endl;
 	_server.removeClientFromChannels(client, dyingBreath);
+
+	dyingBreath += "\r\nERROR :Closing Link: " + client.getIPAddr() + " (" + reason + ")";
+	client.addToSendBuffer(dyingBreath);
 	client.die();
 }
 

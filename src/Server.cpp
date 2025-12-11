@@ -89,7 +89,7 @@ int	Server::_bindSocket()
 */
 void	Server::_addSocketToPFDs(int FD, short events)
 {
-	struct	pollfd	serverPFD;
+	struct	pollfd	serverPFD = {};
 
 	serverPFD.fd = FD;
 	serverPFD.events = events;
@@ -137,7 +137,6 @@ void	Server::_handlePollEvents()
 		{
 			itCli = this->_clients.find(it->fd);
 			this->_checkClientSend(it, itCli);	//checks if there's smth to be sent back to the client
-			//
 			if (it->revents & POLLIN)
 			{
 				// std::cout << "Receiving from client with FD: " << it->fd << std::endl;
@@ -163,7 +162,8 @@ void	Server::_handlePollEvents()
 
 
 			//send things out to the client
-			if (it->revents & POLLOUT)
+			// if (it->revents & POLLOUT)
+			if ((it->revents & POLLOUT) && itCli->second.getBufferSendSz() > 0)
 			{
 				// std::cout << "Sending message to client with FD: " << it->fd << std::endl;
 				sendRes = itCli->second.sendMsg();
@@ -182,7 +182,7 @@ void	Server::_handlePollEvents()
 			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
 
 			//After parsing commands from the client, check if there are any clients that should quit already and add them to the cliRemove
-			if (!itCli->second.isAlive())
+			if (!itCli->second.isAlive() && itCli->second.getBufferSendSz() == 0)
 				cliRemove.push_back(it);
 		}
 
@@ -200,11 +200,11 @@ void	Server::_handlePollEvents()
 */
 void	Server::_acceptClients()
 {
-	dummyClient dummy;
+	dummyClient dummy = {};
+	dummy.addrSz = sizeof(dummy.addr); // So accept knows that it's the size of an ipv4 addr
 
 	while (!g_term)	//signal
 	{
-		// addrSz = sizeof(dummy.addr); // not sure if necessary
 		dummy.fd = accept(this -> _sockfd, (struct sockaddr *)&dummy.addr, &dummy.addrSz);
 
 		if (dummy.fd >= 0)
@@ -282,7 +282,7 @@ Channel& Server::getChannel(const std::string& name)
 	const std::string truncated = name.substr(0, CHANNELLEN);
 	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
 	{
-		if (caseInsensitiveCompare(truncated, name))
+		if (caseInsensitiveCompare(truncated, it->first))
 			return (it -> second);
 	}
 	throw (std::runtime_error("Invalid channel requested")); // Best way I could think of >_<
@@ -295,7 +295,9 @@ Channel& Server::getOrCreateChannel(const std::string& name, int clientFd)
 	for (channelIterator = _channels.begin(); channelIterator != _channels.end(); ++channelIterator)
 	{
 		if (caseInsensitiveCompare(channelIterator -> second.getName(), truncated))
+		{
 			return (channelIterator -> second);
+		}
 	}
 	channelIterator = _channels.insert(std::make_pair(truncated, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);

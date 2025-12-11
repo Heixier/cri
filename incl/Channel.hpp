@@ -25,7 +25,7 @@ class Channel
 
 		const std::string getName() const;
 		const std::string getModeStr() const;
-		
+
 		const std::set<int> getMembers() const;
 
 		std::time_t getCreationTime() const;
