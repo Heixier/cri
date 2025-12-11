@@ -282,7 +282,7 @@ Channel& Server::getChannel(const std::string& name)
 	const std::string truncated = name.substr(0, CHANNELLEN);
 	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
 	{
-		if (caseInsensitiveCompare(truncated, name))
+		if (caseInsensitiveCompare(truncated, it->first))
 			return (it -> second);
 	}
 	throw (std::runtime_error("Invalid channel requested")); // Best way I could think of >_<
@@ -295,7 +295,9 @@ Channel& Server::getOrCreateChannel(const std::string& name, int clientFd)
 	for (channelIterator = _channels.begin(); channelIterator != _channels.end(); ++channelIterator)
 	{
 		if (caseInsensitiveCompare(channelIterator -> second.getName(), truncated))
+		{
 			return (channelIterator -> second);
+		}
 	}
 	channelIterator = _channels.insert(std::make_pair(truncated, Channel(*this, _numerics, truncated, clientFd))).first; // std::map::insert returns a std::pair<it, bool>
 	return (channelIterator -> second);

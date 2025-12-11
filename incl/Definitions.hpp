@@ -42,7 +42,7 @@ extern volatile sig_atomic_t g_term;
 #define ERR_POLLFAILED "[ERROR] Polling failed: "
 
 #define DEFAULT_QUITMSG "To quit can be the most honest answer a tired spirit gives"
-#define DEFAULT_PARTMSG "The pain of parting is nothing to the jopy of meeting again"
+#define DEFAULT_PARTMSG "The pain of parting is nothing to the joy of meeting again"
 
 
 
