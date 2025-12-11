@@ -42,6 +42,7 @@ class Server
 		void				broadcastToPeers(const Client& client, const std::string &msg); // Broadcast message to all other clients in shared channels
 		void				removeClientFromChannels(const Client &client, const std::string &msg);
 
+
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later
 		// Server();

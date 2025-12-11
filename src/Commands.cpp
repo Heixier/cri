@@ -407,9 +407,19 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 		std::cout << "CHannel name: " << *i << std::endl;
 		if (noSuchChannelError(client, *i))
 			continue;
+
 		Channel& channel = _server.getChannel(*i);
 		if (notOnChannelError(client, channel))
 			continue;
+
+		std::string	partingBreath;
+		partingBreath = ":" + client.getNickMask () + " " + args[0] + *i;
+		// if (args.size() > 2)
+		// 	partingBreath += args[2];
+		// else
+		// 	partingBreath += DEFAULT_PARTMSG;
+		std::cout << "Part message: " << partingBreath << std::endl;
+		channel.broadcast(partingBreath, client.getSockfd());
 	}
 
 
