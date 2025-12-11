@@ -19,15 +19,18 @@ Client::Client(const dummyClient& dummy):
 	_bufferCmd(""),
 	_bufferSend(""),
 	_placeholderNick("*"),
+	_ipAddr(inet_ntoa(_cliAddr.sin_addr)),
 	_alive(true)
 {
-	_ipAddr = inet_ntoa(_cliAddr.sin_addr);
 	std::cout << GREEN << "Client [" << getIPAddr() << "] at fd " << _sockfd << " has been created\n" << END;
 }
 
 Client::~Client()
 {
 	std::cout << YELLOW << "Client [" << getNickMask() << "] at fd " << _sockfd << " has been destroyed\n" << END;
+	std::cout << GREY << "Remaining bufferRecv: " << _bufferRecv << '\n' << END;
+	std::cout << GREY << "Remaining bufferSend: " << _bufferSend << '\n' << END;
+	
 	return;
 }
 

@@ -201,10 +201,10 @@ void	Server::_handlePollEvents()
 void	Server::_acceptClients()
 {
 	dummyClient dummy = {};
+	dummy.addrSz = sizeof(dummy.addr); // So accept knows that it's the size of an ipv4 addr
 
 	while (!g_term)	//signal
 	{
-		// addrSz = sizeof(dummy.addr); // not sure if necessary
 		dummy.fd = accept(this -> _sockfd, (struct sockaddr *)&dummy.addr, &dummy.addrSz);
 
 		if (dummy.fd >= 0)

@@ -133,7 +133,7 @@ void Numerics::fatalPasswordError(int fd)
 	Client& target = _server.getClient(fd);
 	std::ostringstream oss;
 
-	oss << "ERROR :Closing Link: " << target.getIPAddr() << "(Invalid password)";
+	oss << "ERROR :Closing Link: " << target.getIPAddr() << " (Invalid password)";
 	target.addToSendBuffer(oss.str());
 	target.die();
 }
