@@ -19,7 +19,7 @@ Server::Server(int port, std::string password):
 
 Server::~Server()
 {
-	std::cout << "Destroying server obj" << std::endl;\
+	// std::cout << "Destroying server obj" << std::endl;
 	this->_closeSocks();
 
 	return;
@@ -143,7 +143,7 @@ void	Server::_handlePollEvents()
 				readRes = itCli->second.recvMsg();
 				if (readRes == 0)
 				{
-					std::cout << "Reached empty receive: " << std::endl;	//remove later
+					// std::cout << "Reached empty receive: " << std::endl;	//remove later
 					itCli->second.die();
 				}
 				else if (readRes == -1)
@@ -169,7 +169,7 @@ void	Server::_handlePollEvents()
 				sendRes = itCli->second.sendMsg();
 				if (sendRes == -1)
 				{
-					std::cout << RED << "SEND[" << it -> fd << "]: ERROR\n" << END;
+					// std::cout << RED << "SEND[" << it -> fd << "]: ERROR\n" << END;
 					//handle the case where send() fails
 				}
 				//need to clear from the bufferSend after the sending. clear the bSend
@@ -177,7 +177,7 @@ void	Server::_handlePollEvents()
 			// to handle other cases in the polling such as POLLHUP
 			if (it->revents & POLLHUP)
 			{
-				std::cout << "POLLHUP on FD: " << it->fd << std::endl;
+				// std::cout << "POLLHUP on FD: " << it->fd << std::endl;
 			}
 			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
 
@@ -187,11 +187,11 @@ void	Server::_handlePollEvents()
 		}
 
 		//remove all the clients whose connections are closed from the cliRem
-		for (size_t i = 0; i < cliRemove.size(); ++i)
-			this->_closeClientConn(cliRemove[i]);
+		for (size_t i = cliRemove.size(); i != 0; --i)
+			this->_closeClientConn(cliRemove[i - 1]);
 		cliRemove.clear();
 	}
-	std::cout << "Signal stop\n";
+	// std::cout << "Signal stop\n";
 }
 
 /* Description: Loops through the listening queue until there are no new clients.

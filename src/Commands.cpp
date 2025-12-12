@@ -382,6 +382,13 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
+
+	// typedef struct s_flag
+	// {
+	// 	bool adding;
+	// 	char arg;
+	// 	std::string param;
+	// }	t_flag;
 	// bool adding = true; // default +
 	// bool needParam = false;
 

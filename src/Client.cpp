@@ -27,9 +27,9 @@ Client::Client(const dummyClient& dummy):
 
 Client::~Client()
 {
-	std::cout << YELLOW << "Client [" << getNickMask() << "] at fd " << _sockfd << " has been destroyed\n" << END;
-	std::cout << GREY << "Remaining bufferRecv: " << _bufferRecv << '\n' << END;
-	std::cout << GREY << "Remaining bufferSend: " << _bufferSend << '\n' << END;
+	std::cerr << YELLOW << "Client [" << getNickMask() << "] at fd " << _sockfd << " has been destroyed\n" << END;
+	// std::cout << GREY << "Remaining bufferRecv: " << _bufferRecv << '\n' << END;
+	// std::cout << GREY << "Remaining bufferSend: " << _bufferSend << '\n' << END;
 	
 	return;
 }
