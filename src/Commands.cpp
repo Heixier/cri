@@ -320,7 +320,24 @@ void Commands::namesCommand(const std::vector<std::string>& args, Client& client
 void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client)
 {
 	//1.no. parameter check -> needs 3
-	//2. split target arg[1] by ","
+	if (needMoreParamsError(client, args.size(), 3, args[0]))
+		return;
+	const vecStr	targList = ftSplit(args[1], ',');
+	for (citVecStr i = targList.begin(); i != targList.end(); ++i)
+	{
+		if ((*i)[0] == CHANNELINDICATOR)	//channel
+		{
+			if (noSuchChannelError(client, *i))
+				continue;
+			//check different error types 404,, 407?, 
+		}
+		else if ((*i)[0] == SERVERINDICATOR)	//from server to client
+		{
+			//check different error types 402, 404,
+
+		}
+	}
+
 	//3. Max target check
 	//for each target
 		//3a. Channel
@@ -468,7 +485,6 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 	const vecStr	partList = ftSplit(args[1], ',');
-	
 	for (citVecStr i = partList.begin(); i != partList.end(); ++i)
 	{
 		if (noSuchChannelError(client, *i))
