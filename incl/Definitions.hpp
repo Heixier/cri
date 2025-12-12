@@ -41,6 +41,7 @@ extern volatile sig_atomic_t g_term;
 #define ERR_SOCKSETNONBLOCKFAILED "[ERROR] Set socket as non-blocking failed: "
 #define ERR_POLLFAILED "[ERROR] Polling failed: "
 
+#define DEFAULT_SIGTERMQUIT "QUIT :"
 #define DEFAULT_QUITMSG "To quit can be the most honest answer a tired spirit gives"
 #define DEFAULT_PARTMSG "The pain of parting is nothing to the joy of meeting again"
 

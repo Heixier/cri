@@ -139,12 +139,12 @@ void	Server::_handlePollEvents()
 			this->_checkClientSend(it, itCli);	//checks if there's smth to be sent back to the client
 			if (it->revents & POLLIN)
 			{
-				// std::cout << "Receiving from client with FD: " << it->fd << std::endl;
 				readRes = itCli->second.recvMsg();
 				if (readRes == 0)
 				{
-					// std::cout << "Reached empty receive: " << std::endl;	//remove later
-					itCli->second.die();
+					std::string	quit(DEFAULT_SIGTERMQUIT);
+					quit += DEFAULT_QUITMSG;
+					this->_commands.selectCommand(quit, itCli->second);
 				}
 				else if (readRes == -1)
 				{
@@ -155,14 +155,12 @@ void	Server::_handlePollEvents()
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
 			while(itCli->second.extractCmdFrmBufRecv())
 			{
+				std::cout << "When quit: " << itCli->second.getBufferCmd() << std::endl;
 				this->_commands.selectCommand(itCli->second.getBufferCmd(), itCli->second);
 				itCli->second.clearBuffCmd();
 			}
 
-
-
 			//send things out to the client
-			// if (it->revents & POLLOUT)
 			if ((it->revents & POLLOUT) && itCli->second.getBufferSendSz() > 0)
 			{
 				// std::cout << "Sending message to client with FD: " << it->fd << std::endl;

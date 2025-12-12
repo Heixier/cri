@@ -26,7 +26,7 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["TOPIC"] = &Commands::topicCommand;
 	_cmdList["NAMES"] = &Commands::namesCommand;
 	_cmdList["MODE"] = &Commands::modeCommand;
-	_cmdList["PART"] = &Commands::partCommand; // leave
+	_cmdList["PART"] = &Commands::partCommand;
 	_cmdList["QUIT"] = &Commands::quitCommand;
 	_cmdList["PING"] = &Commands::pingCommand;
 }
@@ -476,9 +476,7 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 	else
 		reason += DEFAULT_QUITMSG;
 	dyingBreath += reason;
-	std::cout << "Quit message: " << dyingBreath << std::endl;
 	_server.removeClientFromChannels(client, dyingBreath);
-
 	dyingBreath += "\r\nERROR :Closing Link: " + client.getIPAddr() + " (" + reason + ")";
 	client.addToSendBuffer(dyingBreath);
 	client.die();
