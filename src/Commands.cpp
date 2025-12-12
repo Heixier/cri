@@ -317,7 +317,29 @@ void Commands::namesCommand(const std::vector<std::string>& args, Client& client
 	channel.showNames(client.getSockfd());
 }
 
-void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client)
+{
+	//1.no. parameter check -> needs 3
+	//2. split target arg[1] by ","
+	//3. Max target check
+	//for each target
+		//3a. Channel
+			//Channel checks
+		//3b. User
+			//user checks
+		//add to respective buffer
+
+	int	ctr = 0;
+	std::cout << "In PRIVMSG now" << std::endl;
+	for (citVecStr i = args.begin(); i != args.end(); ++i)
+	{
+
+		std::cout << "arg: " << ctr << " " << *i << std::endl;
+		ctr++;
+	}
+	(void)args, (void)client;
+
+}
 
 // And yes, you can indeed kick yourself
 void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
@@ -446,6 +468,7 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 	if (needMoreParamsError(client, args.size(), 2, args[0]))
 		return;
 	const vecStr	partList = ftSplit(args[1], ',');
+	
 	for (citVecStr i = partList.begin(); i != partList.end(); ++i)
 	{
 		if (noSuchChannelError(client, *i))
