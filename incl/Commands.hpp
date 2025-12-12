@@ -29,6 +29,8 @@ class Commands
 		std::set<std::string>				_ignoredCmds;
 		std::set<std::string>				_preRegisterCmds; // commands that can be used before registration
 
+		std::string							_modeFlags;
+
 		const std::vector<std::string> ircSplit(const std::string& msg) const;
 		const std::vector<std::string> ftSplit(const std::string& msg, char delimiter) const;
 
@@ -65,6 +67,12 @@ class Commands
 		bool needMoreParamsError(const Client& client, int args, int min_args, const std::string& command) const;
 		bool alreadyRegisteredError(const Client& client) const;
 		bool chanOPrivsNeededError(const Client& client, const Channel& channel) const;
+
+		bool modeFlagNeedsArg(char flag) const;
+		bool modeFlagMightNeedArg(char flag) const;
+		bool modeFlagRecognised(char flag) const;
+
+		bool modeConsumeArgs(const Client& client, const std::vector<std::string>& args, std::vector<t_mode>& flags) const;
 };
 
 #endif

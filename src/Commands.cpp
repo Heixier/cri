@@ -7,6 +7,8 @@
 
 Commands::Commands(Server& server, Numerics& numerics): _server(server), _numerics(numerics)
 {
+	_modeFlags = MODES;
+
 	_ignoredCmds.insert("AUTHENTICATE");
 
 	_preRegisterCmds.insert("CAP");
@@ -383,6 +385,15 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 	}
 
 
+	std::vector<t_mode> flags;
+	if (!modeConsumeArgs(client, args, flags))
+		return;
+	
+	for (std::vector<t_mode>::iterator it = flags.begin(); it != flags.end(); ++it)
+	{
+		std::cout << (it -> adding ? '+' : '-') << it ->flag << ": " << it -> arg << '\n';
+	}
+	
 	// typedef struct s_flag
 	// {
 	// 	bool adding;

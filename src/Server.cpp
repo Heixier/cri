@@ -360,7 +360,7 @@ void Server::broadcastToPeers(const Client& client, const std::string& msg)
 	std::set<int>::iterator peersIt;
 	for (std::set<int>::iterator peersIt = peers.begin(); peersIt != peers.end(); ++peersIt)
 	{
-		if (client.getSockfd() != *peersIt)
+		if (client.getSockfd() != *peersIt && isClient(*peersIt))
 			getClient(*peersIt).addToSendBuffer(msg);
 	}
 }

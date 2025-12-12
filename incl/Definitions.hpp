@@ -69,7 +69,13 @@ typedef struct s_dummy
 	int fd;
 	struct sockaddr_in addr;
 	socklen_t addrSz;
-
 }	dummyClient;
+
+typedef struct s_modes
+{
+	bool adding;
+	char flag;
+	std::string arg;
+}	t_mode;
 
 #endif
