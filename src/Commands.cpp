@@ -273,13 +273,13 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 	for (size_t i = 0; i < joinList.size() && i < TARGMAX; ++i)
 	{
 		std::string channelName = joinList[i];
-		
+
 		std::string key = i < keyList.size() ? keyList[i] : "";
 		if (channelName.empty())
 			continue;
 		if (channelName[0] != '#' ||
-			channelName.find(0x20) != std::string::npos || 
-			channelName.find(0x07) != std::string::npos || 
+			channelName.find(0x20) != std::string::npos ||
+			channelName.find(0x07) != std::string::npos ||
 			channelName.find(0x2C) != std::string::npos)
 		{
 			noSuchChannelError(client, joinList[i]);
@@ -349,6 +349,8 @@ void Commands::privmsgCommand(const std::vector<std::string>& args, Client& clie
 		{
 			if (noSuchNickError(client, *i))
 				continue;
+			Client&	targClient = _server.getClient(*i);
+			targClient.addToSendBuffer(msg);
 		}
 	}
 }

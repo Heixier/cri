@@ -61,7 +61,6 @@ class Commands
 		// void modeTopicRestrict(int action, const std::vector<std::string>& args, Channel& channel);
 
 		bool noSuchNickError(const Client& client, const std::string &nickname) const;
-		bool noSuchNickError(const Client& client, const std::string& target) const;
 		bool noSuchChannelError(const Client& client, const std::string& target) const;
 		void cannotSentToChannelError(const Client& client, const Channel& channel) const;
 		bool erroneousNicknameError(const Client& client, const std::string& nickname) const;
@@ -71,9 +70,7 @@ class Commands
 		bool needMoreParamsError(const Client& client, int args, int min_args, const std::string& command) const;
 		bool alreadyRegisteredError(const Client& client) const;
 		bool chanOPrivsNeededError(const Client& client, const Channel& channel) const;
-
 		bool modeFlagRecognised(char flag) const;
-
 		bool modeConsumeArgs(const Client& client, const std::vector<std::string>& args, std::vector<t_mode>& flags) const;
 		bool applyMode(Client& client, Channel& channnel, const t_mode& info);
 		const std::string modeGenerateStringWithArgs(const std::vector<t_mode>& flags) const;
