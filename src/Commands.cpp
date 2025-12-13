@@ -328,8 +328,6 @@ void Commands::privmsgCommand(const std::vector<std::string>& args, Client& clie
 	{
 		msg = ":" + client.getNickMask() + " " + args[0] + " " + *i \
 		+ " :" + args[2];
-		//check different error types 407?
-
 		if ((*i)[0] == CHANNELINDICATOR)	//channel
 		{
 			if (noSuchChannelError(client, *i))
@@ -344,16 +342,8 @@ void Commands::privmsgCommand(const std::vector<std::string>& args, Client& clie
 		}
 		else								//user
 		{
-			try
-			{
-				Client&	targClient = _server.getClient(*i);
-				targClient.addToSendBuffer(msg);
-			}
-			catch(const std::exception& e)
-			{
-				this->noSuchNickError(client, *i);
+			if (noSuchNickError(client, *i))
 				continue;
-			}
 		}
 	}
 }

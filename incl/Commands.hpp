@@ -58,7 +58,7 @@ class Commands
 		// void modeInvite(int action, const std::vector<std::string>& args, Channel& channel);
 		// void modeTopicRestrict(int action, const std::vector<std::string>& args, Channel& channel);
 
-		void noSuchNickError(const Client& client, const std::string &nickname) const;
+		bool noSuchNickError(const Client& client, const std::string &nickname) const;
 		bool noSuchChannelError(const Client& client, const std::string &target) const;
 		void cannotSentToChannelError(const Client& client, const Channel& channel) const;
 		bool erroneousNicknameError(const Client& client, const std::string& nickname) const;

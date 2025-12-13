@@ -5,12 +5,16 @@
 #include "../incl/Definitions.hpp"
 #include "../incl/Channel.hpp"
 
-void Commands::noSuchNickError(const Client& client, const std::string& nickname) const
+bool Commands::noSuchNickError(const Client& client, const std::string& target) const
 {
 	std::ostringstream response;
-
-	response << client.getNickname() << ' ' << nickname;
-	_numerics.respond(client.getSockfd(), 401, response.str());
+	if (!_server.isClient(target))
+	{
+		response << client.getNickname() << ' ' << target;
+		_numerics.respond(client.getSockfd(), 401, response.str());
+		return (true);
+	}
+	return (false);
 }
 
 bool Commands::noSuchChannelError(const Client& client, const std::string& target) const
