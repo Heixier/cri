@@ -14,15 +14,12 @@ Server::Server(int port, std::string password):
 	_timeCreated = std::time(0);
 	this->_setupSocket();
 	this->_handlePollEvents();
-	return;
 }
 
 Server::~Server()
 {
 	// std::cout << "Destroying server obj" << std::endl;
 	this->_closeSocks();
-
-	return;
 }
 
 /* Socket-setup functions */

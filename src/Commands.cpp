@@ -423,7 +423,6 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 
 	const std::string modeString = modeGenerateStringWithArgs(appliedFlags);
 
-	std::cout << "Mode string with args: " << modeString << "$\n";
 	// Do the broadcast in channel
 	response << ':' << client.getNickMask() << " MODE " << channel.getName() << ' ' << modeString;
 	channel.broadcast(response.str());
