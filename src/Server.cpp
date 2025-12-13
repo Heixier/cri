@@ -155,7 +155,6 @@ void	Server::_handlePollEvents()
 			//parsing all the inputs and settle all the outputs using the buffers on each of the client objects
 			while(itCli->second.extractCmdFrmBufRecv())
 			{
-				std::cout << "When quit: " << itCli->second.getBufferCmd() << std::endl;
 				this->_commands.selectCommand(itCli->second.getBufferCmd(), itCli->second);
 				itCli->second.clearBuffCmd();
 			}

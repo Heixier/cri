@@ -319,43 +319,42 @@ void Commands::namesCommand(const std::vector<std::string>& args, Client& client
 
 void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client)
 {
-	//1.no. parameter check -> needs 3
+	std::string	msg;
+
 	if (needMoreParamsError(client, args.size(), 3, args[0]))
 		return;
 	const vecStr	targList = ftSplit(args[1], ',');
 	for (citVecStr i = targList.begin(); i != targList.end(); ++i)
 	{
+		msg = ":" + client.getNickMask() + " " + args[0] + " " + *i \
+		+ " :" + args[2];
 		if ((*i)[0] == CHANNELINDICATOR)	//channel
 		{
 			if (noSuchChannelError(client, *i))
 				continue;
-			//check different error types 404,, 407?, 
+			//check different error types 404,, 407?
+			std::cout << "In send channel now" << std::endl;
+			Channel&	targChan = _server.getChannel(*i);
+			targChan.broadcast(msg, client.getSockfd());
 		}
 		else if ((*i)[0] == SERVERINDICATOR)	//from server to client
 		{
 			//check different error types 402, 404,
-
+		}
+		else									//user
+		{
+			try
+			{
+				Client&	targClient = _server.getClient(*i);
+				targClient.addToSendBuffer(msg);
+			}
+			catch(const std::exception& e)
+			{
+				this->noSuchNickError(client, *i);
+				continue;
+			}
 		}
 	}
-
-	//3. Max target check
-	//for each target
-		//3a. Channel
-			//Channel checks
-		//3b. User
-			//user checks
-		//add to respective buffer
-
-	int	ctr = 0;
-	std::cout << "In PRIVMSG now" << std::endl;
-	for (citVecStr i = args.begin(); i != args.end(); ++i)
-	{
-
-		std::cout << "arg: " << ctr << " " << *i << std::endl;
-		ctr++;
-	}
-	(void)args, (void)client;
-
 }
 
 // And yes, you can indeed kick yourself

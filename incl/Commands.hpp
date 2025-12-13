@@ -54,10 +54,11 @@ class Commands
 		// void modeKey(int action, const std::vector<std::string>& args, Channel& channel);
 		// void modeLimit(int action, const std::vector<std::string>& args, Channel& channel);
 		// void modeOperator(int action, const std::vector<std::string>& args, Channel& channel);
-		
+
 		// void modeInvite(int action, const std::vector<std::string>& args, Channel& channel);
 		// void modeTopicRestrict(int action, const std::vector<std::string>& args, Channel& channel);
 
+		void noSuchNickError(const Client& client, const std::string &nickname) const;
 		bool noSuchChannelError(const Client& client, const std::string &target) const;
 		bool erroneousNicknameError(const Client& client, const std::string& nickname) const;
 		bool userNotInChannelError(const Client& client, const std::string& target, const Channel& channel) const;
