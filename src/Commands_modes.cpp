@@ -56,7 +56,7 @@ bool Commands::modeConsumeArgs(const Client& client, const std::vector<std::stri
 			flagInfo.adding = adding;
 			flagInfo.flag = modeString[i];
 
-			if (!argsBuffer.empty())
+			if (!argsBuffer.empty() && adding) // Do not consume if not adding
 			{
 				flagInfo.arg = argsBuffer.back();
 				argsBuffer.pop_back();
@@ -140,4 +140,30 @@ bool Commands::applyMode(Client& client, Channel& channel, const t_mode& info)
 			return (false);
 	}
 	return (false);
+}
+
+const std::string Commands::modeGenerateStringWithArgs(const std::vector<t_mode>& flags) const
+{
+	if (flags.empty())
+		throw std::runtime_error("Cannot generate modestring from empty vector!");
+
+	bool adding = flags[0].adding;
+	std::string modeString = adding ? "+" : "-";
+	std::vector<std::string> args;
+
+	for (std::vector<t_mode>::const_iterator it = flags.begin(); it != flags.end(); ++it)
+	{
+		if (adding != it -> adding)
+		{
+			adding = it -> adding;
+			modeString += adding ? '+' : '-';
+		}
+		modeString += it -> flag;
+		if (!it -> arg.empty())
+			args.push_back(it -> arg);
+	}
+
+	for (std::vector<std::string>::iterator it = args.begin(); it != args.end(); ++it)
+		modeString += ' ' + *it;
+	return (modeString);
 }

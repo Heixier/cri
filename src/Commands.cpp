@@ -273,15 +273,18 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 	for (size_t i = 0; i < joinList.size() && i < TARGMAX; ++i)
 	{
 		std::string channelName = joinList[i];
+		
 		std::string key = i < keyList.size() ? keyList[i] : "";
-		if (joinList[i].empty())
-			continue;;
-		if (joinList[i][0] != '#') // Ensure channel prefix
+		if (channelName.empty())
+			continue;
+		if (channelName[0] != '#' ||
+			channelName.find(0x20) != std::string::npos || 
+			channelName.find(0x07) != std::string::npos || 
+			channelName.find(0x2C) != std::string::npos)
 		{
 			noSuchChannelError(client, joinList[i]);
 			continue;
 		}
-
 		Channel& channel = _server.getOrCreateChannel(channelName, client.getSockfd());
 		if (channel.isMember(client.getSockfd())) // If user is already in channel, silently ignore
 			continue;
@@ -391,6 +394,13 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
+	if (args[2].size() > MODESLIMIT / 2)
+	{
+		response << ':' << client.getNickMask() << " MODE " << channel.getName() << ' ' << "ERROR: malicious/stupid evaluator detected";
+		client.addToSendBuffer(response.str());
+		return;
+	}
+
 	if (notOnChannelError(client, channel))
 		return;
 	if (chanOPrivsNeededError(client, channel))
@@ -399,46 +409,24 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 	std::vector<t_mode> flags;
 	if (!modeConsumeArgs(client, args, flags))
 		return;
-	
-	for (std::vector<t_mode>::iterator it = flags.begin(); it != flags.end(); ++it)
-	{
-		std::cout << (it -> adding ? '+' : '-') << it ->flag << ": " << it -> arg << '\n';
-	}
 
-	std::vector<t_mode> appliedFlags;
+	std::vector<t_mode> appliedFlags; // Flags that were actually successfully applied
 
-	for (size_t i = 0; i < flags.size(); ++i)
+	for (size_t i = 0; i < flags.size(); ++i) // oh look who is paranoid about iterator invalidations
 	{
 		if (applyMode(client, channel, flags[i]))
 			appliedFlags.push_back(flags[i]);
 	}
 
-	for (std::vector<t_mode>::iterator it = appliedFlags.begin(); it != appliedFlags.end(); ++it)
-	{
-		std::cout << (it -> adding ? '+' : '-') << it ->flag << ": " << it -> arg << '\n';
-	}
-
 	if (appliedFlags.empty())
 		return; // No changes made
 
-	
+	const std::string modeString = modeGenerateStringWithArgs(appliedFlags);
 
-	// TODO now that ERR_NEEDMOREPARAMS and ERR_UNKNOWNMODE is done, perform operations 
-
-	// Perform operations, then update mode string afterwards.
-
-
-	// k truncates spaces
-
-	// TODO PARSING ;-;
-	// If -l is provided a non-positive integer (0 or less), silently ignore the command
-	// If +k is provided with an empty string, silently ignore the command
-
-	// l flag goes before k
-
-	// EXAMPLE, if key is "key"
-	// :zirconium.libera.chat 324 fourthbestman #doormat +Cnstlk 5 key << Look at this ordering
-
+	std::cout << "Mode string with args: " << modeString << "$\n";
+	// Do the broadcast in channel
+	response << ':' << client.getNickMask() << " MODE " << channel.getName() << ' ' << modeString;
+	channel.broadcast(response.str());
 }
 
 // Same as JOIN, can fully implement if you want to support multi-channel parting, but should not need
@@ -455,7 +443,7 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 		if (notOnChannelError(client, channel))
 			continue;
 		std::string	partingBreath;
-		partingBreath = ":" + client.getNickMask () + " " + args[0] + " " + *i + " ";
+		partingBreath = ":" + client.getNickMask() + " " + args[0] + " " + channel.getName() + " ";
 		if (args.size() > 2)
 			partingBreath += args[2];
 		else

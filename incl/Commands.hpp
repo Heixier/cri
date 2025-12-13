@@ -74,6 +74,7 @@ class Commands
 
 		bool modeConsumeArgs(const Client& client, const std::vector<std::string>& args, std::vector<t_mode>& flags) const;
 		bool applyMode(Client& client, Channel& channnel, const t_mode& info);
+		const std::string modeGenerateStringWithArgs(const std::vector<t_mode>& flags) const;
 };
 
 #endif
