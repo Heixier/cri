@@ -322,7 +322,36 @@ void Commands::namesCommand(const std::vector<std::string>& args, Client& client
 	channel.showNames(client.getSockfd());
 }
 
-void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client) { (void)args, (void)client; }
+void Commands::privmsgCommand(const std::vector<std::string>& args, Client& client)
+{
+	std::string	msg;
+
+	if (needMoreParamsError(client, args.size(), 3, args[0]))
+		return;
+	const vecStr	targList = ftSplit(args[1], ',');
+	for (citVecStr i = targList.begin(); i != targList.end(); ++i)	//want to limit to MAXTARGs?
+	{
+		msg = ":" + client.getNickMask() + " " + args[0] + " " + *i \
+		+ " :" + args[2];
+		if ((*i)[0] == CHANNELINDICATOR)	//channel
+		{
+			if (noSuchChannelError(client, *i))
+				continue;
+			Channel&	targChan = _server.getChannel(*i);
+			if (notOnChannelError(client, targChan))
+			{
+				this->cannotSentToChannelError(client, targChan);
+				continue;
+			}
+			targChan.broadcast(msg, client.getSockfd());
+		}
+		else								//user
+		{
+			if (noSuchNickError(client, *i))
+				continue;
+		}
+	}
+}
 
 // And yes, you can indeed kick yourself
 void Commands::kickCommand(const std::vector<std::string>& args, Client& client)

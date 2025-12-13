@@ -53,12 +53,16 @@ extern volatile sig_atomic_t g_term;
 #define NICKLEN 9
 #define USERLEN 9
 #define CHANNELLEN 42
+#define CHANNELINDICATOR '#'
+#define SERVERINDICATOR '#'
+
 #define TOPICLEN 429 // Don't ask how I came up with these numbers
 #define TARGMAX 4
 #define MODESLIMIT 100
 #define CAPABILITIES "none lmao"
 #define CMDSEPARATOR "\r\n"
 #define MODES "itkol"
+
 
 #define SERVER_NAME "cri.irc.net"
 #define SERVER_PREPEND ":cri.irc.net "

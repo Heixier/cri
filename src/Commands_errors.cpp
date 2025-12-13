@@ -29,6 +29,14 @@ bool Commands::noSuchChannelError(const Client& client, const std::string& targe
 	return (false);
 }
 
+void Commands::cannotSentToChannelError(const Client& client, const Channel& channel) const
+{
+	std::ostringstream response;
+
+	response << client.getNickname() << ' ' << channel.getName();
+	_numerics.respond(client.getSockfd(), 404, response.str());
+}
+
 bool Commands::erroneousNicknameError(const Client& client, const std::string& nickname) const
 {
 	std::ostringstream response;
