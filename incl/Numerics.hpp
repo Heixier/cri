@@ -26,7 +26,6 @@ class Numerics
 
 		void fatalUsernameError(int fd, const std::string& error); // Send message and set to dead
 		void fatalPasswordError(int fd);
-
 };
 
 #endif

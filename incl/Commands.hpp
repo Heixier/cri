@@ -29,6 +29,8 @@ class Commands
 		std::set<std::string>				_ignoredCmds;
 		std::set<std::string>				_preRegisterCmds; // commands that can be used before registration
 
+		std::string							_modeFlags;
+
 		const std::vector<std::string> ircSplit(const std::string& msg) const;
 		const std::vector<std::string> ftSplit(const std::string& msg, char delimiter) const;
 
@@ -58,13 +60,21 @@ class Commands
 		// void modeInvite(int action, const std::vector<std::string>& args, Channel& channel);
 		// void modeTopicRestrict(int action, const std::vector<std::string>& args, Channel& channel);
 
-		bool noSuchChannelError(const Client& client, const std::string &target) const;
+		bool noSuchNickError(const Client& client, const std::string& target) const;
+		bool noSuchChannelError(const Client& client, const std::string& target) const;
 		bool erroneousNicknameError(const Client& client, const std::string& nickname) const;
 		bool userNotInChannelError(const Client& client, const std::string& target, const Channel& channel) const;
 		bool notOnChannelError(const Client& client, const Channel& channel) const;
+		bool userOnChannelError(const Client& client, const Channel& channel, const std::string& invitee) const;
 		bool needMoreParamsError(const Client& client, int args, int min_args, const std::string& command) const;
 		bool alreadyRegisteredError(const Client& client) const;
 		bool chanOPrivsNeededError(const Client& client, const Channel& channel) const;
+
+		bool modeFlagRecognised(char flag) const;
+
+		bool modeConsumeArgs(const Client& client, const std::vector<std::string>& args, std::vector<t_mode>& flags) const;
+		bool applyMode(Client& client, Channel& channnel, const t_mode& info);
+		const std::string modeGenerateStringWithArgs(const std::vector<t_mode>& flags) const;
 };
 
 #endif

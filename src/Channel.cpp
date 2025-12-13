@@ -9,6 +9,9 @@ Channel::Channel(Server& server, Numerics& numerics,
 	_creationTime(std::time(0)),
 	_topicCreatedTime(0),
 	_modeStr("+"),
+	_inviteOnly(false),
+	_topicRestricted(false),
+	_key(""),
 	_userLimit(0)
 {
 	// Make creator chanop DO NOT ADD AS MEMBER YET
@@ -58,11 +61,10 @@ bool Channel::isInvited(const std::string& name) const
 	return (false);
 }
 
-bool Channel::isUserLimitSet() const {return (_modeStr.find('l') != std::string::npos); }
-bool Channel::isInviteOnly() const {return (_modeStr.find('i') != std::string::npos); }
-bool Channel::isTopicRestricted() const {return (_modeStr.find('t') != std::string::npos); }
-bool Channel::isKeyRequired() const {return (_modeStr.find('k') != std::string::npos); }
-
+bool Channel::isUserLimitSet() const {return (_userLimit != 0); }
+bool Channel::isInviteOnly() const {return (_inviteOnly); }
+bool Channel::isTopicRestricted() const {return (_topicRestricted); }
+bool Channel::isKeyRequired() const {return (!_key.empty()); }
 
 const std::string Channel::getName() const { return (_name); }
 const std::string Channel::getModeStr() const { return (_modeStr); }
@@ -199,11 +201,24 @@ void Channel::changeTopic(int clientFd, const std::string& channelName, const st
 }
 
 // Does invite list persist between +i and -i modes? YES (so don't clear)
-void Channel::inviteClient(int clientFd)
+// All error checks should have been made before this function is called
+void Channel::inviteClient(Client& inviter, const std::string& invitee)
 {
-	_invited.insert(clientFd);
-	// NEED TO MESSAGE THE CLIENT TELL THEM THEY HAVE BEEN INVITED
+	std::ostringstream invitation;
+	std::ostringstream acknowledgement;
+
+	Client& invitedClient = _server.getClient(invitee);
+
+	_invited.insert(invitedClient.getSockfd());
+	invitation << ':' << inviter.getNickMask() << " INVITE " << invitee << " :" << _name; 
+	invitedClient.addToSendBuffer(invitation.str());
+
+	acknowledgement << "341 " <<  inviter.getNickname() << ' ' << invitee <<  ' ' << _name;
+	_numerics.respond(inviter.getSockfd(), acknowledgement.str());
 }
+
+void Channel::opClient(int clientFd) {_operators.insert(clientFd); }
+void Channel::unOpClient(int clientFd) {_operators.erase(clientFd); }
 
 // Erase a client from the Channel, use for PART and QUIT, or client.die()
 void Channel::eraseClient(int clientFd)
@@ -212,6 +227,11 @@ void Channel::eraseClient(int clientFd)
 	_operators.erase(clientFd);
 	_invited.erase(clientFd);
 }
+
+void Channel::setKey(const std::string& key) { _key = key; }
+void Channel::setUserLimit(int limit) { _userLimit = limit; }
+void Channel::setInviteOnly(bool option) { _inviteOnly = option; }
+void Channel::setTopicRestricted(bool option) { _topicRestricted = option; }
 
 void Channel::broadcast(const std::string &msg)
 {

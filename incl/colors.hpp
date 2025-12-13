@@ -18,6 +18,8 @@
 #define FF3 "\e[38;2;159;200;242;1m"
 #define FF4 "\e[38;2;206;218;222;1m"
 
+#define UNDERLINE "\e[4m"
+
 #define END "\e[0m"
 
 #endif

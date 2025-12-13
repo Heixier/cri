@@ -40,8 +40,15 @@ class Channel
 		void broadcast(const std::string& msg);	//for everyone when new user joins, part,mode change etc
 		void broadcast(const std::string& msg, int blacklistedFd);	//for privmsg when you dont wanna talk to yourself
 
-		void inviteClient(int clientFd);
+		void inviteClient(Client& inviter, const std::string& invitee);
+		void opClient(int clientFd);
+		void unOpClient(int clientFd);
 		void eraseClient(int clientFd);
+
+		void setKey(const std::string& key);
+		void setUserLimit(int limit);
+		void setInviteOnly(bool option);
+		void setTopicRestricted(bool option);
 
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();
@@ -55,6 +62,9 @@ class Channel
 		std::string 	_topicCreator; // Does not dynamically update
 		std::time_t		_topicCreatedTime;
 		std::string		_modeStr;
+
+		bool			_inviteOnly;
+		bool			_topicRestricted;
 
 		std::string		_key;
 		size_t			_userLimit; // If zero or less, no -l flag

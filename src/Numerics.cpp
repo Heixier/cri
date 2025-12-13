@@ -32,7 +32,7 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[482] = "You're not channel operator"; // ERR_CHANOPRIVSNEEDED - <client> <channel> :
 	_code[525] = "Key is not well-formed"; // ERR_INVALIDKEY - <client> <target_chan> :
 
-	// 324 RPL_CHANNELMODEIS
+	// 324 RPL_CHANNELMODEIS handled in MODE
 	_code[331] = "No topic is set"; // RPL_NOTPIC - <client> <channel> :
 	// 332 and 333 handled in Channel::changeTopic()
 	
@@ -92,7 +92,7 @@ void Numerics::sendWelcome(int fd)
 
 	// 005 RPL_ISUPPORT 
 	std::ostringstream iSupport;
-	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=itkol NICKLEN=9 USERLEN=9 CHANNELLEN=50 TOPICLEN=390 TARGMAX=NAMES:4,JOIN:4,PART:4,KICK:4,PRIVMSG:4 :are supported by this free server";
+	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=itkol MODES=100 NICKLEN=9 USERLEN=9 CHANNELLEN=50 TOPICLEN=390 TARGMAX=NAMES:4,JOIN:4,PART:4,KICK:4,PRIVMSG:4 :are supported by this free server";
 	_server.getClient(fd).addToSendBuffer(iSupport.str());
 
 	// 251 RPL_LUSERCLIENT

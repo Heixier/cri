@@ -14,15 +14,12 @@ Server::Server(int port, std::string password):
 	_timeCreated = std::time(0);
 	this->_setupSocket();
 	this->_handlePollEvents();
-	return;
 }
 
 Server::~Server()
 {
 	// std::cout << "Destroying server obj" << std::endl;
 	this->_closeSocks();
-
-	return;
 }
 
 /* Socket-setup functions */
@@ -358,7 +355,7 @@ void Server::broadcastToPeers(const Client& client, const std::string& msg)
 	std::set<int>::iterator peersIt;
 	for (std::set<int>::iterator peersIt = peers.begin(); peersIt != peers.end(); ++peersIt)
 	{
-		if (client.getSockfd() != *peersIt)
+		if (client.getSockfd() != *peersIt && isClient(*peersIt))
 			getClient(*peersIt).addToSendBuffer(msg);
 	}
 }
