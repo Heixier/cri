@@ -58,10 +58,10 @@ bool Channel::isInvited(const std::string& name) const
 	return (false);
 }
 
-bool Channel::isUserLimitSet() const {return (_modeStr.find('l') != std::string::npos); }
-bool Channel::isInviteOnly() const {return (_modeStr.find('i') != std::string::npos); }
-bool Channel::isTopicRestricted() const {return (_modeStr.find('t') != std::string::npos); }
-bool Channel::isKeyRequired() const {return (_modeStr.find('k') != std::string::npos); }
+bool Channel::isUserLimitSet() const {return (_userLimit != 0); }
+bool Channel::isInviteOnly() const {return (_inviteOnly); }
+bool Channel::isTopicRestricted() const {return (_topicRestricted); }
+bool Channel::isKeyRequired() const {return (!_key.empty()); }
 
 
 const std::string Channel::getName() const { return (_name); }
@@ -205,6 +205,11 @@ void Channel::inviteClient(int clientFd)
 	// NEED TO MESSAGE THE CLIENT TELL THEM THEY HAVE BEEN INVITED
 }
 
+void Channel::opClient(int clientFd)
+{
+	_operators.insert(clientFd);
+}
+
 // Erase a client from the Channel, use for PART and QUIT, or client.die()
 void Channel::eraseClient(int clientFd)
 {
@@ -212,6 +217,9 @@ void Channel::eraseClient(int clientFd)
 	_operators.erase(clientFd);
 	_invited.erase(clientFd);
 }
+
+void Channel::setKey(const std::string& key) { _key = key; }
+void Channel::setUserLimit(int limit) { _userLimit = limit; }
 
 void Channel::broadcast(const std::string &msg)
 {

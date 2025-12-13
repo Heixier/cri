@@ -17,6 +17,12 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_preRegisterCmds.insert("NICK");
 	_preRegisterCmds.insert("QUIT");
 
+	_modeList['i'] = &Commands::modeFlagInviteOnly;
+	_modeList['t'] = &Commands::modeFlagTopicRestrict;
+	_modeList['k'] = &Commands::modeFlagKey;
+	_modeList['o'] = &Commands::modeFlagOperator;
+	_modeList['l'] = &Commands::modeFlagLimit;
+
 	_cmdList["CAP"] = &Commands::capCommand;
 	_cmdList["PASS"] = &Commands::passCommand;
 	_cmdList["NICK"] = &Commands::nickCommand;
@@ -386,6 +392,9 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 
 	if (notOnChannelError(client, channel))
 		return;
+	if (chanOPrivsNeededError(client, channel))
+		return;
+		
 	std::vector<t_mode> flags;
 	if (!modeConsumeArgs(client, args, flags))
 		return;
@@ -394,6 +403,8 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 	{
 		std::cout << (it -> adding ? '+' : '-') << it ->flag << ": " << it -> arg << '\n';
 	}
+
+
 
 	// TODO now that ERR_NEEDMOREPARAMS and ERR_UNKNOWNMODE is done, perform operations 
 

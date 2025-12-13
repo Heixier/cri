@@ -4,19 +4,6 @@
 #include "../incl/Definitions.hpp"
 #include "../incl/Channel.hpp"
 
-// For future expandability
-bool Commands::modeFlagNeedsArg(char flag) const
-{
-	const std::string flagsThatNeedArg = "o";
-	return (flagsThatNeedArg.find(flag) != std::string::npos);
-}
-
-bool Commands::modeFlagMightNeedArg(char flag) const
-{
-	const std::string flagsThatMightNeedArg = "kl";
-	return (flagsThatMightNeedArg.find(flag) != std::string::npos);
-}
-
 bool Commands::modeFlagRecognised(char c) const
 {
 	return (_modeFlags.find(c) != std::string::npos);
@@ -39,7 +26,7 @@ bool Commands::modeConsumeArgs(const Client& client, const std::vector<std::stri
 			adding = false;
 		else if (modeString[i] == '+')
 			adding = true;
-		else if (modeFlagNeedsArg(modeString[i]))
+		else if (modeString[i] == 'o' || (adding && modeString[i] == 'l')) // mandatory args; l only needs it when adding
 		{
 			if (argsBuffer.empty())
 			{
@@ -53,7 +40,7 @@ bool Commands::modeConsumeArgs(const Client& client, const std::vector<std::stri
 			argsBuffer.pop_back();
 			flags.push_back(flagInfo);
 		}
-		else if (modeFlagMightNeedArg(modeString[i]))
+		else if (modeString[i] == 'k') // optional args
 		{
 			flagInfo.adding = adding;
 			flagInfo.flag = modeString[i];
@@ -82,4 +69,65 @@ bool Commands::modeConsumeArgs(const Client& client, const std::vector<std::stri
 		}
 	}
 	return (true);
+}
+
+
+
+// These functions return an argument, we will need to remove all empty args later using erase remove idiom
+std::string Commands::modeFlagInviteOnly(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
+{
+	(void)client;
+	(void)channel;
+
+	newModeStr += (info.adding ? '+' : '-') + info.flag;
+	return (info.arg);
+}
+
+std::string Commands::modeFlagTopicRestrict(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
+{
+	(void)client;
+	(void)channel;
+	
+	newModeStr += (info.adding ? '+' : '-') + info.flag;
+	return (info.arg);
+}
+
+std::string Commands::modeFlagKey(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
+{
+	(void)client;
+	(void)channel;
+	
+	newModeStr += (info.adding ? '+' : '-') + info.flag;
+
+	if (info.adding)
+		return (channel.setKey(info.arg), info.arg);
+	return (channel.setKey(""), "");
+}
+std::string Commands::modeFlagOperator(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
+{
+	newModeStr += (info.adding ? '+' : '-') + info.flag; // ?? how do I handle this?
+
+	if (userNotInChannelError(client, info.arg, channel))
+	{
+		return (info.arg);
+	}
+	channel.opClient(_server.getClient(info.arg).getSockfd());
+		return (info.arg);
+}
+
+std::string Commands::modeFlagLimit(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
+{
+	(void)client;
+
+	std::istringstream iss;
+	int limit;
+
+	iss.str(info.arg);
+	iss >> limit;
+	if (iss.fail() && !iss.eof())
+		return (""); // fail silently ? 
+	channel.setUserLimit(limit);
+	newModeStr += (info.adding ? '+' : '-') + info.flag; // before or after?
+
+	return (info.arg);
 }

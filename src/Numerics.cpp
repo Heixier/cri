@@ -32,7 +32,7 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[482] = "You're not channel operator"; // ERR_CHANOPRIVSNEEDED - <client> <channel> :
 	_code[525] = "Key is not well-formed"; // ERR_INVALIDKEY - <client> <target_chan> :
 
-	// 324 RPL_CHANNELMODEIS
+	// 324 RPL_CHANNELMODEIS handled in MODE
 	_code[331] = "No topic is set"; // RPL_NOTPIC - <client> <channel> :
 	// 332 and 333 handled in Channel::changeTopic()
 	

@@ -25,6 +25,8 @@ class Commands
 		Numerics&	_numerics;
 
 		typedef void (Commands::*CommandPtr)(const std::vector<std::string>& args, Client& client);
+		typedef std::string (Commands::*modeFuncPtr)(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr);
+		std::vector<char, modeFuncPtr> 		_modeList;
 		std::map<std::string, CommandPtr>	_cmdList;
 		std::set<std::string>				_ignoredCmds;
 		std::set<std::string>				_preRegisterCmds; // commands that can be used before registration
@@ -68,11 +70,15 @@ class Commands
 		bool alreadyRegisteredError(const Client& client) const;
 		bool chanOPrivsNeededError(const Client& client, const Channel& channel) const;
 
-		bool modeFlagNeedsArg(char flag) const;
-		bool modeFlagMightNeedArg(char flag) const;
 		bool modeFlagRecognised(char flag) const;
 
 		bool modeConsumeArgs(const Client& client, const std::vector<std::string>& args, std::vector<t_mode>& flags) const;
+
+		std::string modeFlagInviteOnly(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr);
+		std::string modeFlagTopicRestrict(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr);
+		std::string modeFlagKey(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr);
+		std::string modeFlagOperator(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr);
+		std::string modeFlagLimit(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr);
 };
 
 #endif
