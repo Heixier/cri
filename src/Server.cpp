@@ -187,6 +187,20 @@ void	Server::_handlePollEvents()
 		for (size_t i = cliRemove.size(); i != 0; --i)
 			this->_closeClientConn(cliRemove[i - 1]);
 		cliRemove.clear();
+
+		//remove all the channels that have zero members
+		for (itMapChan it = this->_channels.begin(); it != this->_channels.end();)
+		{
+			if (it->second.isEmpty())
+			{
+				itMapChan	itDeadChan = it;
+				++it;
+				this->_channels.erase(itDeadChan);
+			}
+			else
+				++it;
+		}
+
 	}
 	// std::cout << "Signal stop\n";
 }

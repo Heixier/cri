@@ -7,12 +7,16 @@
 #include "Commands.hpp"
 
 /* Type Definitions - Alias */
-typedef	std::vector<struct pollfd>				vecPFD;
-typedef	std::vector<struct pollfd>::iterator	itVecPFD;
-typedef	std::map<int, Client>					mapCli;
-typedef	std::map<int, Client>::iterator			itMapCli;
-typedef	std::map<int, Client>::const_iterator	itMapCliConst;
-typedef	std::vector<itVecPFD>					vecItVecPFD;
+typedef	std::vector<struct pollfd>							vecPFD;
+typedef	std::vector<struct pollfd>::iterator				itVecPFD;
+typedef	std::map<int, Client>								mapCli;
+typedef	std::map<int, Client>::iterator						itMapCli;
+typedef	std::map<int, Client>::const_iterator				itMapCliConst;
+typedef	std::vector<itVecPFD>								vecItVecPFD;
+typedef	std::map<std::string, Channel>						mapChan;
+typedef	std::map<std::string, Channel>::iterator			itMapChan;
+typedef	std::map<std::string, Channel>::const_iterator		itMapChanConst;
+
 
 /* Forward declaration to avoid circular include */
 class Client;
@@ -73,7 +77,7 @@ class Server
 		mapCli				_clients;
 		Numerics			_numerics;
 		Commands			_commands;
-		std::map<std::string, Channel> _channels; // <name> <Channel>
+		mapChan				_channels; // <name> <Channel>
 
 };
 #endif
