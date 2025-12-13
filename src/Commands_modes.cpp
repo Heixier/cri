@@ -4,6 +4,17 @@
 #include "../incl/Definitions.hpp"
 #include "../incl/Channel.hpp"
 
+static int convertToPositiveNonZeroInteger(const std::string& string)
+{
+	std::istringstream iss(string);
+	int buffer;
+
+	iss >> buffer;
+	if (iss.fail() || !iss.eof() || buffer <= 0)
+		return (-1);
+	return (buffer);
+}
+
 bool Commands::modeFlagRecognised(char c) const
 {
 	return (_modeFlags.find(c) != std::string::npos);
@@ -71,63 +82,62 @@ bool Commands::modeConsumeArgs(const Client& client, const std::vector<std::stri
 	return (true);
 }
 
-
-
-// These functions return an argument, we will need to remove all empty args later using erase remove idiom
-std::string Commands::modeFlagInviteOnly(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
+bool Commands::applyMode(Client& client, Channel& channel, const t_mode& info)
 {
-	(void)client;
-	(void)channel;
+	switch (info.flag) {
+		case 'i':
+			channel.setInviteOnly(info.adding);
+			return (true);
 
-	newModeStr += (info.adding ? '+' : '-') + info.flag;
-	return (info.arg);
-}
+		case 't':
+			channel.setTopicRestricted(info.adding);
+			return (true);
 
-std::string Commands::modeFlagTopicRestrict(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
-{
-	(void)client;
-	(void)channel;
-	
-	newModeStr += (info.adding ? '+' : '-') + info.flag;
-	return (info.arg);
-}
+		case 'k':
+			if (info.adding)
+			{
+				if (info.arg.empty())
+					return (false);
+				channel.setKey(info.arg); // Empty key == no key, should be the same behaviour
+			}
+			else
+				channel.setKey("");
+			return (true);
 
-std::string Commands::modeFlagKey(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
-{
-	(void)client;
-	(void)channel;
-	
-	newModeStr += (info.adding ? '+' : '-') + info.flag;
+		case 'o':
+			if (userNotInChannelError(client, info.arg, channel))
+				return (false);
+			if (info.adding)
+			{
+				if (channel.isOperator(info.arg))
+					return (false);
+				channel.opClient(_server.getClient(info.arg).getSockfd());
+			}
+			else
+			{
+				if (!channel.isOperator(info.arg))
+					return (false);
+				channel.unOpClient(_server.getClient(info.arg).getSockfd());
+			}
+			return (true);
 
-	if (info.adding)
-		return (channel.setKey(info.arg), info.arg);
-	return (channel.setKey(""), "");
-}
-std::string Commands::modeFlagOperator(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
-{
-	newModeStr += (info.adding ? '+' : '-') + info.flag; // ?? how do I handle this?
-
-	if (userNotInChannelError(client, info.arg, channel))
-	{
-		return (info.arg);
+		case 'l':
+			if (info.adding)
+			{
+				int limit = convertToPositiveNonZeroInteger(info.arg);
+				if (limit <= 0)
+					return (false);
+				channel.setUserLimit(limit);
+				return (true);
+			}
+			else
+			{
+				channel.setUserLimit(0);
+				return (true);
+			}
+		
+		default:
+			return (false);
 	}
-	channel.opClient(_server.getClient(info.arg).getSockfd());
-		return (info.arg);
-}
-
-std::string Commands::modeFlagLimit(Client& client, Channel& channel, const t_mode& info, std::string& newModeStr)
-{
-	(void)client;
-
-	std::istringstream iss;
-	int limit;
-
-	iss.str(info.arg);
-	iss >> limit;
-	if (iss.fail() && !iss.eof())
-		return (""); // fail silently ? 
-	channel.setUserLimit(limit);
-	newModeStr += (info.adding ? '+' : '-') + info.flag; // before or after?
-
-	return (info.arg);
+	return (false);
 }

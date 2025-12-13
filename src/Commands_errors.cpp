@@ -5,6 +5,18 @@
 #include "../incl/Definitions.hpp"
 #include "../incl/Channel.hpp"
 
+bool Commands::noSuchNickError(const Client& client, const std::string& target) const
+{
+	std::ostringstream response;
+	if (!_server.isClient(target))
+	{
+		response << client.getNickname() << ' ' << target;
+		_numerics.respond(client.getSockfd(), 401, response.str());
+		return (true);
+	}
+	return (false);
+}
+
 bool Commands::noSuchChannelError(const Client& client, const std::string& target) const
 {
 	std::ostringstream response;
@@ -50,6 +62,18 @@ bool Commands::notOnChannelError(const Client& client, const Channel& channel) c
 	{
 		response << client.getNickname() << ' ' << channel.getName();
 		_numerics.respond(client.getSockfd(), 442, response.str());
+		return (true);
+	}
+	return (false);
+}
+
+bool Commands::userOnChannelError(const Client& client, const Channel& channel, const std::string& invitee) const
+{
+	std::ostringstream response;
+	if (_server.isClient(invitee) && channel.isMember(_server.getClient(invitee).getSockfd()))
+	{
+		response << client.getNickname() << ' ' << invitee << ' ' << channel.getName();
+		_numerics.respond(client.getSockfd(), 443, response.str());
 		return (true);
 	}
 	return (false);

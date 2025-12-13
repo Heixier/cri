@@ -17,12 +17,6 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_preRegisterCmds.insert("NICK");
 	_preRegisterCmds.insert("QUIT");
 
-	_modeList['i'] = &Commands::modeFlagInviteOnly;
-	_modeList['t'] = &Commands::modeFlagTopicRestrict;
-	_modeList['k'] = &Commands::modeFlagKey;
-	_modeList['o'] = &Commands::modeFlagOperator;
-	_modeList['l'] = &Commands::modeFlagLimit;
-
 	_cmdList["CAP"] = &Commands::capCommand;
 	_cmdList["PASS"] = &Commands::passCommand;
 	_cmdList["NICK"] = &Commands::nickCommand;
@@ -355,6 +349,7 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 	}
 }
 
+// INVITE <nickname> <channel>
 void Commands::inviteCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (needMoreParamsError(client, args.size(), 3, args[0]))
@@ -364,7 +359,13 @@ void Commands::inviteCommand(const std::vector<std::string>& args, Client& clien
 	Channel& channel = _server.getChannel(args[2]);
 	if (notOnChannelError(client, channel))
 		return;
-	// finish up the numericsss
+	if (chanOPrivsNeededError(client, channel))
+		return;
+	if (noSuchNickError(client, args[1]))
+		return;
+	if (userOnChannelError(client, channel, args[1]))
+		return;
+	channel.inviteClient(client, args[1]);
 }
 
 void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
@@ -394,7 +395,7 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	if (chanOPrivsNeededError(client, channel))
 		return;
-		
+
 	std::vector<t_mode> flags;
 	if (!modeConsumeArgs(client, args, flags))
 		return;
@@ -404,7 +405,23 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		std::cout << (it -> adding ? '+' : '-') << it ->flag << ": " << it -> arg << '\n';
 	}
 
+	std::vector<t_mode> appliedFlags;
 
+	for (size_t i = 0; i < flags.size(); ++i)
+	{
+		if (applyMode(client, channel, flags[i]))
+			appliedFlags.push_back(flags[i]);
+	}
+
+	for (std::vector<t_mode>::iterator it = appliedFlags.begin(); it != appliedFlags.end(); ++it)
+	{
+		std::cout << (it -> adding ? '+' : '-') << it ->flag << ": " << it -> arg << '\n';
+	}
+
+	if (appliedFlags.empty())
+		return; // No changes made
+
+	
 
 	// TODO now that ERR_NEEDMOREPARAMS and ERR_UNKNOWNMODE is done, perform operations 
 
