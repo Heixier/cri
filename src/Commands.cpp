@@ -384,7 +384,8 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
-
+	if (notOnChannelError(client, channel))
+		return;
 	std::vector<t_mode> flags;
 	if (!modeConsumeArgs(client, args, flags))
 		return;
@@ -393,49 +394,10 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 	{
 		std::cout << (it -> adding ? '+' : '-') << it ->flag << ": " << it -> arg << '\n';
 	}
-	
-	// typedef struct s_flag
-	// {
-	// 	bool adding;
-	// 	char arg;
-	// 	std::string param;
-	// }	t_flag;
-	// bool adding = true; // default +
-	// bool needParam = false;
 
-	// const std::vector<std::string>::const_iterator paramsStart = args.begin() + 2;
-	// const std::vector<std::string>::const_iterator paramsEnd = args.end();
+	// TODO now that ERR_NEEDMOREPARAMS and ERR_UNKNOWNMODE is done, perform operations 
 
-	// std::vector<std::string> params(paramsStart, paramsEnd);
-
-
-
-
-	// if (modeValidateError(client, args))
-	// // lack of + or - also triggers need more params
-
-	// std::vector<std::string> toSet;
-	// std::vector<std::string> toUnset;
-
-	// bool state = args[1][0] == '+' ? ; // true = +, false = -
-
-	// for (std::string::const_iterator it = args[2].begin(); it != args[2].end(); ++it)
-	// {
-
-	// }
-
-
-
-	// Mode types : itkol
-
-	// Type B (must have param)
-	// o
-
-	// Type C (param when set, none when unset)
-	// lk
-
-	// Type D (no param)
-	// it
+	// Perform operations, then update mode string afterwards.
 
 
 	// k truncates spaces

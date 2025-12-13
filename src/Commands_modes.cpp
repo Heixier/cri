@@ -57,8 +57,14 @@ bool Commands::modeConsumeArgs(const Client& client, const std::vector<std::stri
 		{
 			flagInfo.adding = adding;
 			flagInfo.flag = modeString[i];
-			flagInfo.arg = argsBuffer.back();
-			argsBuffer.pop_back();
+
+			if (!argsBuffer.empty())
+			{
+				flagInfo.arg = argsBuffer.back();
+				argsBuffer.pop_back();
+			}
+			else
+				flagInfo.arg = "";
 			flags.push_back(flagInfo);
 		}
 		else if (modeFlagRecognised(modeString[i])) // No need arg
