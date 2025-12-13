@@ -324,24 +324,25 @@ void Commands::privmsgCommand(const std::vector<std::string>& args, Client& clie
 	if (needMoreParamsError(client, args.size(), 3, args[0]))
 		return;
 	const vecStr	targList = ftSplit(args[1], ',');
-	for (citVecStr i = targList.begin(); i != targList.end(); ++i)
+	for (citVecStr i = targList.begin(); i != targList.end(); ++i)	//want to limit to MAXTARGs?
 	{
 		msg = ":" + client.getNickMask() + " " + args[0] + " " + *i \
 		+ " :" + args[2];
+		//check different error types 407?
+
 		if ((*i)[0] == CHANNELINDICATOR)	//channel
 		{
 			if (noSuchChannelError(client, *i))
 				continue;
-			//check different error types 404,, 407?
-			std::cout << "In send channel now" << std::endl;
 			Channel&	targChan = _server.getChannel(*i);
+			if (notOnChannelError(client, targChan))
+			{
+				this->cannotSentToChannelError(client, targChan);
+				continue;
+			}
 			targChan.broadcast(msg, client.getSockfd());
 		}
-		else if ((*i)[0] == SERVERINDICATOR)	//from server to client
-		{
-			//check different error types 402, 404,
-		}
-		else									//user
+		else								//user
 		{
 			try
 			{

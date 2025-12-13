@@ -13,7 +13,6 @@ void Commands::noSuchNickError(const Client& client, const std::string& nickname
 	_numerics.respond(client.getSockfd(), 401, response.str());
 }
 
-
 bool Commands::noSuchChannelError(const Client& client, const std::string& target) const
 {
 	std::ostringstream response;
@@ -24,6 +23,14 @@ bool Commands::noSuchChannelError(const Client& client, const std::string& targe
 		return (true);
 	}
 	return (false);
+}
+
+void Commands::cannotSentToChannelError(const Client& client, const Channel& channel) const
+{
+	std::ostringstream response;
+
+	response << client.getNickname() << ' ' << channel.getName();
+	_numerics.respond(client.getSockfd(), 404, response.str());
 }
 
 bool Commands::erroneousNicknameError(const Client& client, const std::string& nickname) const

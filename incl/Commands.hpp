@@ -60,6 +60,7 @@ class Commands
 
 		void noSuchNickError(const Client& client, const std::string &nickname) const;
 		bool noSuchChannelError(const Client& client, const std::string &target) const;
+		void cannotSentToChannelError(const Client& client, const Channel& channel) const;
 		bool erroneousNicknameError(const Client& client, const std::string& nickname) const;
 		bool userNotInChannelError(const Client& client, const std::string& target, const Channel& channel) const;
 		bool notOnChannelError(const Client& client, const Channel& channel) const;
