@@ -76,7 +76,6 @@ void Commands::tryRegister(Client& client)
 	{
 		if (!_server.verifyPassword(client))
 		{
-			std::cout << "wrong password remove me after unsent buffer bug is fixed\n";
 			_numerics.respond(client.getSockfd(), 464, client.getNickname());
 			_numerics.fatalPasswordError(client.getSockfd());
 			return;
