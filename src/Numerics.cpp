@@ -37,7 +37,8 @@ Numerics::Numerics(Server& server): _server(server)
 	// 332 and 333 handled in Channel::changeTopic()
 	
 	// 353 Handled manually
-	_code[366] = "End of /NAMES list.";
+	_code[366] = "End of /NAMES list";
+	_code[368] = "End of channel ban list";
 
 	// Welcome
 	_code[001] = "Welcome to the CRI.chat Internet Relay Chat Network!";

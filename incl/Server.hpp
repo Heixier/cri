@@ -78,6 +78,5 @@ class Server
 		Numerics			_numerics;
 		Commands			_commands;
 		mapChan				_channels; // <name> <Channel>
-
 };
 #endif

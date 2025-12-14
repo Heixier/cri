@@ -50,6 +50,8 @@ class Channel
 		void setInviteOnly(bool option);
 		void setTopicRestricted(bool option);
 
+		void ahoy(const std::string& msg);
+
 		Channel(Server& server, Numerics& numerics, const std::string& name, int ownerFd);
 		~Channel();
 
