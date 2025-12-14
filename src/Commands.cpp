@@ -341,7 +341,10 @@ void Commands::privmsgCommand(const std::vector<std::string>& args, Client& clie
 		msg = ":" + client.getNickMask() + " " + args[0] + " " + target + " :" + args[2];
 
 		if (_server.isChannel(target))
+		{
 			_server.getChannel(target).broadcast(msg, client.getSockfd());
+			ahoyBot(_server.getChannel(target), msg);
+		}
 		else if (!noSuchNickError(client, target))
 			_server.getClient(target).addToSendBuffer(msg);
 	}
@@ -419,15 +422,15 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 
 	if (args[2].size() > MODESLIMIT / 2)
 	{
-		response << ':' << client.getNickMask() << " MODE " << channel.getName() << ' ' << "ERROR: malicious/stupid evaluator detected";
+		response << ':' << client.getNickMask() << " MODE " << channel.getName() << ' ' << "ERROR: Too many flags for me (RPL_ISUPPORT)";
 		client.addToSendBuffer(response.str());
 		return;
 	}
 
 	if (args.size() == 3 && args[2] == "b")
 	{
-		response << ':' << client.getNickMask() << " MODE " << channel.getName() << ' ' << "OMG STOP SPAMMING THERE'S NO BANLIST OK";
-		client.addToSendBuffer(response.str());
+		response << client.getNickname() << ' ' << channel.getName();
+		_numerics.respond(client.getSockfd(), 368, response.str());
 		return;
 	}
 
@@ -523,4 +526,23 @@ void Commands::whoIsCommand(const std::vector<std::string>& args, Client& client
 	(void) args;
 	(void) client;
 	return; // just always 401 nosuchnick?
+}
+
+void Commands::ahoyBot(Channel& channel, const std::string& message)
+{
+	std::string uppercase = message;
+	std::string chanName = channel.getName();
+	std::string nickMask = "AHOYBot!ahoy@ahoy";
+
+	std::transform(uppercase.begin(), uppercase.end(), uppercase.begin(), ::toupper);
+
+	if (uppercase.find("AHOY") == std::string::npos)
+		return;
+
+	std::ostringstream response;
+
+	response << ':' << nickMask << " JOIN " << chanName << "\r\n";
+	response << ':' << nickMask << " PRIVMSG " << chanName << " :AHOY\r\n";
+	response << ':' << nickMask << " PART " << chanName << " :AHOY";
+	channel.broadcast(response.str());
 }
