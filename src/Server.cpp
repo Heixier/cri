@@ -133,7 +133,9 @@ void	Server::_handlePollEvents()
 		for (itVecPFD it = this->_pollfdsVec.begin() + 1; it != this->_pollfdsVec.end(); ++it)
 		{
 			itCli = this->_clients.find(it->fd);
+
 			this->_checkClientSend(it, itCli);	//checks if there's smth to be sent back to the client
+
 			if (it->revents & POLLIN)
 			{
 				readRes = itCli->second.recvMsg();
@@ -173,6 +175,7 @@ void	Server::_handlePollEvents()
 			{
 				// std::cout << "POLLHUP on FD: " << it->fd << std::endl;
 			}
+
 			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
 
 			//After parsing commands from the client, check if there are any clients that should quit already and add them to the cliRemove
