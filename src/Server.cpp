@@ -197,7 +197,6 @@ void	Server::_handlePollEvents()
 			else
 				++it;
 		}
-
 	}
 	// std::cout << "Signal stop\n";
 }

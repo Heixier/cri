@@ -343,33 +343,8 @@ void Commands::privmsgCommand(const std::vector<std::string>& args, Client& clie
 		if (_server.isChannel(target))
 			_server.getChannel(target).broadcast(msg, client.getSockfd());
 		else if (!noSuchNickError(client, target))
-			_server.getClient(target).addToSendBuffer(msg); 
+			_server.getClient(target).addToSendBuffer(msg);
 	}
-
-	// for (citVecStr i = targList.begin(); i != targList.end(); ++i)	//want to limit to MAXTARGs?
-	// {
-	// 	msg = ":" + client.getNickMask() + " " + args[0] + " " + *i 
-	// 	+ " :" + args[2];
-	// 	if ((*i)[0] == CHANNELINDICATOR)	//channel
-	// 	{
-	// 		if (noSuchNickError(client, *i))
-	// 			continue;
-	// 		Channel&	targChan = _server.getChannel(*i);
-	// 		// if (notOnChannelError(client, targChan))
-	// 		// {
-	// 		// 	this->cannotSentToChannelError(client, targChan);
-	// 		// 	continue;
-	// 		// }
-	// 		targChan.broadcast(msg, client.getSockfd());
-	// 	}
-	// 	else								//user
-	// 	{
-	// 		if (noSuchNickError(client, *i))
-	// 			continue;
-	// 		Client&	targClient = _server.getClient(*i);
-	// 		targClient.addToSendBuffer(msg);
-	// 	}
-	// }
 }
 
 // And yes, you can indeed kick yourself
@@ -545,5 +520,7 @@ void Commands::pingCommand(const std::vector<std::string>& args, Client& client)
 
 void Commands::whoIsCommand(const std::vector<std::string>& args, Client& client)
 {
+	(void) args;
+	(void) client;
 	return; // just always 401 nosuchnick?
 }
