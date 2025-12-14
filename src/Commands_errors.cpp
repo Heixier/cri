@@ -37,6 +37,26 @@ void Commands::cannotSentToChannelError(const Client& client, const Channel& cha
 	_numerics.respond(client.getSockfd(), 404, response.str());
 }
 
+bool Commands::noRecipientError(const Client& client, const std::vector<std::string>& args) const
+{
+	if (args.size() < 2 || args[1].empty())
+	{
+		_numerics.respond(client.getSockfd(), 411, client.getNickname());
+		return (true);
+	}
+	return (false);
+}
+
+bool Commands::noTextToSendError(const Client& client, const std::vector<std::string>& args) const
+{
+	if (args.size() < 3 || args[2].empty())
+	{
+		_numerics.respond(client.getSockfd(), 412, client.getNickname());
+		return (true);
+	}
+	return (false);
+}
+
 bool Commands::erroneousNicknameError(const Client& client, const std::string& nickname) const
 {
 	std::ostringstream response;
@@ -87,10 +107,17 @@ bool Commands::userOnChannelError(const Client& client, const Channel& channel, 
 	return (false);
 }
 
-bool Commands::needMoreParamsError(const Client& client, int args, int min_args, const std::string& command) const
+bool Commands::needMoreParamsError(const Client& client, const std::vector<std::string>& args, int min_args, const std::string& command) const
 {
 	std::ostringstream response;
-	if (args < min_args)
+	int argsFound = 0;
+
+	for (std::vector<std::string>::const_iterator it = args.begin(); it != args.end(); ++it)
+	{
+		if (!it -> empty())
+			++argsFound;
+	}
+	if (argsFound < min_args)
 	{
 		response << client.getNickname() << ' ' << command;
 		_numerics.respond(client.getSockfd(), 461, response.str());

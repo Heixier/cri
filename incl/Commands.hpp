@@ -63,11 +63,13 @@ class Commands
 		bool noSuchNickError(const Client& client, const std::string &nickname) const;
 		bool noSuchChannelError(const Client& client, const std::string& target) const;
 		void cannotSentToChannelError(const Client& client, const Channel& channel) const;
+		bool noRecipientError(const Client& client, const std::vector<std::string>& args) const;
+		bool noTextToSendError(const Client& client, const std::vector<std::string>& args) const;
 		bool erroneousNicknameError(const Client& client, const std::string& nickname) const;
 		bool userNotInChannelError(const Client& client, const std::string& target, const Channel& channel) const;
 		bool notOnChannelError(const Client& client, const Channel& channel) const;
 		bool userOnChannelError(const Client& client, const Channel& channel, const std::string& invitee) const;
-		bool needMoreParamsError(const Client& client, int args, int min_args, const std::string& command) const;
+		bool needMoreParamsError(const Client& client, const std::vector<std::string>& args, int min_args, const std::string& command) const;
 		bool alreadyRegisteredError(const Client& client) const;
 		bool chanOPrivsNeededError(const Client& client, const Channel& channel) const;
 		bool modeFlagRecognised(char flag) const;

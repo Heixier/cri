@@ -152,7 +152,7 @@ void Commands::capCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
 
-	if (needMoreParamsError(client, args.size(), 2, args[0]))
+	if (needMoreParamsError(client, args, 2, args[0]))
 		return;
 
 	std::string subcommand = args[1];
@@ -176,7 +176,7 @@ void Commands::capCommand(const std::vector<std::string>& args, Client& client)
 
 	if (subcommand == "REQ")
 	{
-		if (args.size() < 3)
+		if (args.size() < 3 || (args.size() == 3 && args[2].empty()))
 			return;
 		response << "CAP " << client.getNickname() << " NAK :" << args[2];
 		_numerics.respond(client.getSockfd(), response.str());
@@ -199,7 +199,7 @@ void Commands::passCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (alreadyRegisteredError(client))
 		return;
-	if (needMoreParamsError(client, args.size(), 2, args[0]))
+	if (needMoreParamsError(client, args, 2, args[0]))
 		return;
 	client.resetRegistration(); // Ensure PASS is always the first
 	client.setPassword(args[1]);
@@ -210,7 +210,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	std::ostringstream response;
 	if (!client.hasPassword())
 		return;
-	if (args.size() < 2) // ERR_NONICKNAMEGIVEN
+	if (args.size() < 2 || (args.size() == 2 && args[1].empty())) // ERR_NONICKNAMEGIVEN
 	{
 		_numerics.respond(client.getSockfd(), 431, client.getNickname());
 		return;
@@ -252,7 +252,9 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	if (alreadyRegisteredError(client))
 		return;
-	if (needMoreParamsError(client, args.size() - (args.size() >= 5 && args[4].empty() ? 1 : 0), 5, "USER")) // In case real name field is actually name
+	// if (needMoreParamsError(client, args.size() - (args.size() >= 5 && args[4].empty() ? 1 : 0), 5, "USER")) // In case real name field is actually name
+	// 	return;
+	if (needMoreParamsError(client, args, 5, "USER")) // In case real name field is actually name
 		return;
 
 	// Attempt registration
@@ -263,7 +265,7 @@ void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 // Format: <channel,> <key,> // can have multiple targets
 void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (needMoreParamsError(client, args.size(), 2, args[0]))
+	if (needMoreParamsError(client, args, 2, args[0]))
 		return;
 
 	const std::vector<std::string> joinList = ftSplit(args[1], ',');
@@ -294,7 +296,7 @@ void Commands::joinCommand(const std::vector<std::string>& args, Client& client)
 void Commands::topicCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
-	if (needMoreParamsError(client, args.size(), 2, args[0]))
+	if (needMoreParamsError(client, args, 2, args[0]))
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;
@@ -309,7 +311,7 @@ void Commands::topicCommand(const std::vector<std::string>& args, Client& client
 void Commands::namesCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
-	if (needMoreParamsError(client, args.size(), 2, args[0])) // Not gonna handle global names list
+	if (needMoreParamsError(client, args, 2, args[0])) // Not gonna handle global names list
 		return;
 	if (!_server.isChannel(args[1]))
 	{
@@ -325,39 +327,54 @@ void Commands::privmsgCommand(const std::vector<std::string>& args, Client& clie
 {
 	std::string	msg;
 
-	if (needMoreParamsError(client, args.size(), 3, args[0]))
+	if (noRecipientError(client, args))
 		return;
+	if (noTextToSendError(client, args))
+		return;
+
 	const vecStr	targList = ftSplit(args[1], ',');
-	for (citVecStr i = targList.begin(); i != targList.end(); ++i)	//want to limit to MAXTARGs?
+
+	for (size_t i = 0; i < targList.size() && i < TARGMAX; ++i)
 	{
-		msg = ":" + client.getNickMask() + " " + args[0] + " " + *i \
-		+ " :" + args[2];
-		if ((*i)[0] == CHANNELINDICATOR)	//channel
-		{
-			if (noSuchChannelError(client, *i))
-				continue;
-			Channel&	targChan = _server.getChannel(*i);
-			if (notOnChannelError(client, targChan))
-			{
-				this->cannotSentToChannelError(client, targChan);
-				continue;
-			}
-			targChan.broadcast(msg, client.getSockfd());
-		}
-		else								//user
-		{
-			if (noSuchNickError(client, *i))
-				continue;
-			Client&	targClient = _server.getClient(*i);
-			targClient.addToSendBuffer(msg);
-		}
+		std::string target = targList[i];
+		msg = ":" + client.getNickMask() + " " + args[0] + " " + target + " :" + args[2];
+
+		if (_server.isChannel(target))
+			_server.getChannel(target).broadcast(msg, client.getSockfd());
+		else if (!noSuchNickError(client, target))
+			_server.getClient(target).addToSendBuffer(msg); 
 	}
+
+	// for (citVecStr i = targList.begin(); i != targList.end(); ++i)	//want to limit to MAXTARGs?
+	// {
+	// 	msg = ":" + client.getNickMask() + " " + args[0] + " " + *i 
+	// 	+ " :" + args[2];
+	// 	if ((*i)[0] == CHANNELINDICATOR)	//channel
+	// 	{
+	// 		if (noSuchNickError(client, *i))
+	// 			continue;
+	// 		Channel&	targChan = _server.getChannel(*i);
+	// 		// if (notOnChannelError(client, targChan))
+	// 		// {
+	// 		// 	this->cannotSentToChannelError(client, targChan);
+	// 		// 	continue;
+	// 		// }
+	// 		targChan.broadcast(msg, client.getSockfd());
+	// 	}
+	// 	else								//user
+	// 	{
+	// 		if (noSuchNickError(client, *i))
+	// 			continue;
+	// 		Client&	targClient = _server.getClient(*i);
+	// 		targClient.addToSendBuffer(msg);
+	// 	}
+	// }
 }
 
 // And yes, you can indeed kick yourself
 void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (needMoreParamsError(client, args.size(), 3, args[0]))
+	if (needMoreParamsError(client, args, 3, args[0]))
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;
@@ -385,7 +402,7 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 // INVITE <nickname> <channel>
 void Commands::inviteCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (needMoreParamsError(client, args.size(), 3, args[0]))
+	if (needMoreParamsError(client, args, 3, args[0]))
 		return;
 	if (noSuchChannelError(client, args[2]))
 		return;
@@ -405,7 +422,7 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
 
-	if (needMoreParamsError(client, args.size(), 2, args[0]))
+	if (needMoreParamsError(client, args, 2, args[0]))
 		return;
 	if (_server.isClient(args[1])) // Ignore user mode changes
 		return;
@@ -413,7 +430,7 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		return;
 
 	Channel& channel = _server.getChannel(args[1]);
-	if (args.size() == 2) // 324 RPL_CHANNELMODEIS and 329 RPL_CREATIONTIME
+	if (args.size() == 2 || (args.size() == 3 && args[2].empty())) // 324 RPL_CHANNELMODEIS and 329 RPL_CREATIONTIME
 	{
 		response << "324 " << client.getNickname() << ' ' << channel.getName() << ' ' << channel.getModeStr(); // TODO write a generate full mode string function to add the parameters for each mode e.g. userlimit and key
 		_numerics.respond(client.getSockfd(), response.str());
@@ -461,7 +478,7 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 // Same as JOIN, can fully implement if you want to support multi-channel parting, but should not need
 void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 {
-	if (needMoreParamsError(client, args.size(), 2, args[0]))
+	if (needMoreParamsError(client, args, 2, args[0]))
 		return;
 	const vecStr	partList = ftSplit(args[1], ',');
 	for (citVecStr i = partList.begin(); i != partList.end(); ++i)
@@ -472,7 +489,7 @@ void Commands::partCommand(const std::vector<std::string>& args, Client& client)
 		if (notOnChannelError(client, channel))
 			continue;
 		std::string	partingBreath;
-		partingBreath = ":" + client.getNickMask() + " " + args[0] + " " + channel.getName() + " ";
+		partingBreath = ":" + client.getNickMask() + " " + args[0] + " " + channel.getName() + " :";
 		if (args.size() > 2)
 			partingBreath += args[2];
 		else
@@ -503,7 +520,7 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 void Commands::pingCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
-	if (needMoreParamsError(client, args.size(), 2, args[0]))
+	if (needMoreParamsError(client, args, 2, args[0]))
 		return;
 	if (args.size() > 2)
 	{
