@@ -31,6 +31,7 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["PART"] = &Commands::partCommand;
 	_cmdList["QUIT"] = &Commands::quitCommand;
 	_cmdList["PING"] = &Commands::pingCommand;
+	_cmdList["WHOIS"] = &Commands::whoIsCommand;
 }
 
 const std::vector<std::string> Commands::ircSplit(const std::string& msg) const
@@ -448,6 +449,13 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
+	if (args.size() == 3 && args[2] == "b")
+	{
+		response << ':' << client.getNickMask() << " MODE " << channel.getName() << ' ' << "OMG STOP SPAMMING THERE'S NO BANLIST OK";
+		client.addToSendBuffer(response.str());
+		return;
+	}
+
 	if (notOnChannelError(client, channel))
 		return;
 	if (chanOPrivsNeededError(client, channel))
@@ -533,4 +541,9 @@ void Commands::pingCommand(const std::vector<std::string>& args, Client& client)
 	}
 	response << "PONG " << SERVER_NAME << " :" << args[1];
 	_numerics.respond(client.getSockfd(), response.str());
+}
+
+void Commands::whoIsCommand(const std::vector<std::string>& args, Client& client)
+{
+	return; // just always 401 nosuchnick?
 }
