@@ -532,7 +532,7 @@ void Commands::ahoyBot(Channel& channel, const std::string& message)
 {
 	std::string uppercase = message;
 	std::string chanName = channel.getName();
-	std::string nickMask = "AHOYBot!ahoy@ahoy";
+	std::string nickMask = "AHOYBot!ahoy@bot";
 
 	std::transform(uppercase.begin(), uppercase.end(), uppercase.begin(), ::toupper);
 
