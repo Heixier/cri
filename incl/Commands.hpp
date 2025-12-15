@@ -52,6 +52,7 @@ class Commands
 		void partCommand(const std::vector<std::string>& args, Client& client);
 		void quitCommand(const std::vector<std::string>& args, Client& client);
 		void pingCommand(const std::vector<std::string>& args, Client& client);
+		void whoCommand(const std::vector<std::string>& argsd, Client& client);
 		void whoIsCommand(const std::vector<std::string>& args, Client& client);
 
 		// void modeKey(int action, const std::vector<std::string>& args, Channel& channel);

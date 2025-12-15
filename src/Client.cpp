@@ -104,6 +104,7 @@ const std::string& Client::getBufferCmd() const { return (_bufferCmd); }
 const std::string& Client::getBufferSend() const { return (_bufferSend); }
 const std::string& Client::getNickname() const { return ( _nickname.empty() ? _placeholderNick : _nickname); }
 const std::string& Client::getUsername() const { return (_username); }
+const std::string& Client::getRealName() const { return (_realname); }
 const std::string& Client::getPassword() const { return (_password); }
 const std::string& Client::getIPAddr() const { return (_ipAddr); }
 const std::string& Client::getNickMask() const { return (_nickMask); }

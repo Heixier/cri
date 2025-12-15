@@ -109,8 +109,8 @@ bool Commands::applyMode(Client& client, Channel& channel, const t_mode& info)
 				return (false);
 			if (info.adding)
 			{
-				if (channel.isOperator(info.arg))
-					return (false);
+				// if (channel.isOperator(info.arg))
+					// return (false);
 				channel.opClient(_server.getClient(info.arg).getSockfd());
 			}
 			else

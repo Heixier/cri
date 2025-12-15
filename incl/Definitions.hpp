@@ -58,7 +58,6 @@ extern volatile sig_atomic_t g_term;
 
 #define TOPICLEN 429 // Don't ask how I came up with these numbers
 #define TARGMAX 4
-#define MODESLIMIT 100
 #define CAPABILITIES "none lmao"
 #define CMDSEPARATOR "\r\n"
 #define MODES "itkol"

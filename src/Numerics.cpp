@@ -32,6 +32,8 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[482] = "You're not channel operator"; // ERR_CHANOPRIVSNEEDED - <client> <channel> :
 	_code[525] = "Key is not well-formed"; // ERR_INVALIDKEY - <client> <target_chan> :
 
+	_code[315] = "End of WHO list";
+	_code[318] = "End of WHOIS list";
 	// 324 RPL_CHANNELMODEIS handled in MODE
 	_code[331] = "No topic is set"; // RPL_NOTPIC - <client> <channel> :
 	// 332 and 333 handled in Channel::changeTopic()
@@ -88,12 +90,12 @@ void Numerics::sendWelcome(int fd)
 
 	// 004 RPL_MYINFO <client> <server_name> <version> <client_modes> <channel_modes> <channel_modes_with_params>
 	std::ostringstream myInfo;
-	myInfo << ':' << SERVER_NAME << " 004 " << clientNick << ' ' << SERVER_NAME << " dev-dev i itkol kol";
+	myInfo << ':' << SERVER_NAME << " 004 " << clientNick << ' ' << SERVER_NAME << " pre-alpha i itkol kol";
 	_server.getClient(fd).addToSendBuffer(myInfo.str());
 
 	// 005 RPL_ISUPPORT 
 	std::ostringstream iSupport;
-	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=itkol MODES=100 NICKLEN=9 USERLEN=9 CHANNELLEN=50 TOPICLEN=390 TARGMAX=NAMES:4,JOIN:4,PART:4,KICK:4,PRIVMSG:4 :are supported by this free server";
+	iSupport << ':' << SERVER_NAME << " 005 " << clientNick << " CHANMODES=,,kl,it MODES=6 CHANTYPES=# NICKLEN=9 USERLEN=9 CHANNELLEN=50 TOPICLEN=390 TARGMAX=NAMES:4,JOIN:4,PART:4,KICK:4,PRIVMSG:4 :are supported by this free server";
 	_server.getClient(fd).addToSendBuffer(iSupport.str());
 
 	// 251 RPL_LUSERCLIENT
@@ -108,6 +110,11 @@ void Numerics::sendWelcome(int fd)
 
 	// No MOTD hehe
 	respond(fd, 422, clientNick);
+	
+	std::ostringstream mode;
+	mode << ':' << clientNick << " MODE " << clientNick << ":";
+	_server.getClient(fd).addToSendBuffer(mode.str());
+
 }
 
 void Numerics::sendNotice(int fd, const std::string& notice) const
