@@ -17,6 +17,8 @@ class Commands
 
 
 		Commands(Server& server, Numerics& numerics);
+		~Commands();
+
 
 		void selectCommand(const std::string& msg, Client& client);
 

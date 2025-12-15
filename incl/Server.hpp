@@ -24,7 +24,7 @@ class Channel;
 class Server
 {
 	public:
-		//static member to access this instance of the server during shutdown
+		//static member to access this instance of the server during sh
 		static Server* 		instance;
 
 		Server(int port, std::string password);

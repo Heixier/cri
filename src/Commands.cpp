@@ -35,6 +35,8 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["WHOIS"] = &Commands::whoIsCommand;
 }
 
+Commands::~Commands(){ return; }
+
 const std::vector<std::string> Commands::ircSplit(const std::string& msg) const
 {
 	std::istringstream			iss(msg);
@@ -361,7 +363,7 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 
 	const std::vector<std::string> kickList = ftSplit(args[2], ',');
 	const std::string reason = (args.size() > 3 && !args[3].empty()) ? args[3] : "no reason lol"; // Fallback to default reason if reason is not provided
- 
+
 	Channel& channel = _server.getChannel(args[1]);
 	for (size_t i = 0; i < kickList.size() && i < TARGMAX; ++i)
 	{
@@ -525,7 +527,7 @@ void Commands::whoCommand(const std::vector<std::string>& args, Client& client)
 	if (_server.isClient(args[1]))
 	{
 		Client& target = _server.getClient(args[1]);
-		response << "352 * " << target.getUsername() << ' ' << target.getIPAddr() << ' ' << SERVER_NAME << ' ' << target.getNickname() << " H :0 " << target.getRealName(); 
+		response << "352 * " << target.getUsername() << ' ' << target.getIPAddr() << ' ' << SERVER_NAME << ' ' << target.getNickname() << " H :0 " << target.getRealName();
 		_numerics.respond(client.getSockfd(), response.str());
 	}
 	response.str("");

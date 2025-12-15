@@ -15,6 +15,7 @@ class Numerics
 
 	public:
 		Numerics(Server& server);
+		~Numerics();
 		const std::string &getNumeric(int code);
 		void respond(int fd, const std::string& customMsg);
 		void respond(int fd, int code, const std::string& prepend);

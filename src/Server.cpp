@@ -225,6 +225,7 @@ void	Server::_handlePollEvents()
 				++it;
 		}
 	}
+	return;
 }
 
 /* Description: Loops through the listening queue until there are no new clients.
@@ -407,9 +408,5 @@ void Server::removeClientFromChannels(const Client& client, const std::string &m
 
 void Server::shutdown()
 {
-	for (itVecPFD i = this->_pollfdsVec.begin(); i != this->_pollfdsVec.end(); ++i)
-		close(i->fd);
-	this->_pollfdsVec.clear();
-	this->_clients.clear();
-	this->_channels.clear();
+	this->_closeSocks();
 }

@@ -15,7 +15,6 @@ void	signalHandler(int signal)
 		g_term = 1;
 	if (Server::instance)
 		Server::instance->shutdown();
-	exit (0);
 }
 
 /* Description: Sets up the signal handler using sigaction. Declares the
