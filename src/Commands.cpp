@@ -31,6 +31,7 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["PART"] = &Commands::partCommand;
 	_cmdList["QUIT"] = &Commands::quitCommand;
 	_cmdList["PING"] = &Commands::pingCommand;
+	_cmdList["WHO"] = &Commands::whoCommand;
 	_cmdList["WHOIS"] = &Commands::whoIsCommand;
 }
 
@@ -420,13 +421,6 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 		return;
 	}
 
-	if (args[2].size() > MODESLIMIT / 2)
-	{
-		response << ':' << client.getNickMask() << " MODE " << channel.getName() << ' ' << "ERROR: Too many flags for me (RPL_ISUPPORT)";
-		client.addToSendBuffer(response.str());
-		return;
-	}
-
 	if (args.size() == 3 && args[2] == "b")
 	{
 		response << client.getNickname() << ' ' << channel.getName();
@@ -521,18 +515,39 @@ void Commands::pingCommand(const std::vector<std::string>& args, Client& client)
 	_numerics.respond(client.getSockfd(), response.str());
 }
 
+void Commands::whoCommand(const std::vector<std::string>& args, Client& client)
+{
+	std::ostringstream response;
+
+	if (needMoreParamsError(client, args, 2, args[0]))
+		return;
+	if (_server.isClient(args[1]))
+	{
+		Client& target = _server.getClient(args[1]);
+		response << "352 * " << target.getUsername() << ' ' << target.getIPAddr() << ' ' << SERVER_NAME << ' ' << target.getNickname() << " H :0 " << target.getRealName(); 
+		_numerics.respond(client.getSockfd(), response.str());
+	}
+	response.str("");
+	response << client.getNickname() << ' ' << args[1];
+	_numerics.respond(client.getSockfd(), 315, response.str());
+}
+
 void Commands::whoIsCommand(const std::vector<std::string>& args, Client& client)
 {
-	(void) args;
-	(void) client;
-	return; // just always 401 nosuchnick?
+	std::ostringstream response;
+
+	if (needMoreParamsError(client, args, 2, args[0]))
+		return;
+	noSuchNickError(client, args[1]);
+	response << client.getNickname() << ' ' << args[1];
+	_numerics.respond(client.getSockfd(), 318, response.str());
 }
 
 void Commands::ahoyBot(Channel& channel, const std::string& message)
 {
 	std::string uppercase = message;
 	std::string chanName = channel.getName();
-	std::string nickMask = "AHOYBot!ahoy@ahoy";
+	std::string nickMask = "AHOYBot!ahoy@bot";
 
 	std::transform(uppercase.begin(), uppercase.end(), uppercase.begin(), ::toupper);
 
@@ -542,7 +557,7 @@ void Commands::ahoyBot(Channel& channel, const std::string& message)
 	std::ostringstream response;
 
 	response << ':' << nickMask << " JOIN " << chanName << "\r\n";
-	response << ':' << nickMask << " PRIVMSG " << chanName << " :AHOY\r\n";
+	response << ':' << nickMask << " PRIVMSG " << chanName << " :AHOY!\r\n";
 	response << ':' << nickMask << " PART " << chanName << " :AHOY";
 	channel.broadcast(response.str());
 }

@@ -34,6 +34,7 @@ class Client
 
 		const std::string&	getNickname() const;
 		const std::string&	getUsername() const;
+		const std::string&	getRealName() const;
 		const std::string&	getPassword() const;
 		const std::string&	getIPAddr() const;
 		const std::string&	getNickMask() const; // <nick>!<user>@<ipaddr>
