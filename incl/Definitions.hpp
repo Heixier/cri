@@ -15,7 +15,6 @@
 #include <iterator>
 #include <utility>
 #include <algorithm>
-
 #include <unistd.h>
 #include <sys/socket.h>
 #include <sys/types.h>
@@ -25,13 +24,12 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <csignal>
-
 #include <cstddef>
 
 #include "colors.hpp"
 
 extern volatile sig_atomic_t g_term;
-
+#define ERR_SIGACTION "[ERROR] Signal handler cannot be initialised: "
 #define ERR_NOARG "[ERROR] This programme must be run with 2 input arguments"
 #define ERR_INVALPORT "[ERROR] The provided port number is invalid"
 #define ERR_SOCKCREATEFAILED "[ERROR] Socket creation failed: "
@@ -44,7 +42,6 @@ extern volatile sig_atomic_t g_term;
 #define DEFAULT_SIGTERMQUIT "QUIT :"
 #define DEFAULT_QUITMSG "To quit can be the most honest answer a tired spirit gives"
 #define DEFAULT_PARTMSG "The pain of parting is nothing to the joy of meeting again"
-
 
 #define PORT_MIN 1024
 #define PORT_MAX 65535
@@ -61,7 +58,6 @@ extern volatile sig_atomic_t g_term;
 #define CAPABILITIES "none lmao"
 #define CMDSEPARATOR "\r\n"
 #define MODES "itkol"
-
 
 #define SERVER_NAME "cri.irc.net"
 #define SERVER_PREPEND ":cri.irc.net "
@@ -82,5 +78,7 @@ typedef struct s_modes
 	char flag;
 	std::string arg;
 }	t_mode;
+
+
 
 #endif

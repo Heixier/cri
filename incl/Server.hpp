@@ -24,6 +24,9 @@ class Channel;
 class Server
 {
 	public:
+		//static member to access this instance of the server during shutdown
+		static Server* 		instance;
+
 		Server(int port, std::string password);
 		~Server();
 
@@ -42,9 +45,9 @@ class Server
 		bool				isClient(int fd) const;
 		bool				isClient(const std::string& nickname) const;
 		bool				caseInsensitiveCompare(const std::string& first, const std::string& second) const;
-
 		void				broadcastToPeers(const Client& client, const std::string &msg); // Broadcast message to all other clients in shared channels
 		void				removeClientFromChannels(const Client &client, const std::string &msg);
+		void				shutdown();
 
 
 	private:

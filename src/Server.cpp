@@ -3,6 +3,8 @@
 #include "../incl/Commands.hpp"
 #include "../incl/Channel.hpp"
 
+Server* Server::instance = NULL;
+
 /* Constructors and Destructor */
 Server::Server(int port, std::string password):
 	_port(port),
@@ -11,6 +13,7 @@ Server::Server(int port, std::string password):
 	_numerics(*this),
 	_commands(*this, _numerics)
 {
+	Server::instance = this;
 	_timeCreated = std::time(0);
 	this->_setupSocket();
 	this->_handlePollEvents();
@@ -125,7 +128,7 @@ void	Server::_handlePollEvents()
 		{
 			itCli = this ->_clients.find(it -> fd);
 			if (itCli != this -> _clients.end()) //checks if there's smth to be sent back to the client
-				this -> _checkClientSend(it, itCli); 
+				this -> _checkClientSend(it, itCli);
 		}
 
 		if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
@@ -140,7 +143,7 @@ void	Server::_handlePollEvents()
 		for (itVecPFD it = this->_pollfdsVec.begin() + 1; it != this->_pollfdsVec.end(); ++it)
 		{
 			itCli = this->_clients.find(it->fd);
-			if (itCli == this -> _clients.end()) 
+			if (itCli == this -> _clients.end())
 				continue; // prevent crash in case of extreme edge case
 			if (it->revents & POLLIN)
 			{
@@ -222,7 +225,6 @@ void	Server::_handlePollEvents()
 				++it;
 		}
 	}
-	// std::cout << "Signal stop\n";
 }
 
 /* Description: Loops through the listening queue until there are no new clients.
@@ -401,4 +403,13 @@ void Server::removeClientFromChannels(const Client& client, const std::string &m
 	broadcastToPeers(client, msg);
 	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
 		it -> second.eraseClient(client.getSockfd());
+}
+
+void Server::shutdown()
+{
+	for (itVecPFD i = this->_pollfdsVec.begin(); i != this->_pollfdsVec.end(); ++i)
+		close(i->fd);
+	this->_pollfdsVec.clear();
+	this->_clients.clear();
+	this->_channels.clear();
 }
