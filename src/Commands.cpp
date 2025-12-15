@@ -361,11 +361,12 @@ void Commands::kickCommand(const std::vector<std::string>& args, Client& client)
 
 	const std::vector<std::string> kickList = ftSplit(args[2], ',');
 	const std::string reason = (args.size() > 3 && !args[3].empty()) ? args[3] : "no reason lol"; // Fallback to default reason if reason is not provided
-	std::ostringstream response;
-
+ 
 	Channel& channel = _server.getChannel(args[1]);
 	for (size_t i = 0; i < kickList.size() && i < TARGMAX; ++i)
 	{
+		std::ostringstream response;
+
 		if (notOnChannelError(client, channel))
 			continue;
 		if (chanOPrivsNeededError(client, channel))
