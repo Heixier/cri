@@ -14,8 +14,8 @@ class Client
 
 		/* Setters */
 		void				setSockfd(int fd);
-		int					recvMsg();
-		int					sendMsg();
+		ssize_t				recvMsg();
+		ssize_t				sendMsg();
 
 		void				setPassword(const std::string& password);
 		void				setUsername(const std::string& username, const std::string& realname);

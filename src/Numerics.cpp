@@ -30,6 +30,8 @@ Numerics::Numerics(Server& server): _server(server)
 	_code[473] = "Cannot join channel (+i)"; // ERR_INVITEONLYCHAN - <client>  <channel> :
 	_code[475] = "Cannot join channel (+k)"; // ERR_BADCHANNELKEY - <client> <channel> :
 	_code[482] = "You're not channel operator"; // ERR_CHANOPRIVSNEEDED - <client> <channel> :
+	_code[501] = "Unknown MODE flag"; // ERR_UMODEUNKNOWNFLAG - <client> :
+	_code[502] = "Cant change mode for other users"; // ERRUSERSDONTMATCH - <client> :
 	_code[525] = "Key is not well-formed"; // ERR_INVALIDKEY - <client> <target_chan> :
 
 	_code[315] = "End of WHO list";

@@ -405,7 +405,7 @@ void Commands::modeCommand(const std::vector<std::string>& args, Client& client)
 
 	if (needMoreParamsError(client, args, 2, args[0]))
 		return;
-	if (_server.isClient(args[1])) // Ignore user mode changes
+	if (_server.isClient(args[1])) // Ignore user mode changes irssi does not speed up even if I add a dummy response
 		return;
 	if (noSuchChannelError(client, args[1]))
 		return;

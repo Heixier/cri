@@ -16,7 +16,6 @@ Channel::Channel(Server& server, Numerics& numerics,
 {
 	// Make creator chanop DO NOT ADD AS MEMBER YET
 	_operators.insert(ownerFd);
-	std::cout << "Channel has been constructed: " << _name << "\n";
 }
 
 bool Channel::isFull() const { return ( isUserLimitSet() && (_members.size() >= _userLimit)); }

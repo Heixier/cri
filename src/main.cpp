@@ -42,7 +42,10 @@ int main(int argc, char *argv[])
 	}
 	catch (const std::exception& e)
 	{
-		std::cerr << RED << e.what() << END << '\n';
+		if (!g_term)
+			std::cerr << RED << e.what() << END << '\n';
+		else
+			std::cerr << LIGHT_GREEN << "\nRajesh: I don't want to pretend to be a server anymore please let me go home\n" << END;
 	}
 	catch (...)
 	{

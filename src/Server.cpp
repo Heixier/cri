@@ -115,8 +115,8 @@ void	Server::_checkClientSend(itVecPFD itPFD, itMapCli itCli)
 void	Server::_handlePollEvents()
 {
 	itMapCli		itCli;
-	int				readRes = 0;
-	int				sendRes = 0;
+	ssize_t			readRes = 0;
+	ssize_t			sendRes = 0;
 	vecItVecPFD		cliRemove;
 
 	while (!g_term)
@@ -151,9 +151,14 @@ void	Server::_handlePollEvents()
 					quit += DEFAULT_QUITMSG;
 					this->_commands.selectCommand(quit, itCli->second);
 				}
-				else if (readRes == -1)
+				else if (readRes == -1) // connection reset by peer
 				{
-					//to handle the cases where recv == -1
+					std::string	quit(DEFAULT_SIGTERMQUIT);
+					quit += "Connection reset by peer";
+					this->_commands.selectCommand(quit, itCli->second);
+					itCli -> second.die();
+					cliRemove.push_back(it);
+					continue;
 				}
 			}
 
@@ -164,6 +169,7 @@ void	Server::_handlePollEvents()
 				itCli->second.clearBuffCmd();
 			}
 
+
 			//send things out to the client
 			if ((it->revents & POLLOUT) && itCli->second.getBufferSendSz() > 0)
 			{
@@ -171,14 +177,24 @@ void	Server::_handlePollEvents()
 				sendRes = itCli->second.sendMsg();
 				if (sendRes == -1)
 				{
-					// std::cout << RED << "SEND[" << it -> fd << "]: ERROR\n" << END;
-					//handle the case where send() fails
+					std::string	quit(DEFAULT_SIGTERMQUIT);
+					quit += "Connection reset by peer";
+					this->_commands.selectCommand(quit, itCli->second);
+					itCli -> second.die();
+					cliRemove.push_back(it);
+					continue;
 				}
-				//need to clear from the bufferSend after the sending. clear the bSend
+				//need to clear from the bufferSend after the sending. clear the bSend // RZ: still need?
 			}
 			// to handle other cases in the polling such as POLLHUP
-			if (it->revents & POLLHUP)
+			if (it->revents & (POLLHUP | POLLERR)) //
 			{
+				std::string	quit(DEFAULT_SIGTERMQUIT);
+				quit += "Client Quit";
+				this->_commands.selectCommand(quit, itCli->second);
+				itCli -> second.die();
+				cliRemove.push_back(it);
+				continue;
 				// std::cout << "POLLHUP on FD: " << it->fd << std::endl;
 			}
 			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
