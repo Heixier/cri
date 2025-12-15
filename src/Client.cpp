@@ -22,12 +22,12 @@ Client::Client(const dummyClient& dummy):
 	_ipAddr(inet_ntoa(_cliAddr.sin_addr)),
 	_alive(true)
 {
-	std::cout << GREEN << "Client [" << getIPAddr() << "] at fd " << _sockfd << " has been created\n" << END;
+	// std::cout << GREEN << "Client [" << getIPAddr() << "] at fd " << _sockfd << " has been created\n" << END;
 }
 
 Client::~Client()
 {
-	std::cerr << YELLOW << "Client [" << getNickMask() << "] at fd " << _sockfd << " has been destroyed\n" << END;
+	// std::cerr << YELLOW << "Client [" << getNickMask() << "] at fd " << _sockfd << " has been destroyed\n" << END;
 }
 
 /* Setters */
@@ -48,39 +48,47 @@ void	Client::setRegistered() { setNickMask(), _registered = true; }
 void	Client::setCapReadyState(bool state) { _capReady = state; }
 
 /* Description: Receives message, clean up the message, and append to _bufferRecv */
-int	Client::recvMsg()
+ssize_t	Client::recvMsg()
 {
 	char		buf[CLIENT_BUFFSZ];
 	std::string	msg;
-	int			bRead;
+	ssize_t		bRead;
 
 	bRead = recv(this->_sockfd, buf, CLIENT_BUFFSZ, MSG_DONTWAIT);
-	if (bRead > 0)
+
+	if (bRead == -1 && (errno == EAGAIN || errno == EWOULDBLOCK))
+		return (-2); // Dodge the -1 check in Server
+	else if (bRead > 0)
 	{
-		msg = std::string(buf).substr(0, bRead);
+		msg = std::string(buf, bRead);
+
 		std::cout << ORANGE << "RECV[" << END "fd " << _sockfd << ORANGE << "] << ("
 		<< END << bRead << " bytes" << ORANGE << "): \""
 		<< GREY << msg << ORANGE << "\"\r\n" << END;
+
 		this->_bufferRecv.append(msg);
 	}
 	return (bRead);
 }
 
 /* Description: Sends message, and clear out send bytes from _bufferSend */
-int	Client::sendMsg()
+ssize_t	Client::sendMsg()
 {
 	const char	*buf;
-	size_t		bSent;
+	ssize_t		bSent;
 
 	buf = this->_bufferSend.data();
 	bSent = send(this->_sockfd, buf, this->_bufferSend.size(), 0);
-
-	std::cout << ICE_BLUE << "SEND[" << END << "fd " << _sockfd << ICE_BLUE << "] >> ("
-	<< END << bSent << '/' << _bufferSend.size() << " bytes" << ICE_BLUE << "): \"" <<
-	GREY << _bufferSend.substr(0, bSent) << ICE_BLUE << "\"\n" << END;
-
-	this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
-
+	if (bSent == -1 && (errno == EAGAIN || errno == EWOULDBLOCK))
+		return (0); // No bytes sent, but can try again
+	if (bSent > 0)
+	{
+		std::cout << ICE_BLUE << "SEND[" << END << "fd " << _sockfd << ICE_BLUE << "] >> ("
+		<< END << bSent << '/' << _bufferSend.size() << " bytes" << ICE_BLUE << "): \"" <<
+		GREY << _bufferSend.substr(0, bSent) << ICE_BLUE << "\"\n" << END;
+	
+		this->_bufferSend = this->_bufferSend.substr(bSent, this->_bufferSend.size() - bSent);
+	}
 	return (bSent);
 }
 
