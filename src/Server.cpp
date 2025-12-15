@@ -121,6 +121,13 @@ void	Server::_handlePollEvents()
 
 	while (!g_term)
 	{
+		for (itVecPFD it = this->_pollfdsVec.begin() + 1; it != this->_pollfdsVec.end(); ++it)
+		{
+			itCli = this ->_clients.find(it -> fd);
+			if (itCli != this -> _clients.end()) //checks if there's smth to be sent back to the client
+				this -> _checkClientSend(it, itCli); 
+		}
+
 		if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
 			this->_socketSetupErrHandling(ERR_POLLFAILED + \
 			std::string(std::strerror(errno)));
@@ -133,7 +140,8 @@ void	Server::_handlePollEvents()
 		for (itVecPFD it = this->_pollfdsVec.begin() + 1; it != this->_pollfdsVec.end(); ++it)
 		{
 			itCli = this->_clients.find(it->fd);
-			this->_checkClientSend(it, itCli);	//checks if there's smth to be sent back to the client
+			if (itCli == this -> _clients.end()) 
+				continue; // prevent crash in case of extreme edge case
 			if (it->revents & POLLIN)
 			{
 				readRes = itCli->second.recvMsg();
