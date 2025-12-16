@@ -74,7 +74,6 @@ void Commands::tryRegister(Client& client)
 {
 	if (client.isCapReady() &&
 	!client.isRegistered() &&
-	client.hasPassword() &&
 	client.hasUsername() &&
 	client.hasNickname())
 	{
@@ -213,7 +212,10 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 {
 	std::ostringstream response;
 	if (!client.hasPassword())
+	{
+		_numerics.fatalPasswordError(client.getSockfd());
 		return;
+	}
 	if (args.size() < 2 || (args.size() == 2 && args[1].empty())) // ERR_NONICKNAMEGIVEN
 	{
 		_numerics.respond(client.getSockfd(), 431, client.getNickname());
@@ -253,11 +255,12 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 void Commands::userCommand(const std::vector<std::string>& args, Client& client)
 {
 	if (!client.hasPassword())
+	{
+		_numerics.fatalPasswordError(client.getSockfd());
 		return;
+	}
 	if (alreadyRegisteredError(client))
 		return;
-	// if (needMoreParamsError(client, args.size() - (args.size() >= 5 && args[4].empty() ? 1 : 0), 5, "USER")) // In case real name field is actually name
-	// 	return;
 	if (needMoreParamsError(client, args, 5, "USER")) // In case real name field is actually name
 		return;
 
