@@ -39,8 +39,6 @@ int main(int argc, char *argv[])
 	{
 		validateInputs(argc, argv);
 		set_signals();
-		std::cout << LIGHT_GREEN << "Server started! Please report any errors to " << UNDERLINE <<
-		"noreply@cri.irc.net" << END << LIGHT_GREEN << " and we will get back to you as soon as possible 🙂\n" << END;
 		Server	ircserv(std::atoi(argv[1]), argv[2]);
 		ircserv._handlePollEvents();
 	}

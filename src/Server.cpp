@@ -14,6 +14,9 @@ Server::Server(int port, std::string password):
 {
 	_timeCreated = std::time(0);
 	this->_setupSocket();
+	std::cout << LIGHT_GREEN << "Server started! Please report any errors to " << UNDERLINE <<
+	"noreply@cri.irc.net" << END << LIGHT_GREEN << " and we will get back to you as soon as possible 🙂\n" << END;
+
 }
 
 Server::~Server()
