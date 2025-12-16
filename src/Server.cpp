@@ -153,7 +153,7 @@ void	Server::_handlePollEvents()
 				if (readRes == 0)
 				{
 					std::string	quit(DEFAULT_SIGTERMQUIT);
-					quit += "Client apparently forgot how to spell \"QUIT\"";
+					quit += "Client forgot how to quit properly";
 					this->_commands.selectCommand(quit, itCli->second);
 				}
 				else if (readRes == -1) // connection reset by peer
