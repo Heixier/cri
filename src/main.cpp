@@ -42,13 +42,11 @@ int main(int argc, char *argv[])
 		std::cout << LIGHT_GREEN << "Server started! Please report any errors to " << UNDERLINE <<
 		"noreply@cri.irc.net" << END << LIGHT_GREEN << " and we will get back to you as soon as possible 🙂\n" << END;
 		Server	ircserv(std::atoi(argv[1]), argv[2]);
+		ircserv._handlePollEvents();
 	}
 	catch (const std::exception& e)
 	{
-		if (!g_term)
-			std::cerr << RED << e.what() << END << '\n';
-		else
-			std::cerr << LIGHT_GREEN << "\nRajesh: I don't want to pretend to be a server anymore please let me go home\n" << END;
+		std::cerr << RED << e.what() << END << '\n';
 	}
 	catch (...)
 	{
