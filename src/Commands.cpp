@@ -35,7 +35,7 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["WHOIS"] = &Commands::whoIsCommand;
 }
 
-Commands::~Commands(){ std::cout << "Destroying cmds" << std::endl; return; }
+Commands::~Commands(){ return; }
 
 const std::vector<std::string> Commands::ircSplit(const std::string& msg) const
 {
@@ -246,8 +246,7 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	response << ':' << client.getNickMask() << " NICK :" << nickname;
 	client.setNickname(nickname);
 	client.setNickMask();
-	client.addToSendBuffer(response.str());
-	_server.broadcastToPeers(client, response.str());
+	_server.broadcastNoDuplicates(client, response.str());
 }
 
 // Also, restrict username to alphanumeric characters
@@ -498,7 +497,7 @@ void Commands::quitCommand(const std::vector<std::string>& args, Client& client)
 		reason += DEFAULT_QUITMSG;
 	dyingBreath += reason;
 	_server.removeClientFromChannels(client, dyingBreath);
-	dyingBreath += "\r\nERROR :Closing Link: " + client.getIPAddr() + " (" + reason + ")";
+	dyingBreath = "ERROR :Closing Link: " + client.getIPAddr() + " (" + reason + ")";
 	client.addToSendBuffer(dyingBreath);
 	client.die();
 }

@@ -153,7 +153,7 @@ void	Server::_handlePollEvents()
 				if (readRes == 0)
 				{
 					std::string	quit(DEFAULT_SIGTERMQUIT);
-					quit += DEFAULT_QUITMSG;
+					quit += "Client apparently forgot how to spell \"QUIT\"";
 					this->_commands.selectCommand(quit, itCli->second);
 				}
 				else if (readRes == -1) // connection reset by peer
@@ -380,7 +380,7 @@ bool Server::caseInsensitiveCompare(const std::string& first, const std::string&
 	return (true);
 }
 
-void Server::broadcastToPeers(const Client& client, const std::string& msg)
+void Server::broadcastNoDuplicates(Client& client, const std::string& msg)
 {
 	std::set<int> peers;
 	for (std::map<std::string, Channel>::iterator chanIt = _channels.begin(); chanIt != _channels.end(); ++chanIt)
@@ -395,14 +395,15 @@ void Server::broadcastToPeers(const Client& client, const std::string& msg)
 	std::set<int>::iterator peersIt;
 	for (std::set<int>::iterator peersIt = peers.begin(); peersIt != peers.end(); ++peersIt)
 	{
-		if (client.getSockfd() != *peersIt && isClient(*peersIt))
-			getClient(*peersIt).addToSendBuffer(msg);
+		// if (client.getSockfd() != *peersIt && isClient(*peersIt))
+		getClient(*peersIt).addToSendBuffer(msg);
 	}
 }
 
-void Server::removeClientFromChannels(const Client& client, const std::string &msg)
+// QUIT
+void Server::removeClientFromChannels(Client& client, const std::string &msg)
 {
-	broadcastToPeers(client, msg);
+	broadcastNoDuplicates(client, msg);
 	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
 		it -> second.eraseClient(client.getSockfd());
 }
