@@ -3,8 +3,6 @@
 #include "../incl/Commands.hpp"
 #include "../incl/Channel.hpp"
 
-Server* Server::instance = NULL;
-
 /* Constructors and Destructor */
 Server::Server(int port, std::string password):
 	_port(port),
@@ -13,7 +11,6 @@ Server::Server(int port, std::string password):
 	_numerics(*this),
 	_commands(*this, _numerics)
 {
-	Server::instance = this;
 	_timeCreated = std::time(0);
 	this->_setupSocket();
 	this->_handlePollEvents();
@@ -225,6 +222,7 @@ void	Server::_handlePollEvents()
 				++it;
 		}
 	}
+	this->_closeSocks();
 	return;
 }
 
@@ -404,9 +402,4 @@ void Server::removeClientFromChannels(const Client& client, const std::string &m
 	broadcastToPeers(client, msg);
 	for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it)
 		it -> second.eraseClient(client.getSockfd());
-}
-
-void Server::shutdown()
-{
-	this->_closeSocks();
 }
