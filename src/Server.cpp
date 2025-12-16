@@ -3,6 +3,7 @@
 #include "../incl/Commands.hpp"
 #include "../incl/Channel.hpp"
 
+
 /* Constructors and Destructor */
 Server::Server(int port, std::string password):
 	_port(port),
@@ -13,12 +14,11 @@ Server::Server(int port, std::string password):
 {
 	_timeCreated = std::time(0);
 	this->_setupSocket();
-	this->_handlePollEvents();
 }
 
 Server::~Server()
 {
-	// std::cout << "Destroying server obj" << std::endl;
+	std::cerr << LIGHT_GREEN << "\nRajesh: I don't want to pretend to be a server anymore please let me go home\n" << END;
 	this->_closeSocks();
 }
 
@@ -129,9 +129,11 @@ void	Server::_handlePollEvents()
 		}
 
 		if (poll(this->_pollfdsVec.data(), this->_pollfdsVec.size(), -1) == -1)
-			this->_socketSetupErrHandling(ERR_POLLFAILED + \
-			std::string(std::strerror(errno)));
-
+		{
+			if (errno == EINTR)
+				continue;
+			throw(std::strerror(errno));
+		}
 		//check if there's any pending connections on the listening socket first before looping
 		if (this->_pollfdsVec[0].revents & POLLIN)
 			this->_acceptClients();
@@ -169,7 +171,6 @@ void	Server::_handlePollEvents()
 				itCli->second.clearBuffCmd();
 			}
 
-
 			//send things out to the client
 			if ((it->revents & POLLOUT) && itCli->second.getBufferSendSz() > 0)
 			{
@@ -184,8 +185,8 @@ void	Server::_handlePollEvents()
 					cliRemove.push_back(it);
 					continue;
 				}
-				//need to clear from the bufferSend after the sending. clear the bSend // RZ: still need?
 			}
+
 			// to handle other cases in the polling such as POLLHUP
 			if (it->revents & (POLLHUP | POLLERR)) //
 			{
@@ -195,9 +196,10 @@ void	Server::_handlePollEvents()
 				itCli -> second.die();
 				cliRemove.push_back(it);
 				continue;
-				// std::cout << "POLLHUP on FD: " << it->fd << std::endl;
 			}
-			this->_checkClientSend(it, itCli);	//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
+
+			//checks if everything is already sent out to the clients and remove POLLOUT from monitoring
+			this->_checkClientSend(it, itCli);
 
 			//After parsing commands from the client, check if there are any clients that should quit already and add them to the cliRemove
 			if (!itCli->second.isAlive() && itCli->second.getBufferSendSz() == 0)
@@ -222,7 +224,6 @@ void	Server::_handlePollEvents()
 				++it;
 		}
 	}
-	this->_closeSocks();
 	return;
 }
 
@@ -251,13 +252,12 @@ void	Server::_acceptClients()
 		if (errno == EAGAIN || errno == EWOULDBLOCK)
 		{
 			//no more client connection request in the queue; go back to poll
-			// delete (cli);
 			break;
 		}
 		else
 		{
 			//real error; need to do some error handling
-			// delete (cli);
+			g_term = 1;
 			break;
 		}
 	}
@@ -279,7 +279,7 @@ void	Server::_closeClientConn(itVecPFD &cli)
 	this->_pollfdsVec.erase(cli);
 }
 
-/* Description: closes all the remaining fds on pollfdsVec
+/* Description: closes all the fds on pollfdsVec
 */
 void	Server::_closeSocks()
 {
@@ -294,7 +294,7 @@ Client& Server::getClient(int fd)
 		return (clientIt -> second);
 	std::ostringstream oss;
 	oss << "Server::getClient(): No client at fd " << fd << " | Use Server::isClient() before calling this function!\n";
-	throw (std::runtime_error(oss.str())); // remember to catch
+	throw (std::runtime_error(oss.str()));
 }
 
 Client& Server::getClient(const std::string& nickname)

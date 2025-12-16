@@ -43,7 +43,9 @@ class Server
 		bool				caseInsensitiveCompare(const std::string& first, const std::string& second) const;
 		void				broadcastToPeers(const Client& client, const std::string &msg); // Broadcast message to all other clients in shared channels
 		void				removeClientFromChannels(const Client &client, const std::string &msg);
-		void				shutdown();
+		void				_handlePollEvents();
+
+
 
 	private:
 		/* Unused OCF */	//reconsider if we want to implement later
@@ -57,7 +59,7 @@ class Server
 		void				_checkClientSend(itVecPFD itPFD, itMapCli itCli);
 		int					_bindSocket();
 		void				_setupSocket();
-		void				_handlePollEvents();
+		// void				_handlePollEvents();
 		void				_acceptClients();
 
 		/* Clean up functions */

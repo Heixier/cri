@@ -35,7 +35,7 @@ Commands::Commands(Server& server, Numerics& numerics): _server(server), _numeri
 	_cmdList["WHOIS"] = &Commands::whoIsCommand;
 }
 
-Commands::~Commands(){ return; }
+Commands::~Commands(){ std::cout << "Destroying cmds" << std::endl; return; }
 
 const std::vector<std::string> Commands::ircSplit(const std::string& msg) const
 {
