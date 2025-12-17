@@ -41,7 +41,7 @@ class Server
 		bool				isClient(int fd) const;
 		bool				isClient(const std::string& nickname) const;
 		bool				caseInsensitiveCompare(const std::string& first, const std::string& second) const;
-		void				broadcastNoDuplicates(Client& client, const std::string &msg); // Broadcast message to all other clients in shared channels
+		void				broadcastToPeers(Client& client, const std::string &msg); // Broadcast message to all other clients in shared channels
 		void				removeClientFromChannels(Client &client, const std::string &msg);
 		void				_handlePollEvents();
 

@@ -246,7 +246,8 @@ void Commands::nickCommand(const std::vector<std::string>& args, Client& client)
 	response << ':' << client.getNickMask() << " NICK :" << nickname;
 	client.setNickname(nickname);
 	client.setNickMask();
-	_server.broadcastNoDuplicates(client, response.str());
+	client.addToSendBuffer(response.str());
+	_server.broadcastToPeers(client, response.str());
 }
 
 // Also, restrict username to alphanumeric characters
