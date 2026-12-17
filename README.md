@@ -1,3 +1,3 @@
 # cri
 
-Implement an IRC client using C++
+Create an IRC client from scratch using C++
